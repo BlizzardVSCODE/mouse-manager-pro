@@ -207,7 +207,7 @@ $features = @(
     [ordered]@{ id = 'wheel'; name = 'Scroll wheel and tilt actions'; status = $nr; note = 'Wheel notch sequence verified with injected input. Tilt wheel needs a real mouse.' },
     [ordered]@{ id = 'i18n'; name = 'English and German, settings page, about page'; status = 'verified'; note = 'Seen live: EN and DE switch at runtime, light and dark theme switch at runtime, config saved.' },
     [ordered]@{ id = 'test-page'; name = 'Live test page (buttons pressed and keys sent)'; status = 'verified'; note = 'Seen live: wheel events listed with pass-through result and click counters.' },
-    [ordered]@{ id = 'build'; name = 'Single self-contained .NET 8 exe in dist + automated tests'; status = 'verified'; note = 'dist\MouseMaster.exe published (win-x64, single file). 98 unit tests + 9 integration tests pass.' }
+    [ordered]@{ id = 'build'; name = 'Single self-contained .NET 8 exe in dist + automated tests'; status = 'verified'; note = 'dist\MouseMaster.exe published (win-x64, single file). 100 unit tests + 9 integration tests pass.' }
 )
 
 $featuresDone = 0; $featuresVerified = 0; $featuresRealMouse = 0; $featuresInProgress = 0
@@ -320,6 +320,19 @@ $data = [ordered]@{
 $json = $data | ConvertTo-Json -Depth 12
 [System.IO.File]::WriteAllText($DataPath, $json + "`n", $Utf8NoBom)
 [System.IO.File]::WriteAllText($JsPath, "window.MM_DATA = " + $json + ";`n", $Utf8NoBom)
+
+# Also inline the data into index.html between the MM_DATA markers, so the page
+# works when it is opened as a single file (offline preview). When the folder is
+# served, the page still prefers the live data.json.
+$IndexPath = Join-Path $ScriptDir 'index.html'
+if (Test-Path $IndexPath) {
+    $html = [System.IO.File]::ReadAllText($IndexPath, $Utf8NoBom)
+    $rx = New-Object System.Text.RegularExpressions.Regex('(?s)(<!-- MM_DATA_START -->).*?(<!-- MM_DATA_END -->)')
+    if ($rx.IsMatch($html)) {
+        $newHtml = $rx.Replace($html, [System.Text.RegularExpressions.MatchEvaluator]{ param($m) $m.Groups[1].Value + "`n<script>window.MM_DATA = " + $json.Replace('</script', '<\/script') + ";</script>`n" + $m.Groups[2].Value }, 1)
+        if ($newHtml -ne $html) { [System.IO.File]::WriteAllText($IndexPath, $newHtml, $Utf8NoBom) }
+    }
+}
 
 Write-Host ("Dashboard data written to {0}" -f $DataPath)
 Write-Host ("  commits: {0}  branches: {1}  current: {2}" -f $totalCommits, $branches.Count, $currentBranch)

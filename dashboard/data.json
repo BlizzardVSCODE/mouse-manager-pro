@@ -1,7 +1,7 @@
 {
     "project":  "MouseMaster",
     "tagline":  "Free, open-source mouse button remapper for Windows 10 and 11",
-    "generatedAt":  "2026-12-26T20:47:21Z",
+    "generatedAt":  "2026-12-26T20:48:44Z",
     "repo":  {
                  "branch":  "main",
                  "defaultBranch":  "main",
@@ -20,13 +20,13 @@
                  "csLines":  8613
              },
     "commits":  {
-                    "total":  25,
+                    "total":  26,
                     "byType":  {
                                    "feat":  11,
                                    "fix":  2,
                                    "test":  3,
                                    "docs":  2,
-                                   "chore":  3,
+                                   "chore":  4,
                                    "refactor":  0,
                                    "merge":  4,
                                    "other":  0
@@ -86,10 +86,15 @@
                                      },
                                      {
                                          "date":  "2026-12-26",
-                                         "count":  25
+                                         "count":  26
                                      }
                                  ],
                     "recent":  [
+                                   {
+                                       "hash":  "42594e3",
+                                       "date":  "2026-12-26",
+                                       "subject":  "chore(dashboard): refresh data after docs merge and loop logs"
+                                   },
                                    {
                                        "hash":  "e708e76",
                                        "date":  "2026-12-26",
@@ -159,11 +164,6 @@
                                        "hash":  "e0d5079",
                                        "date":  "2026-12-26",
                                        "subject":  "feat(app): add application controller, tray service, startup manager and error log"
-                                   },
-                                   {
-                                       "hash":  "de6544d",
-                                       "date":  "2026-12-26",
-                                       "subject":  "feat(ui): add dark/light theme kit, custom controls, dialogs and app icon"
                                    }
                                ]
                 },
@@ -307,7 +307,7 @@
                          "id":  "build",
                          "name":  "Single self-contained .NET 8 exe in dist + automated tests",
                          "status":  "verified",
-                         "note":  "dist\\MouseMaster.exe published (win-x64, single file). 98 unit tests + 9 integration tests pass."
+                         "note":  "dist\\MouseMaster.exe published (win-x64, single file). 100 unit tests + 9 integration tests pass."
                      }
                  ],
     "featuresSummary":  {
