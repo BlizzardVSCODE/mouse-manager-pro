@@ -330,6 +330,18 @@ public sealed class MainForm : Form
         Invalidate();
     }
 
+    protected override void OnMouseDown(MouseEventArgs e)
+    {
+        Ui.KeyboardNav = false;
+        base.OnMouseDown(e);
+    }
+
+    protected override void OnKeyDown(KeyEventArgs e)
+    {
+        Ui.KeyboardNav = true;
+        base.OnKeyDown(e);
+    }
+
     /// <summary>Ctrl+1 to Ctrl+5 switch pages from anywhere in the window.</summary>
     protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
     {
