@@ -21,8 +21,8 @@ tests/MouseMaster.IntegrationTests — real hook + SendInput runner
 | Macros | `Macros/MacroRecorder.cs` | Turns key events into steps: held keys become one combo step, gaps longer than the delay threshold become delay steps |
 | Engine | `Engine/MouseMasterEngine.cs`, `Engine/HookHost.cs`, `Engine/KeyboardCaptureService.cs` | Mapping brain, Win32 hook host, keyboard capture hook for the recording dialogs |
 | Localization | `Localization/L.cs` | English and German dictionaries with the same keys (checked by tests); `L.T(key)` and `L.F(key, args)` |
-| App shell | `src/MouseMaster.App/MainForm.cs`, `Program.cs` | Borderless window, sidebar, animated page switching, window buttons, resize hit-testing, rounded corners, single instance |
-| UI controls | `Theme.cs`, `Controls.cs`, `Dialogs.cs` | Dark/light palettes and tokens, custom-drawn buttons, segmented control, animated toggle, cards, nav buttons, text box; themed dialogs |
+| App shell | `src/MouseMaster.App/MainForm.cs`, `Program.cs` | Borderless window, sidebar with key hints, page switching, window buttons, resize hit-testing, rounded corners, single instance |
+| UI controls | `Theme.cs`, `Controls.cs`, `Dialogs.cs` | Bench dark and light palettes, type scale and keycaps, custom-drawn buttons with hover, press and focus states, segmented control, toggle, panels, nav buttons, text box with focus ring, accessible names on every control, themed dialogs |
 | App logic | `AppController.cs`, `TrayService.cs`, `StartupManager.cs`, `AppLog.cs` | Profiles and settings operations, hotkey registration, hook enable/retry, tray menu and notifications, "Start with Windows" Run key, error log |
 | Pages | `Pages/MappingPage.cs`, `ProfilesPage.cs`, `TestPage.cs`, `SettingsPage.cs`, `AboutPage.cs` | The five screens |
 
@@ -103,8 +103,8 @@ All UI text goes through `L.T("key")` or `L.F("key", args)`; `L.cs` holds an Eng
 
 ## UI architecture
 
-- `MainForm` is borderless (`FormBorderStyle.None`) with custom `WM_NCHITTEST` resize borders, `WM_GETMINMAXINFO` limits, DWM rounded corners on Windows 11 and a slide transition when pages change.
-- `SidebarPanel` shows brand, navigation (`NavButton`s) and the live status card (status dot, hotkey, profile + source, enabled switch, pause/resume button).
+- `MainForm` is borderless (`FormBorderStyle.None`) with custom `WM_NCHITTEST` resize borders, `WM_GETMINMAXINFO` limits, DWM rounded corners on Windows 11 and a a short 6 px settle when pages change.
+- `SidebarPanel` shows the brand mark, navigation (`NavButton`s with `Ctrl+1` to `Ctrl+5` hints) and a live status block (status dot, hotkey as keycaps, profile and source, enabled switch, pause or resume button).
 - `Theme` exposes `Palette` for dark and light. `Theme.Apply` switches palettes and raises `Changed`; the shell and every cached page implement `ApplyTheme()`.
 - Pages derive from `PageBase` and are created lazily by `CreatePage`, cached, and reloaded on language change.
 - `Program` enforces a single instance with the mutex `Local\MouseMaster.SingleInstance` and forwards a second start through the event `Local\MouseMaster.ShowWindow`. `--minimized` starts the app hidden in the tray.

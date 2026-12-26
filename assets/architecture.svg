@@ -1,138 +1,146 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="780" viewBox="0 0 1280 780" role="img" aria-label="Mouse Manager Pro architecture diagram">
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="760" viewBox="0 0 1280 760" role="img" aria-label="Mouse Manager Pro architecture: how a mouse button press becomes a keyboard shortcut">
+  <!-- Bench identity: graphite #121314, surface #18191B, surface2 #202225, hairline #2C2F33, text #ECEAE5, muted #9B9EA3, amber #F0A030, ok #5CC487 -->
   <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#0B0F1A"/>
-      <stop offset="1" stop-color="#0e1526"/>
-    </linearGradient>
-    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-      <path d="M0 0L10 5L0 10z" fill="#8C9AB5"/>
+    <marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 0 L8 4 L0 8 Z" fill="#F0A030"/>
     </marker>
-    <marker id="arrowAccent" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-      <path d="M0 0L10 5L0 10z" fill="#3DDC97"/>
+    <marker id="arrowMuted" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 0 L8 4 L0 8 Z" fill="#9B9EA3"/>
     </marker>
-    <marker id="arrowBlue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-      <path d="M0 0L10 5L0 10z" fill="#4C8DFF"/>
-    </marker>
-    <filter id="shadow" x="-10%" y="-10%" width="120%" height="130%">
-      <feDropShadow dx="0" dy="6" stdDeviation="10" flood-color="#000000" flood-opacity="0.35"/>
-    </filter>
   </defs>
+  <rect width="1280" height="760" fill="#121314"/>
 
-  <rect width="1280" height="780" fill="url(#bg)"/>
-  <g font-family="Segoe UI, Inter, Arial, Helvetica, sans-serif">
-    <text x="48" y="52" font-size="26" font-weight="800" fill="#E8EDF7">Architecture</text>
-    <text x="48" y="78" font-size="14" fill="#8C9AB5">How a mouse button press becomes a keyboard shortcut — Mouse Manager Pro 1.0</text>
+  <g font-family="Segoe UI Variable Display, Segoe UI, Arial, Helvetica, sans-serif">
+    <text x="48" y="48" font-size="24" font-weight="700" fill="#ECEAE5">Architecture</text>
+    <text x="48" y="72" font-size="13" fill="#9B9EA3">How a mouse button press becomes a keyboard shortcut. Layered, testable, one flow.</text>
+  </g>
 
-    <!-- UI layer -->
-    <rect x="48" y="104" width="1184" height="136" rx="18" fill="#111827" stroke="#243049" filter="url(#shadow)"/>
-    <rect x="68" y="120" width="132" height="24" rx="12" fill="#1D305C"/>
-    <text x="134" y="136" text-anchor="middle" font-size="11.5" font-weight="700" fill="#4C8DFF" letter-spacing="1">UI LAYER</text>
-    <text x="216" y="137" font-size="14" font-weight="600" fill="#E8EDF7">src/MouseMaster.App — WinForms, custom-drawn, dark + light, EN + DE</text>
+  <!-- UI layer -->
+  <rect x="48.5" y="96.5" width="1183" height="126" rx="8" fill="#18191B" stroke="#2C2F33"/>
+  <text x="68" y="124" font-family="Cascadia Mono, Consolas, monospace" font-size="11" fill="#9B9EA3">UI LAYER</text>
+  <text x="150" y="124" font-family="Segoe UI Variable Text, Segoe UI, Arial, sans-serif" font-size="13.5" fill="#ECEAE5">src/MouseMaster.App: WinForms, custom-drawn, dark and light, English and German</text>
+  <line x1="48.5" y1="140.5" x2="1231.5" y2="140.5" stroke="#2C2F33"/>
 
-    <!-- ui chips -->
-    <g font-size="12.5" font-weight="600" fill="#E8EDF7">
-      <rect x="68" y="160" width="150" height="56" rx="12" fill="#182136" stroke="#243049"/>
-      <text x="143" y="184" text-anchor="middle">MainForm shell</text>
-      <text x="143" y="202" text-anchor="middle" font-size="11" font-weight="400" fill="#8C9AB5">sidebar · title strip</text>
+  <g font-family="Segoe UI Variable Text, Segoe UI, Arial, sans-serif">
+    <text x="68" y="164" font-size="13.5" font-weight="600" fill="#ECEAE5">MainForm shell</text>
+    <text x="68" y="184" font-size="12" fill="#9B9EA3">sidebar, title strip, page host</text>
 
-      <rect x="228" y="160" width="190" height="56" rx="12" fill="#182136" stroke="#243049"/>
-      <text x="323" y="184" text-anchor="middle">Pages (5)</text>
-      <text x="323" y="202" text-anchor="middle" font-size="11" font-weight="400" fill="#8C9AB5">Buttons · Profiles · Test · Settings · About</text>
+    <line x1="196" y1="150" x2="196" y2="206" stroke="#2C2F33"/>
 
-      <rect x="428" y="160" width="160" height="56" rx="12" fill="#182136" stroke="#243049"/>
-      <text x="508" y="184" text-anchor="middle">Dialogs + Theme</text>
-      <text x="508" y="202" text-anchor="middle" font-size="11" font-weight="400" fill="#8C9AB5">capture · macro record · link app</text>
+    <text x="216" y="164" font-size="13.5" font-weight="600" fill="#ECEAE5">Pages (5)</text>
+    <text x="216" y="184" font-size="12" fill="#9B9EA3">Buttons, Profiles, Test, Settings, About</text>
 
-      <rect x="598" y="160" width="150" height="56" rx="12" fill="#182136" stroke="#243049"/>
-      <text x="673" y="184" text-anchor="middle">TrayService</text>
-      <text x="673" y="202" text-anchor="middle" font-size="11" font-weight="400" fill="#8C9AB5">menu · notify icon</text>
+    <line x1="462" y1="150" x2="462" y2="206" stroke="#2C2F33"/>
 
-      <rect x="758" y="160" width="180" height="56" rx="12" fill="#182136" stroke="#243049"/>
-      <text x="848" y="184" text-anchor="middle">StartupManager</text>
-      <text x="848" y="202" text-anchor="middle" font-size="11" font-weight="400" fill="#8C9AB5">HKCU Run key (no admin)</text>
+    <text x="482" y="164" font-size="13.5" font-weight="600" fill="#ECEAE5">Dialogs and Theme</text>
+    <text x="482" y="184" font-size="12" fill="#9B9EA3">capture, macro record, link app, tokens</text>
 
-      <rect x="948" y="160" width="264" height="56" rx="12" fill="#182136" stroke="#243049"/>
-      <text x="1080" y="184" text-anchor="middle">KeyboardCaptureService</text>
-      <text x="1080" y="202" text-anchor="middle" font-size="11" font-weight="400" fill="#8C9AB5">records shortcuts + macros into steps</text>
-    </g>
+    <line x1="748" y1="150" x2="748" y2="206" stroke="#2C2F33"/>
 
-    <!-- arrows UI -> controller -->
-    <line x1="640" y1="240" x2="640" y2="278" stroke="#4C8DFF" stroke-width="2" marker-end="url(#arrowBlue)"/>
+    <text x="768" y="164" font-size="13.5" font-weight="600" fill="#ECEAE5">TrayService</text>
+    <text x="768" y="184" font-size="12" fill="#9B9EA3">tray icon and menu</text>
 
-    <!-- AppController -->
-    <rect x="388" y="282" width="504" height="92" rx="18" fill="#111827" stroke="#4C8DFF" stroke-width="1.5" filter="url(#shadow)"/>
-    <text x="640" y="312" text-anchor="middle" font-size="16" font-weight="700" fill="#E8EDF7">AppController</text>
-    <text x="640" y="334" text-anchor="middle" font-size="12" fill="#8C9AB5">profiles · master hotkey (RegisterHotKey) · engine on/off + pause · hook retry</text>
-    <text x="640" y="353" text-anchor="middle" font-size="12" fill="#8C9AB5">import / export · save to %APPDATA%\Mouse Manager Pro\config.json · UI events</text>
+    <line x1="914" y1="150" x2="914" y2="206" stroke="#2C2F33"/>
 
-    <!-- arrow controller -> hook host -->
-    <path d="M470 374 L470 424" stroke="#3DDC97" stroke-width="2" fill="none" marker-end="url(#arrowAccent)"/>
-    <text x="482" y="404" font-size="11.5" fill="#3DDC97">enable / retry</text>
-    <!-- arrow engine -> controller is up; show engine -->
-    <path d="M900 374 L900 470 L790 470" stroke="#4C8DFF" stroke-width="2" fill="none" marker-end="url(#arrowBlue)"/>
-    <text x="912" y="424" font-size="11.5" fill="#8C9AB5">events</text>
+    <text x="934" y="164" font-size="13.5" font-weight="600" fill="#ECEAE5">StartupManager</text>
+    <text x="934" y="184" font-size="12" fill="#9B9EA3">HKCU Run key, no admin</text>
 
-    <!-- hook host -->
-    <rect x="48" y="428" width="424" height="150" rx="18" fill="#111827" stroke="#243049" filter="url(#shadow)"/>
-    <text x="70" y="456" font-size="11.5" font-weight="700" fill="#3DDC97" letter-spacing="1">HOOK THREAD · DEDICATED STA</text>
-    <text x="70" y="480" font-size="17" font-weight="700" fill="#E8EDF7">HookHost</text>
-    <text x="70" y="502" font-size="12.5" fill="#8C9AB5">· WH_MOUSE_LL low-level mouse hook on a message-only window</text>
-    <text x="70" y="522" font-size="12.5" fill="#8C9AB5">· Raw Input (RIDEV_INPUTSINK) + HidP_GetUsages for buttons 6+</text>
-    <text x="70" y="542" font-size="12.5" fill="#8C9AB5">· ignores injected input (LLMHF_INJECTED) unless a test asks</text>
-    <text x="70" y="562" font-size="12.5" fill="#8C9AB5">· swallows mapped buttons, passes unmapped ones through</text>
+    <line x1="1080" y1="150" x2="1080" y2="206" stroke="#2C2F33"/>
 
-    <!-- arrow hook -> engine -->
-    <line x1="472" y1="503" x2="524" y2="503" stroke="#3DDC97" stroke-width="2" marker-end="url(#arrowAccent)"/>
-    <text x="474" y="492" text-anchor="middle" font-size="11" fill="#3DDC97">ProcessButton</text>
+    <text x="1100" y="164" font-size="13.5" font-weight="600" fill="#ECEAE5">KeyboardCapture</text>
+    <text x="1100" y="184" font-size="12" fill="#9B9EA3">shortcuts and macros to steps</text>
+  </g>
 
-    <!-- engine -->
-    <rect x="528" y="428" width="268" height="150" rx="18" fill="#111827" stroke="#4C8DFF" stroke-width="1.5" filter="url(#shadow)"/>
-    <text x="550" y="456" font-size="11.5" font-weight="700" fill="#4C8DFF" letter-spacing="1">MAPPING BRAIN</text>
-    <text x="550" y="480" font-size="17" font-weight="700" fill="#E8EDF7">MouseMasterEngine</text>
-    <text x="550" y="502" font-size="12.5" fill="#8C9AB5">· resolves action for the button</text>
-    <text x="550" y="522" font-size="12.5" fill="#8C9AB5">· hold: key down / key up</text>
-    <text x="550" y="542" font-size="12.5" fill="#8C9AB5">· sequence + macro tasks, repeat</text>
-    <text x="550" y="562" font-size="12.5" fill="#8C9AB5">· ReleaseAll() → no stuck keys</text>
+  <!-- UI -> AppController -->
+  <line x1="640" y1="222" x2="640" y2="252" stroke="#F0A030" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <text x="652" y="242" font-family="Cascadia Mono, Consolas, monospace" font-size="11" fill="#9B9EA3">commands, events</text>
 
-    <!-- arrow engine -> sender -->
-    <line x1="796" y1="503" x2="852" y2="503" stroke="#3DDC97" stroke-width="2" marker-end="url(#arrowAccent)"/>
-    <text x="824" y="492" text-anchor="middle" font-size="11" fill="#3DDC97">IInputSender</text>
+  <!-- AppController -->
+  <rect x="388.5" y="256.5" width="503" height="86" rx="8" fill="#18191B" stroke="#F0A030"/>
+  <text x="408" y="284" font-family="Cascadia Mono, Consolas, monospace" font-size="14" font-weight="700" fill="#ECEAE5">AppController</text>
+  <text x="408" y="306" font-family="Segoe UI Variable Text, Segoe UI, Arial, sans-serif" font-size="12.5" fill="#9B9EA3">profiles, master hotkey (RegisterHotKey), engine on and off, pause, hook retry</text>
+  <text x="408" y="324" font-family="Segoe UI Variable Text, Segoe UI, Arial, sans-serif" font-size="12.5" fill="#9B9EA3">import and export, save to %APPDATA%\Mouse Manager Pro\config.json, UI events</text>
 
-    <!-- sender -->
-    <rect x="856" y="428" width="376" height="150" rx="18" fill="#111827" stroke="#243049" filter="url(#shadow)"/>
-    <text x="878" y="456" font-size="11.5" font-weight="700" fill="#3DDC97" letter-spacing="1">OUTPUT</text>
-    <text x="878" y="480" font-size="17" font-weight="700" fill="#E8EDF7">SendInputKeySender</text>
-    <text x="878" y="502" font-size="12.5" fill="#8C9AB5">· SendInput with scan codes + virtual keys</text>
-    <text x="878" y="522" font-size="12.5" fill="#8C9AB5">· modifiers down first, released in reverse</text>
-    <text x="878" y="542" font-size="12.5" fill="#8C9AB5">· RecordingInputSender for unit tests</text>
-    <text x="878" y="562" font-size="12.5" fill="#8C9AB5">· active window of the foreground app receives keys</text>
+  <!-- AppController -> HookHost -->
+  <line x1="470" y1="343" x2="470" y2="384" stroke="#F0A030" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <text x="482" y="368" font-family="Cascadia Mono, Consolas, monospace" font-size="11" fill="#9B9EA3">enable, retry</text>
 
-    <!-- Core library -->
-    <rect x="48" y="608" width="840" height="132" rx="18" fill="#111827" stroke="#243049" filter="url(#shadow)"/>
-    <text x="70" y="634" font-size="11.5" font-weight="700" fill="#4C8DFF" letter-spacing="1">CORE LIBRARY · src/MouseMaster.Core (no UI, unit tested)</text>
-    <g font-size="12" font-weight="600" fill="#E8EDF7">
-      <rect x="68" y="650" width="128" height="32" rx="9" fill="#182136" stroke="#243049"/>
-      <text x="132" y="671" text-anchor="middle">Models</text>
-      <rect x="204" y="650" width="128" height="32" rx="9" fill="#182136" stroke="#243049"/>
-      <text x="268" y="671" text-anchor="middle">Keys</text>
-      <rect x="340" y="650" width="150" height="32" rx="9" fill="#182136" stroke="#243049"/>
-      <text x="415" y="671" text-anchor="middle">AppMatching</text>
-      <rect x="498" y="650" width="128" height="32" rx="9" fill="#182136" stroke="#243049"/>
-      <text x="562" y="671" text-anchor="middle">Storage</text>
-      <rect x="634" y="650" width="110" height="32" rx="9" fill="#182136" stroke="#243049"/>
-      <text x="689" y="671" text-anchor="middle">Macros</text>
-      <rect x="752" y="650" width="118" height="32" rx="9" fill="#182136" stroke="#243049"/>
-      <text x="811" y="671" text-anchor="middle">Interop</text>
-    </g>
-    <text x="70" y="706" font-size="12" fill="#8C9AB5">ButtonCatalog · Actions/ActionValidator · Profile · AppConfig  |  KeyCombo/KeyCatalog · InputSender  |  AppMatcher · ProfileResolver</text>
-    <text x="70" y="724" font-size="12" fill="#8C9AB5">ConfigStore · ProfileTransfer (import/export)  |  MacroRecorder  |  NativeMethods · ForegroundApp  |  Localization L (EN + DE)</text>
+  <!-- Engine -> AppController events (muted) -->
+  <path d="M900 343 L900 440 L800 440 L800 392" fill="none" stroke="#9B9EA3" stroke-width="1.6" marker-end="url(#arrowMuted)"/>
+  <text x="912" y="368" font-family="Cascadia Mono, Consolas, monospace" font-size="11" fill="#9B9EA3">events</text>
 
-    <!-- Tests -->
-    <rect x="908" y="608" width="324" height="132" rx="18" fill="#111827" stroke="#3DDC97" filter="url(#shadow)"/>
-    <text x="930" y="634" font-size="11.5" font-weight="700" fill="#3DDC97" letter-spacing="1">TESTS</text>
-    <text x="930" y="658" font-size="12.5" fill="#E8EDF7">tests/MouseMaster.Tests — 100 unit tests</text>
-    <text x="930" y="678" font-size="12" fill="#8C9AB5">keys · actions · profiles · app matching · storage</text>
-    <text x="930" y="695" font-size="12" fill="#8C9AB5">macros · localization parity · engine</text>
-    <text x="930" y="722" font-size="12.5" fill="#E8EDF7">tests/MouseMaster.IntegrationTests — 9/9</text>
+  <!-- HookHost -->
+  <rect x="48.5" y="388.5" width="423" height="152" rx="8" fill="#18191B" stroke="#2C2F33"/>
+  <text x="68" y="416" font-family="Cascadia Mono, Consolas, monospace" font-size="11" fill="#5CC487">HOOK THREAD, DEDICATED STA</text>
+  <text x="68" y="442" font-family="Cascadia Mono, Consolas, monospace" font-size="15" font-weight="700" fill="#ECEAE5">HookHost</text>
+  <g font-family="Segoe UI Variable Text, Segoe UI, Arial, sans-serif" font-size="12.5" fill="#9B9EA3">
+    <text x="68" y="466">WH_MOUSE_LL low-level mouse hook on a message-only window</text>
+    <text x="68" y="486">Raw Input (RIDEV_INPUTSINK) with HidP_GetUsages for buttons 6+</text>
+    <text x="68" y="506">ignores injected input (LLMHF_INJECTED) unless a test asks</text>
+    <text x="68" y="526">swallows mapped buttons, passes unmapped ones through</text>
+  </g>
+
+  <!-- HookHost -> Engine -->
+  <line x1="472" y1="466" x2="512" y2="466" stroke="#F0A030" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <text x="492" y="454" text-anchor="middle" font-family="Cascadia Mono, Consolas, monospace" font-size="10.5" fill="#9B9EA3">ProcessButton</text>
+
+  <!-- Engine -->
+  <rect x="516.5" y="388.5" width="280" height="152" rx="8" fill="#18191B" stroke="#F0A030"/>
+  <text x="536" y="416" font-family="Cascadia Mono, Consolas, monospace" font-size="11" fill="#F0A030">MAPPING ENGINE</text>
+  <text x="536" y="442" font-family="Cascadia Mono, Consolas, monospace" font-size="15" font-weight="700" fill="#ECEAE5">MouseMasterEngine</text>
+  <g font-family="Segoe UI Variable Text, Segoe UI, Arial, sans-serif" font-size="12.5" fill="#9B9EA3">
+    <text x="536" y="466">resolves the action for the button</text>
+    <text x="536" y="486">hold: key down on press, up on release</text>
+    <text x="536" y="506">sequence and macro tasks, repeat</text>
+    <text x="536" y="526">ReleaseAll() releases held keys</text>
+  </g>
+
+  <!-- Engine -> Sender -->
+  <line x1="797" y1="466" x2="852" y2="466" stroke="#F0A030" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <text x="824" y="454" text-anchor="middle" font-family="Cascadia Mono, Consolas, monospace" font-size="10.5" fill="#9B9EA3">IInputSender</text>
+
+  <!-- Sender -->
+  <rect x="856.5" y="388.5" width="375" height="152" rx="8" fill="#18191B" stroke="#2C2F33"/>
+  <text x="876" y="416" font-family="Cascadia Mono, Consolas, monospace" font-size="11" fill="#9B9EA3">OUTPUT</text>
+  <text x="876" y="442" font-family="Cascadia Mono, Consolas, monospace" font-size="15" font-weight="700" fill="#ECEAE5">SendInputKeySender</text>
+  <g font-family="Segoe UI Variable Text, Segoe UI, Arial, sans-serif" font-size="12.5" fill="#9B9EA3">
+    <text x="876" y="466">SendInput with scan codes and virtual keys</text>
+    <text x="876" y="486">modifiers down first, released in reverse</text>
+    <text x="876" y="506">RecordingInputSender for unit tests</text>
+    <text x="876" y="526">keys go to the active window of the foreground app</text>
+  </g>
+
+  <!-- Core library -->
+  <rect x="48.5" y="572.5" width="823" height="160" rx="8" fill="#18191B" stroke="#2C2F33"/>
+  <text x="68" y="600" font-family="Cascadia Mono, Consolas, monospace" font-size="11" fill="#9B9EA3">CORE LIBRARY, src/MouseMaster.Core (no UI, unit tested)</text>
+  <line x1="48.5" y1="614.5" x2="871.5" y2="614.5" stroke="#2C2F33"/>
+
+  <g font-family="Cascadia Mono, Consolas, monospace" font-size="12.5" fill="#ECEAE5">
+    <text x="68" y="644">Models</text>
+    <text x="152" y="644">Keys</text>
+    <text x="222" y="644">Interop</text>
+    <text x="316" y="644">AppMatching</text>
+    <text x="452" y="644">Storage</text>
+    <text x="572" y="644">Macros</text>
+    <text x="672" y="644">Engine</text>
+    <text x="764" y="644">Localization</text>
+  </g>
+  <line x1="68" y1="656.5" x2="852" y2="656.5" stroke="#2C2F33"/>
+  <g font-family="Segoe UI Variable Text, Segoe UI, Arial, sans-serif" font-size="12" fill="#9B9EA3">
+    <text x="68" y="678">ButtonCatalog, Actions and ActionValidator, Profile, AppConfig</text>
+    <text x="68" y="698">KeyCombo, KeyCatalog, InputSender, NativeMethods, ForegroundApp</text>
+    <text x="68" y="718">AppMatcher, ProfileResolver, ConfigStore, ProfileTransfer, MacroRecorder, L (English and German)</text>
+  </g>
+
+  <!-- Tests -->
+  <rect x="892.5" y="572.5" width="339" height="160" rx="8" fill="#18191B" stroke="#2C2F33"/>
+  <text x="912" y="600" font-family="Cascadia Mono, Consolas, monospace" font-size="11" fill="#5CC487">TESTS</text>
+  <line x1="892.5" y1="614.5" x2="1231.5" y2="614.5" stroke="#2C2F33"/>
+  <g font-family="Segoe UI Variable Text, Segoe UI, Arial, sans-serif" font-size="12.5" fill="#ECEAE5">
+    <text x="912" y="642" font-weight="600">Unit tests: 100 of 100 pass</text>
+    <text x="912" y="662" font-size="12" fill="#9B9EA3">keys, actions, profiles, app matching, storage,</text>
+    <text x="912" y="680" font-size="12" fill="#9B9EA3">macros, localization parity, engine</text>
+    <text x="912" y="708" font-weight="600">Integration runner: 9 of 9 pass</text>
+    <text x="912" y="724" font-size="12" fill="#9B9EA3">real hook, SendInput path, ReleaseAll</text>
   </g>
 </svg>

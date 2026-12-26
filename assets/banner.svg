@@ -1,66 +1,48 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="300" viewBox="0 0 1280 300" role="img" aria-label="Mouse Manager Pro banner">
-  <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#0B0F1A"/>
-      <stop offset="0.55" stop-color="#101a30"/>
-      <stop offset="1" stop-color="#0c1526"/>
-    </linearGradient>
-    <linearGradient id="logo" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#4C8DFF"/>
-      <stop offset="1" stop-color="#3DDC97"/>
-    </linearGradient>
-    <radialGradient id="glow1" cx="0.18" cy="0.25" r="0.55">
-      <stop offset="0" stop-color="#4C8DFF" stop-opacity="0.32"/>
-      <stop offset="1" stop-color="#4C8DFF" stop-opacity="0"/>
-    </radialGradient>
-    <radialGradient id="glow2" cx="0.86" cy="0.85" r="0.55">
-      <stop offset="0" stop-color="#3DDC97" stop-opacity="0.26"/>
-      <stop offset="1" stop-color="#3DDC97" stop-opacity="0"/>
-    </radialGradient>
-    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
-      <path d="M32 0H0V32" fill="none" stroke="#243049" stroke-opacity="0.45" stroke-width="1"/>
-    </pattern>
-    <filter id="soft" x="-20%" y="-20%" width="140%" height="140%">
-      <feGaussianBlur stdDeviation="10"/>
-    </filter>
-  </defs>
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="300" viewBox="0 0 1280 300" role="img" aria-label="Mouse Manager Pro: map any mouse button to a key, a shortcut or a macro.">
+  <!-- Bench identity: graphite #121314, surface #18191B, hairline #2C2F33, text #ECEAE5, muted #9B9EA3, signal amber #F0A030 -->
+  <rect width="1280" height="300" fill="#121314"/>
+  <line x1="0" y1="0.5" x2="1280" y2="0.5" stroke="#2C2F33"/>
+  <line x1="0" y1="299.5" x2="1280" y2="299.5" stroke="#2C2F33"/>
 
-  <rect width="1280" height="300" fill="url(#bg)"/>
-  <rect width="1280" height="300" fill="url(#grid)" opacity="0.55"/>
-  <rect width="1280" height="300" fill="url(#glow1)"/>
-  <rect width="1280" height="300" fill="url(#glow2)"/>
-
-  <!-- mouse glyph -->
-  <g transform="translate(84 70)">
-    <rect x="-8" y="-8" width="136" height="176" rx="40" fill="#4C8DFF" opacity="0.22" filter="url(#soft)"/>
-    <rect x="0" y="0" width="120" height="160" rx="34" fill="url(#logo)"/>
-    <rect x="20" y="14" width="80" height="132" rx="24" fill="#06122B"/>
-    <line x1="60" y1="14" x2="60" y2="74" stroke="#243049" stroke-width="3"/>
-    <line x1="20" y1="74" x2="100" y2="74" stroke="#243049" stroke-width="3"/>
-    <rect x="52" y="26" width="16" height="34" rx="8" fill="#3DDC97"/>
+  <!-- brand mark: amber tile, dark mouse capsule with wheel slit, two side keys -->
+  <g transform="translate(64 86)">
+    <rect width="84" height="84" rx="20" fill="#F0A030"/>
+    <rect x="35" y="13" width="29" height="58" rx="14.5" fill="#1A1206"/>
+    <rect x="47.5" y="21" width="4" height="12" rx="2" fill="#F0A030"/>
+    <rect x="18.5" y="22" width="11" height="14" rx="3.5" fill="#1A1206"/>
+    <rect x="18.5" y="48" width="11" height="14" rx="3.5" fill="#1A1206"/>
   </g>
 
-  <!-- glow ring -->
-  <circle cx="880" cy="150" r="150" fill="none" stroke="#4C8DFF" stroke-opacity="0.12" stroke-width="1.5"/>
-  <circle cx="880" cy="150" r="205" fill="none" stroke="#3DDC97" stroke-opacity="0.08" stroke-width="1.5"/>
+  <g font-family="Segoe UI Variable Display, Segoe UI, Arial, Helvetica, sans-serif">
+    <text x="172" y="128" font-size="58" font-weight="700" fill="#ECEAE5" letter-spacing="-1.5">Mouse Manager Pro</text>
+    <text x="174" y="168" font-size="21" fill="#9B9EA3">Map any mouse button to a key, a shortcut or a macro.</text>
+  </g>
 
-  <g font-family="Segoe UI, Inter, Arial, Helvetica, sans-serif">
-    <text x="256" y="66" font-size="15" font-weight="700" letter-spacing="4" fill="#3DDC97">FREE · OPEN SOURCE · WINDOWS 10 &amp; 11</text>
-    <text x="254" y="152" font-size="88" font-weight="800" fill="#E8EDF7" letter-spacing="-2">Mouse Manager Pro</text>
-    <text x="258" y="196" font-size="24" font-weight="500" fill="#8C9AB5">Every mouse button, exactly your way.</text>
+  <!-- keycaps: Ctrl Alt M pauses and resumes -->
+  <g font-family="Cascadia Mono, Consolas, monospace" font-size="14" fill="#ECEAE5">
+    <rect x="174.5" y="199.5" width="50" height="28" rx="5" fill="#202225" stroke="#2C2F33"/>
+    <text x="199.5" y="218" text-anchor="middle">Ctrl</text>
+    <rect x="230.5" y="199.5" width="42" height="28" rx="5" fill="#202225" stroke="#2C2F33"/>
+    <text x="251.5" y="218" text-anchor="middle">Alt</text>
+    <rect x="278.5" y="199.5" width="24" height="28" rx="5" fill="#202225" stroke="#2C2F33"/>
+    <text x="290.5" y="218" text-anchor="middle">M</text>
+  </g>
+  <text x="318" y="218" font-family="Segoe UI Variable Text, Segoe UI, Arial, sans-serif" font-size="14" fill="#9B9EA3">pauses and resumes from any app</text>
 
-    <!-- pills -->
-    <g font-size="14" font-weight="700">
-      <rect x="258" y="228" width="122" height="34" rx="17" fill="#182136" stroke="#243049"/>
-      <text x="319" y="250" text-anchor="middle" fill="#E8EDF7">.NET 8</text>
-      <rect x="390" y="228" width="168" height="34" rx="17" fill="#182136" stroke="#243049"/>
-      <text x="474" y="250" text-anchor="middle" fill="#E8EDF7">Windows 11</text>
-      <rect x="568" y="228" width="92" height="34" rx="17" fill="#182136" stroke="#243049"/>
-      <text x="614" y="250" text-anchor="middle" fill="#E8EDF7">MIT</text>
-      <rect x="670" y="228" width="158" height="34" rx="17" fill="#1D305C" stroke="#4C8DFF"/>
-      <text x="749" y="250" text-anchor="middle" fill="#E8EDF7">English · Deutsch</text>
-      <rect x="838" y="228" width="178" height="34" rx="17" fill="#143830" stroke="#3DDC97"/>
-      <text x="927" y="250" text-anchor="middle" fill="#3DDC97">Single self-contained exe</text>
-    </g>
+  <!-- spec plate: hairline column on the right -->
+  <line x1="904" y1="60" x2="904" y2="240" stroke="#2C2F33"/>
+  <g font-family="Cascadia Mono, Consolas, monospace" font-size="13" fill="#9B9EA3">
+    <text x="936" y="86">Windows 11, 64-bit</text>
+    <text x="936" y="118">.NET 8, one self-contained exe</text>
+    <text x="936" y="150">English and German</text>
+    <text x="936" y="182">100 unit tests, 9 integration</text>
+    <text x="936" y="214">MIT license, no admin rights</text>
+  </g>
+  <g fill="#F0A030">
+    <rect x="920" y="78" width="4" height="4"/>
+    <rect x="920" y="110" width="4" height="4"/>
+    <rect x="920" y="142" width="4" height="4"/>
+    <rect x="920" y="174" width="4" height="4"/>
+    <rect x="920" y="206" width="4" height="4"/>
   </g>
 </svg>

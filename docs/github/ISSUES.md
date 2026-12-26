@@ -82,7 +82,7 @@ A profile is a full set of button mappings. Users need to create, rename, duplic
 **Labels:** `feature`, `app-matching`, `ui`
 
 **Body**
-The paid "Advanced Mouse Manager" feature: link a profile to an app (e.g. `chrome.exe`) and let the active profile follow the app in front.
+Link a profile to an app (for example `chrome.exe`) and let the active profile follow the app in front.
 
 - Auto mode: a profile linked to the foreground app wins; otherwise the default profile.
 - Manual override: choosing a profile in the tray in auto mode overrides until the foreground app changes.
@@ -133,7 +133,7 @@ A global hotkey (default `Ctrl+Alt+M`) pauses and resumes remapping from anywher
 **Labels:** `feature`, `engine`
 
 **Body**
-Bonus over the originals: the scroll wheel and tilt are buttons too.
+These are extra buttons that the originals do not map: the scroll wheel and tilt.
 
 - 30 = wheel up, 31 = wheel down, 32 = tilt left, 33 = tilt right.
 - Wheel notches are always tap-style (no hold).
@@ -205,7 +205,7 @@ Full translation, appearance and behaviour settings, and an about page.
 
 **Acceptance criteria**
 - [ ] All strings go through `L.T`/`L.F`; English and German dictionaries have identical keys and placeholder counts (unit test).
-- [ ] Language switch rebuilds the UI instantly, including tray menu.
+- [ ] Language switch rebuilds the UI at once, including tray menu.
 - [ ] Settings: theme (system/dark/light), language, start with Windows, notifications, repeat held shortcuts, hotkey, data folder, reset all settings.
 - [ ] About: version pill, feature list, engine, platform, license, credits.
 - [ ] Old and new settings pages and the tray/menu labels are translated when the language changes.
@@ -217,11 +217,11 @@ Full translation, appearance and behaviour settings, and an about page.
 **Labels:** `ui`, `design`
 
 **Body**
-The UI must not look like default WinForms. All screens are designed in the Freebuff design artifact "Mouse Manager Pro — App Screens" (6 boards) and implemented with custom-drawn controls.
+The UI must not look like default WinForms. All screens follow the Bench design in `DESIGN.md` and the Freebuff design artifact "Mouse Manager Pro - Bench identity" (3 boards and the token set), built with custom-drawn controls.
 
 **Acceptance criteria**
 - [ ] Palettes and tokens for dark and light; custom title strip, sidebar with live status card, window buttons, rounded corners, resize hit-testing.
-- [ ] Custom controls: buttons, icon buttons, segmented control, animated toggle, cards, text box, nav buttons.
+- [ ] Custom controls: buttons, icon buttons, segmented control, toggle, cards, text box, nav buttons.
 - [ ] Themed dialogs: text input, confirm/info, shortcut capture, macro recorder, link app.
 - [ ] Page transition animation.
 - [ ] All five pages match the design boards in dark mode; light theme verified live.
@@ -248,7 +248,7 @@ Ship one exe that runs on Windows 11 x64 without installing .NET and without adm
 **Labels:** `testing`
 
 **Body**
-Keep quality high with unit tests for pure logic and an integration runner for the real hook and send path.
+Unit tests cover pure logic. The integration runner covers the real hook and send path.
 
 **Acceptance criteria**
 - [x] 100 unit tests cover key parsing, actions/validation, profiles, app matching, storage/import-export, macro recorder, localization parity and engine behaviour.

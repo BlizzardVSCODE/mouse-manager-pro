@@ -18,6 +18,7 @@ The Freebuff Desktop GitHub connection (account `BlizzardVSCODE`) can call GitHu
 
 - `main` with all commits and merges
 - Branches: `feature/core-engine`, `feature/integration-tests`, `feature/app-ui`, `feature/gauntlet-fixes`, `feature/docs-dashboard`, `feature/rename-and-win11`
+- Design branches (not merged, ready for pull requests): `design-system`, `buttons-page`, `profiles-page`, `test-page`, `settings-about`, `tray-and-dialogs`, `brand-and-icons`, `readme-docs`, `dashboard`, `accessibility`
 - `dist\MouseManagerPro.exe` is not in git (it is a build output). Attach it to a release (step 8).
 
 ## Option A — Git Bash and sign in through the browser (about 5 minutes)
@@ -42,10 +43,10 @@ The Freebuff Desktop GitHub connection (account `BlizzardVSCODE`) can call GitHu
    `C:\Users\blizz\.config\freebuff-desktop\local-projects\e9fc270c-08b4-42e1-ad9f-c24fae17cb38`, then click **Add repository**.
 3. Click **Push origin** to push `main`.
 4. Repeat for each branch: open the **Current branch** list, pick the branch, click **Push origin**:
-   `feature/core-engine`, `feature/integration-tests`, `feature/app-ui`, `feature/gauntlet-fixes`, `feature/docs-dashboard`, `feature/rename-and-win11`.
+   `feature/core-engine`, `feature/integration-tests`, `feature/app-ui`, `feature/gauntlet-fixes`, `feature/docs-dashboard`, `feature/rename-and-win11`, and the design branches `design-system`, `buttons-page`, `profiles-page`, `test-page`, `settings-about`, `tray-and-dialogs`, `brand-and-icons`, `readme-docs`, `dashboard`, `accessibility`.
 5. To upload the exe: on the repo website open **Releases → Draft a new release**, tag `v1.0.0`, attach `dist\MouseManagerPro.exe`, click **Publish release**.
 
 ## Issues and pull requests
 
 - **Issues**: the 16 issue texts with titles, labels and acceptance criteria are in [ISSUES.md](ISSUES.md). After step 7 of Option A, create them from Git Bash with `gh issue create --title "…" --body-file …`, or on the website click **Issues → New issue** and copy the title and body from ISSUES.md.
-- **Pull requests**: the PR texts are in [PULL_REQUESTS.md](PULL_REQUESTS.md). The feature branches were already merged into `main` locally (merge commits `Merge PR #n: …`), so GitHub will show no diff and cannot open new pull requests from them. Keep the texts as the review record. For future work, push a new branch first and open the PR on GitHub before merging.
+- **Pull requests**: the PR texts are in [PULL_REQUESTS.md](PULL_REQUESTS.md). The feature branches were already merged into `main` locally (merge commits `Merge PR #n: …`), so GitHub will show no diff and cannot open new pull requests from them. The design branches (#7 to #16) are not merged, so you can open real pull requests from them on GitHub after pushing.
