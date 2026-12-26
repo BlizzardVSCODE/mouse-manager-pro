@@ -1,0 +1,596 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>MouseMaster — Project Dashboard</title>
+<style>
+  :root {
+    --bg: #0B1020;
+    --bg-2: #0E152B;
+    --surface: #121A33;
+    --surface-2: #18213F;
+    --border: #24305A;
+    --border-soft: #1C2647;
+    --primary: #6C8CFF;
+    --primary-2: #4F7CFF;
+    --primary-soft: rgba(108, 140, 255, 0.14);
+    --accent: #2DD4BF;
+    --accent-soft: rgba(45, 212, 191, 0.13);
+    --amber: #F5A524;
+    --amber-soft: rgba(245, 165, 36, 0.13);
+    --danger: #F87171;
+    --violet: #A78BFA;
+    --sky: #38BDF8;
+    --text: #E8EDFB;
+    --muted: #8B97B8;
+    --faint: #5D6A8C;
+    --radius: 16px;
+    --sans: "Segoe UI Variable Display", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+    --mono: ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, "SFMono-Regular", Menlo, monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 14px;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  .glow {
+    position: fixed; inset: 0; pointer-events: none; z-index: 0;
+    background:
+      radial-gradient(900px 420px at 12% -8%, rgba(108, 140, 255, 0.16), transparent 60%),
+      radial-gradient(700px 380px at 92% 0%, rgba(45, 212, 191, 0.10), transparent 60%);
+  }
+  .wrap { position: relative; z-index: 1; max-width: 1320px; margin: 0 auto; padding: 28px 24px 40px; }
+  a { color: var(--primary); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  /* Header */
+  .top { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin-bottom: 22px; }
+  .logo {
+    width: 54px; height: 54px; border-radius: 15px; flex: 0 0 auto;
+    background: linear-gradient(135deg, #6C8CFF 0%, #2DD4BF 100%);
+    display: grid; place-items: center; position: relative;
+  }
+  .logo span { display: block; width: 20px; height: 34px; border-radius: 10px; background: #06122B; position: relative; }
+  .logo span::after { content: ""; position: absolute; left: 7px; top: 5px; width: 5px; height: 11px; border-radius: 3px; background: #2DD4BF; }
+  .titles { flex: 1 1 320px; min-width: 0; }
+  .titles h1 { margin: 0; font-size: clamp(22px, 3.4vw, 30px); font-weight: 700; letter-spacing: -0.02em; }
+  .titles h1 em { font-style: normal; color: var(--primary); }
+  .titles p { margin: 4px 0 0; color: var(--muted); font-size: 14px; }
+  .pills { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 8px; padding: 7px 13px; border-radius: 999px;
+    background: var(--surface-2); border: 1px solid var(--border); color: var(--muted);
+    font-size: 12px; font-weight: 600; white-space: nowrap;
+  }
+  .pill.live { color: var(--accent); background: var(--accent-soft); border-color: rgba(45, 212, 191, 0.35); }
+  .pill .dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; box-shadow: 0 0 0 3px rgba(45, 212, 191, 0.18); }
+  .pill.mono { font-family: var(--mono); font-weight: 500; }
+
+  /* Cards & grid */
+  .card {
+    background: linear-gradient(180deg, rgba(24, 33, 63, 0.55), rgba(18, 26, 51, 0.9));
+    border: 1px solid var(--border); border-radius: var(--radius); padding: 20px;
+    min-width: 0; transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .card:hover { border-color: #31406F; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25); }
+  .card h2 { margin: 0; font-size: 15px; font-weight: 700; letter-spacing: 0.01em; display: flex; align-items: center; gap: 9px; }
+  .card h2 svg { width: 17px; height: 17px; color: var(--primary); flex: 0 0 auto; }
+  .card .sub { margin: 4px 0 0; color: var(--muted); font-size: 12.5px; }
+  .card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+  .section { margin-top: 18px; }
+  .grid { display: grid; gap: 16px; }
+  .kpis { grid-template-columns: repeat(auto-fit, minmax(168px, 1fr)); }
+  .two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .three { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); }
+  @media (max-width: 900px) { .two, .three { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 520px) { .wrap { padding: 18px 14px 30px; } .card { padding: 16px; } }
+
+  /* KPI */
+  .kpi { padding: 16px 18px; }
+  .kpi .label { color: var(--muted); font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; }
+  .kpi .value { margin-top: 8px; font-family: var(--mono); font-size: clamp(22px, 2.4vw, 28px); font-weight: 700; letter-spacing: -0.02em; line-height: 1.1; }
+  .kpi .value small { font-size: 13px; color: var(--muted); font-weight: 500; margin-left: 4px; }
+  .kpi .hint { margin-top: 6px; color: var(--muted); font-size: 12px; }
+  .kpi .hint b { color: var(--text); font-weight: 600; }
+  .kpi.ok .value { color: var(--accent); }
+  .kpi.pr .value { color: var(--primary); }
+
+  /* Chips */
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px;
+    font-size: 11.5px; font-weight: 700; letter-spacing: 0.01em; white-space: nowrap;
+    background: var(--surface-2); border: 1px solid var(--border); color: var(--muted);
+  }
+  .chip .d { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+  .chip.verified { color: var(--accent); background: var(--accent-soft); border-color: rgba(45, 212, 191, 0.32); }
+  .chip.needs-real-mouse { color: var(--amber); background: var(--amber-soft); border-color: rgba(245, 165, 36, 0.32); }
+  .chip.in-progress { color: var(--primary); background: var(--primary-soft); border-color: rgba(108, 140, 255, 0.34); }
+  .chip.mono { font-family: var(--mono); font-weight: 500; font-size: 11.5px; }
+
+  /* Features */
+  .features { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  @media (max-width: 760px) { .features { grid-template-columns: minmax(0, 1fr); } }
+  .feature {
+    display: flex; gap: 12px; padding: 12px 14px; border-radius: 12px;
+    background: rgba(11, 16, 32, 0.45); border: 1px solid var(--border-soft);
+    transition: border-color 0.2s ease, background 0.2s ease;
+  }
+  .feature:hover { border-color: var(--border); background: rgba(24, 33, 63, 0.55); }
+  .feature .num {
+    flex: 0 0 auto; width: 28px; height: 28px; border-radius: 9px; display: grid; place-items: center;
+    font-family: var(--mono); font-size: 12px; font-weight: 700; color: var(--primary); background: var(--primary-soft);
+  }
+  .feature .body { min-width: 0; flex: 1; }
+  .feature .name { font-weight: 600; font-size: 13.5px; }
+  .feature .note { color: var(--muted); font-size: 12px; margin-top: 3px; }
+  .feature .status { margin-top: 8px; }
+
+  /* Tests */
+  .tests { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  @media (max-width: 900px) { .tests { grid-template-columns: minmax(0, 1fr); } }
+  .test-card { background: rgba(11, 16, 32, 0.45); border: 1px solid var(--border-soft); border-radius: 14px; padding: 16px; }
+  .test-card .big { font-family: var(--mono); font-size: 26px; font-weight: 700; color: var(--accent); }
+  .test-card .big small { color: var(--muted); font-size: 13px; font-weight: 500; }
+  .test-card .meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .results { list-style: none; margin: 14px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+  .results li {
+    display: flex; gap: 10px; align-items: flex-start; padding: 8px 10px; border-radius: 10px;
+    background: rgba(18, 26, 51, 0.75); border: 1px solid var(--border-soft);
+  }
+  .results .tick { flex: 0 0 auto; width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; margin-top: 1px; }
+  .results .tick svg { width: 11px; height: 11px; }
+  .results .tick.pass { background: var(--accent-soft); color: var(--accent); }
+  .results .tick.fail { background: rgba(248, 113, 113, 0.15); color: var(--danger); }
+  .results .rname { font-size: 12.5px; font-weight: 600; }
+  .results .rdetail { font-family: var(--mono); font-size: 11px; color: var(--muted); margin-top: 2px; word-break: break-word; }
+
+  /* Charts */
+  .chart-wrap { margin-top: 4px; }
+  .chart-wrap svg { width: 100%; height: auto; display: block; }
+  .bar { transition: opacity 0.15s ease; }
+  .bar:hover { opacity: 0.8; }
+  .donut-row { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; margin-top: 6px; }
+  .donut { flex: 0 0 auto; }
+  .legend { display: flex; flex-direction: column; gap: 7px; flex: 1 1 150px; min-width: 0; }
+  .legend .row { display: flex; align-items: center; gap: 8px; font-size: 12.5px; }
+  .legend .sw { width: 10px; height: 10px; border-radius: 3px; flex: 0 0 auto; }
+  .legend .k { color: var(--muted); flex: 1; }
+  .legend .v { font-family: var(--mono); font-weight: 600; }
+
+  /* Commits */
+  .commit-list { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+  .commit-list li { display: flex; gap: 10px; align-items: baseline; padding: 7px 10px; border-radius: 10px; background: rgba(11, 16, 32, 0.45); border: 1px solid var(--border-soft); }
+  .commit-list .hash { font-family: var(--mono); font-size: 11.5px; color: var(--primary); flex: 0 0 auto; }
+  .commit-list .date { font-family: var(--mono); font-size: 11px; color: var(--faint); flex: 0 0 auto; }
+  .commit-list .subject { font-size: 12.5px; color: var(--text); min-width: 0; overflow-wrap: anywhere; }
+  .branch-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 12px; }
+
+  /* Loops */
+  .loop-col { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+  .loop-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .loop-head h3 { margin: 0; font-size: 13.5px; font-weight: 700; }
+  .loop-head .count { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+  .round { padding: 12px 14px; border-radius: 12px; background: rgba(11, 16, 32, 0.45); border: 1px solid var(--border-soft); }
+  .round .rhead { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .round .rnum { font-family: var(--mono); font-size: 11.5px; font-weight: 700; color: var(--primary); background: var(--primary-soft); padding: 2px 8px; border-radius: 999px; }
+  .round .rtitle { font-weight: 600; font-size: 13px; }
+  .round .line { margin-top: 6px; font-size: 12.5px; color: var(--muted); }
+  .round .line b { color: var(--text); font-weight: 600; }
+  .round .line.mono { font-family: var(--mono); font-size: 11.5px; }
+  .empty { padding: 18px 14px; border-radius: 12px; border: 1px dashed var(--border); color: var(--muted); font-size: 12.5px; text-align: center; }
+  .empty code { font-family: var(--mono); color: var(--text); font-size: 11.5px; }
+
+  /* Footer */
+  footer { margin-top: 22px; color: var(--muted); font-size: 12px; display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; justify-content: space-between; }
+  footer code { font-family: var(--mono); color: var(--text); background: var(--surface); padding: 2px 7px; border-radius: 6px; border: 1px solid var(--border-soft); font-size: 11.5px; }
+  .banner { margin-bottom: 16px; padding: 12px 16px; border-radius: 12px; border: 1px solid rgba(248, 113, 113, 0.4); background: rgba(248, 113, 113, 0.1); color: #FECACA; font-size: 13px; display: none; }
+  .fade { animation: fade 0.45s ease both; }
+  @keyframes fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) { .fade { animation: none; } .card, .bar { transition: none; } }
+</style>
+</head>
+<body>
+<div class="glow" aria-hidden="true"></div>
+<main class="wrap">
+  <div id="banner" class="banner" role="alert"></div>
+
+  <header class="top">
+    <div class="logo" aria-hidden="true"><span></span></div>
+    <div class="titles">
+      <h1>MouseMaster <em>— Project Dashboard</em></h1>
+      <p id="subtitle">Free, open-source mouse button remapper for Windows 10 and 11</p>
+    </div>
+    <div class="pills">
+      <span class="pill live"><span class="dot"></span>Live data from data.json</span>
+      <span class="pill mono" id="generated">generated —</span>
+    </div>
+  </header>
+
+  <section id="kpis" class="grid kpis" aria-label="Key numbers"></section>
+
+  <section class="card section fade" aria-labelledby="features-title">
+    <div class="card-head">
+      <div>
+        <h2 id="features-title">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 17.5l2.2 2.2L20.5 15"/></svg>
+          Feature checklist
+        </h2>
+        <p class="sub" id="features-sub">Status of every requested feature. “Verified” means tested; “needs real mouse” means implemented but waiting for a hardware check.</p>
+      </div>
+      <div class="chips" id="features-summary"></div>
+    </div>
+    <div class="features" id="features"></div>
+  </section>
+
+  <section class="card section fade" aria-labelledby="tests-title">
+    <div class="card-head">
+      <div>
+        <h2 id="tests-title">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6.5L5.2 18a2 2 0 001.8 3h10a2 2 0 001.8-3L14 9.5V3"/><path d="M7.5 15h9"/></svg>
+          Test results
+        </h2>
+        <p class="sub">Unit tests (xUnit) and the real hook + SendInput integration runner.</p>
+      </div>
+      <div class="chips" id="tests-summary"></div>
+    </div>
+    <div class="tests" id="tests"></div>
+  </section>
+
+  <div class="grid three section">
+    <section class="card fade" aria-labelledby="activity-title">
+      <div class="card-head">
+        <div>
+          <h2 id="activity-title">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
+            Commit activity
+          </h2>
+          <p class="sub" id="activity-sub">Commits per day, last 14 days</p>
+        </div>
+        <div class="chips" id="activity-chips"></div>
+      </div>
+      <div class="chart-wrap" id="activity-chart"></div>
+      <ul class="commit-list" id="recent-commits"></ul>
+      <div class="branch-row" id="branches"></div>
+    </section>
+
+    <section class="card fade" aria-labelledby="types-title">
+      <div class="card-head">
+        <div>
+          <h2 id="types-title">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21.2 15.5A9 9 0 1112 3v9z"/></svg>
+            Commits by type
+          </h2>
+          <p class="sub">Conventional commit prefixes across the whole history</p>
+        </div>
+      </div>
+      <div class="donut-row">
+        <div class="donut" id="type-donut"></div>
+        <div class="legend" id="type-legend"></div>
+      </div>
+      <div class="grid two" style="margin-top:18px">
+        <div class="test-card">
+          <div class="label" style="color:var(--muted);font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase">C# code size</div>
+          <div class="big" id="cs-lines" style="color:var(--primary)">—</div>
+          <div class="hint" style="color:var(--muted);font-size:12px;margin-top:4px">lines in <code style="font-family:var(--mono)">src/**/*.cs</code></div>
+        </div>
+        <div class="test-card">
+          <div class="label" style="color:var(--muted);font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase">Build output</div>
+          <div class="big" id="exe-size" style="color:var(--accent)">—</div>
+          <div class="hint" style="color:var(--muted);font-size:12px;margin-top:4px">single-file, self-contained win-x64</div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <section class="card section fade" aria-labelledby="loops-title">
+    <div class="card-head">
+      <div>
+        <h2 id="loops-title">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a4 4 0 014-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a4 4 0 01-4 4H3"/></svg>
+          Loop rounds
+        </h2>
+        <p class="sub">Ralph (repeat the goal prompt) and Gauntlet (fresh critic names the biggest gap) ran together. Logs live in <code style="font-family:var(--mono);font-size:11.5px">docs/loops/</code>.</p>
+      </div>
+      <div class="chips" id="loops-summary"></div>
+    </div>
+    <div class="grid two" id="loops"></div>
+  </section>
+
+  <footer>
+    <span>Executable: <code id="exe-path">dist\MouseMaster.exe</code> · branch <code id="branch">main</code> · <span id="remote-note">local repository</span></span>
+    <span>Deploy later: <code>vercel --prod</code> from <code>dashboard/</code> — not deployed yet</span>
+  </footer>
+</main>
+
+<script src="data.js"></script>
+<script>
+(function () {
+  "use strict";
+
+  var COLORS = {
+    feat: "#6C8CFF", fix: "#F87171", test: "#2DD4BF", docs: "#A78BFA",
+    chore: "#F5A524", refactor: "#38BDF8", merge: "#8B97B8", other: "#475569"
+  };
+  var STATUS_LABEL = {
+    "verified": "Done · verified",
+    "needs-real-mouse": "Done · needs real mouse",
+    "in-progress": "In progress"
+  };
+
+  function $(id) { return document.getElementById(id); }
+  function esc(v) {
+    return String(v == null ? "" : v)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  }
+  function num(v, fallback) {
+    var n = Number(v);
+    return isFinite(n) ? n : (fallback == null ? 0 : fallback);
+  }
+  function fmt(n) { return num(n).toLocaleString("en-US"); }
+  function fmtBytes(b) {
+    b = num(b);
+    if (b <= 0) return "—";
+    if (b >= 1048576) return (b / 1048576).toFixed(1) + " MB";
+    if (b >= 1024) return (b / 1024).toFixed(0) + " KB";
+    return b + " B";
+  }
+  function fmtDate(iso) {
+    if (!iso) return "—";
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return String(iso);
+    return d.toLocaleString("en-GB", { year: "numeric", month: "short", day: "2-digit", hour: "2-digit", minute: "2-digit" });
+  }
+  function shortDay(iso) {
+    var p = String(iso || "").split("-");
+    return p.length === 3 ? p[1] + "-" + p[2] : String(iso || "");
+  }
+
+  function showBanner(msg) {
+    var b = $("banner");
+    b.innerHTML = msg;
+    b.style.display = "block";
+  }
+
+  function render(d) {
+    if (!d) { showBanner("No dashboard data found. Run <code>dashboard/build-dashboard.ps1</code> first."); return; }
+    var repo = d.repo || {};
+    var commits = d.commits || {};
+    var tests = d.tests || {};
+    var unit = tests.unit || {};
+    var integ = tests.integration || {};
+    var features = Array.isArray(d.features) ? d.features : [];
+    var fs = d.featuresSummary || {};
+    var loops = d.loops || {};
+    var ralph = Array.isArray(loops.ralph) ? loops.ralph : [];
+    var gauntlet = Array.isArray(loops.gauntlet) ? loops.gauntlet : [];
+
+    if (d.tagline) $("subtitle").textContent = d.tagline;
+    $("generated").textContent = "generated " + fmtDate(d.generatedAt);
+
+    // ---------------- KPIs
+    var totalTests = num(unit.total) + num(integ.total);
+    var passedTests = num(unit.passed) + num(integ.passed);
+    var passRate = tests.passRate != null ? num(tests.passRate) : (totalTests ? Math.round(1000 * passedTests / totalTests) / 10 : 0);
+    var loopTotal = num(loops.total, ralph.length + gauntlet.length);
+    var doneCount = num(fs.done, features.filter(function (f) { return f.status !== "in-progress"; }).length);
+    var featTotal = num(fs.total, features.length);
+    var verified = num(fs.verified, features.filter(function (f) { return f.status === "verified"; }).length);
+    var realMouse = num(fs.needsRealMouse, features.filter(function (f) { return f.status === "needs-real-mouse"; }).length);
+
+    var kpis = [
+      { label: "Total commits", value: fmt(commits.total), hint: num(repo.branches && repo.branches.length) + " branches · <b>" + esc(repo.branch || "main") + "</b>", cls: "pr" },
+      { label: "Unit tests", value: fmt(unit.passed) + '<small>/ ' + fmt(unit.total) + "</small>", hint: "<b>" + fmt(unit.failed) + "</b> failed · xUnit", cls: "ok" },
+      { label: "Integration tests", value: fmt(integ.passed) + '<small>/ ' + fmt(integ.total) + "</small>", hint: "real hook + SendInput path", cls: "ok" },
+      { label: "Features complete", value: fmt(doneCount) + '<small>/ ' + fmt(featTotal) + "</small>", hint: "<b>" + fmt(verified) + "</b> verified · <b>" + fmt(realMouse) + "</b> need real mouse", cls: "pr" },
+      { label: "Loop rounds", value: fmt(loopTotal), hint: "Ralph <b>" + ralph.length + "</b> · Gauntlet <b>" + gauntlet.length + "</b>", cls: "pr" },
+      { label: "Executable", value: num(repo.exeMB) > 0 ? esc(num(repo.exeMB).toFixed(1)) + "<small>MB</small>" : "—", hint: "single file · self-contained", cls: "ok" },
+      { label: "Test pass rate", value: fmt(passRate) + "<small>%</small>", hint: "<b>" + fmt(passedTests) + "</b> of <b>" + fmt(totalTests) + "</b> tests", cls: "ok" }
+    ];
+    $("kpis").innerHTML = kpis.map(function (k) {
+      return '<div class="card kpi ' + k.cls + ' fade"><div class="label">' + esc(k.label) + '</div>' +
+        '<div class="value">' + k.value + '</div><div class="hint">' + k.hint + '</div></div>';
+    }).join("");
+
+    // ---------------- features
+    $("features-summary").innerHTML =
+      '<span class="chip verified"><span class="d"></span>' + fmt(verified) + " verified</span>" +
+      '<span class="chip needs-real-mouse"><span class="d"></span>' + fmt(realMouse) + " need real mouse</span>" +
+      (num(fs.inProgress) > 0 ? '<span class="chip in-progress"><span class="d"></span>' + fmt(fs.inProgress) + " in progress</span>" : "");
+    $("features").innerHTML = features.map(function (f, i) {
+      var st = f.status || "in-progress";
+      return '<div class="feature"><div class="num">' + (i + 1) + '</div><div class="body">' +
+        '<div class="name">' + esc(f.name) + '</div>' +
+        (f.note ? '<div class="note">' + esc(f.note) + '</div>' : "") +
+        '<div class="status"><span class="chip ' + esc(st) + '"><span class="d"></span>' + esc(STATUS_LABEL[st] || st) + "</span></div>" +
+        "</div></div>";
+    }).join("");
+
+    // ---------------- tests
+    var unitRate = num(unit.total) ? Math.round(1000 * num(unit.passed) / num(unit.total)) / 10 : 0;
+    var intRate = num(integ.total) ? Math.round(1000 * num(integ.passed) / num(integ.total)) / 10 : 0;
+    $("tests-summary").innerHTML =
+      '<span class="chip verified"><span class="d"></span>' + fmt(passedTests) + " passed</span>" +
+      '<span class="chip ' + (num(unit.failed) + num(integ.failed) > 0 ? "needs-real-mouse" : "") + '"><span class="d"></span>' + fmt(num(unit.failed) + num(integ.failed)) + " failed</span>";
+
+    var intMeta = "";
+    if (integ.hookHost) intMeta += '<span class="chip mono">' + esc(integ.hookHost) + "</span>";
+    if (integ.sender) intMeta += '<span class="chip mono">' + esc(integ.sender) + "</span>";
+    if (integ.os) intMeta += '<span class="chip mono">' + esc(integ.os) + "</span>";
+    if (integ.timestampUtc) intMeta += '<span class="chip mono">' + esc(fmtDate(integ.timestampUtc)) + "</span>";
+
+    var intRows = (Array.isArray(integ.results) ? integ.results : []).map(function (r) {
+      var ok = !!r.passed;
+      return '<li><span class="tick ' + (ok ? "pass" : "fail") + '">' +
+        (ok
+          ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6"/></svg>'
+          : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>') +
+        '</span><div><div class="rname">' + esc(r.name) + '</div>' + (r.detail ? '<div class="rdetail">' + esc(r.detail) + "</div>" : "") + "</div></li>";
+    }).join("");
+
+    $("tests").innerHTML =
+      '<div class="test-card">' +
+        '<div style="display:flex;align-items:baseline;gap:8px;flex-wrap:wrap"><div class="big">' + fmt(unit.passed) + '<small> / ' + fmt(unit.total) + ' passed</small></div><span class="chip ' + (num(unit.failed) ? "needs-real-mouse" : "verified") + '"><span class="d"></span>' + fmt(unitRate) + '%</span></div>' +
+        '<div class="meta"><span class="chip mono">' + esc(unit.suite || "unit tests") + '</span><span class="chip mono">' + fmt(unit.failed) + ' failed</span><span class="chip mono">' + fmt(unit.skipped) + ' skipped</span></div>' +
+        '<div class="results"><li style="background:transparent;border:none;padding:6px 0"><div style="color:var(--muted);font-size:12.5px">Mapping, key combos, action validation, profile logic, app matching, JSON import/export, macro recorder and engine are covered by the xUnit suite.<div class="rdetail" style="margin-top:6px">source: ' + esc(unit.source || "n/a") + "</div></div></li></div>" +
+      "</div>" +
+      '<div class="test-card">' +
+        '<div style="display:flex;align-items:baseline;gap:8px;flex-wrap:wrap"><div class="big">' + fmt(integ.passed) + '<small> / ' + fmt(integ.total) + ' passed</small></div><span class="chip ' + (num(integ.failed) ? "needs-real-mouse" : "verified") + '"><span class="d"></span>' + fmt(intRate) + '%</span></div>' +
+        '<div class="meta">' + intMeta + '</div>' +
+        '<ul class="results">' + (intRows || '<li><div style="color:var(--muted);font-size:12.5px">No integration results yet. Run the MouseMaster.IntegrationTests project.</div></li>') + "</ul>" +
+      "</div>";
+
+    // ---------------- commit activity chart
+    var activity = Array.isArray(commits.activity) ? commits.activity : [];
+    var maxCount = activity.reduce(function (m, a) { return Math.max(m, num(a.count)); }, 0);
+    if (maxCount <= 0) maxCount = 1;
+    var W = 720, H = 210, padL = 34, padR = 10, padT = 14, padB = 34;
+    var plotW = W - padL - padR, plotH = H - padT - padB;
+    var n = activity.length || 1;
+    var slot = plotW / n;
+    var barW = Math.max(6, Math.min(34, slot * 0.58));
+    var grid = "";
+    var ticks = [0, Math.ceil(maxCount / 2), maxCount];
+    ticks = ticks.filter(function (v, i, arr) { return arr.indexOf(v) === i; });
+    ticks.forEach(function (t) {
+      var y = padT + plotH - (t / maxCount) * plotH;
+      grid += '<line x1="' + padL + '" y1="' + y.toFixed(1) + '" x2="' + (W - padR) + '" y2="' + y.toFixed(1) + '" stroke="#24305A" stroke-width="1" stroke-dasharray="' + (t === 0 ? "0" : "3 4") + '"/>';
+      grid += '<text x="' + (padL - 8) + '" y="' + (y + 3.5).toFixed(1) + '" text-anchor="end" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#5D6A8C">' + t + "</text>";
+    });
+    var bars = "";
+    activity.forEach(function (a, i) {
+      var c = num(a.count);
+      var h = (c / maxCount) * plotH;
+      var x = padL + i * slot + (slot - barW) / 2;
+      var y = padT + plotH - h;
+      var isToday = i === activity.length - 1;
+      var fill = isToday ? "#2DD4BF" : (c > 0 ? "url(#barGrad)" : "#1C2647");
+      bars += '<g><title>' + esc(a.date) + ": " + c + " commit" + (c === 1 ? "" : "s") + "</title>";
+      if (c > 0) {
+        bars += '<rect class="bar" x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + barW.toFixed(1) + '" height="' + Math.max(h, 2).toFixed(1) + '" rx="4" fill="' + fill + '"/>';
+        bars += '<text x="' + (x + barW / 2).toFixed(1) + '" y="' + (y - 5).toFixed(1) + '" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10" font-weight="700" fill="' + (isToday ? "#2DD4BF" : "#E8EDFB") + '">' + c + "</text>";
+      } else {
+        bars += '<rect class="bar" x="' + x.toFixed(1) + '" y="' + (padT + plotH - 2).toFixed(1) + '" width="' + barW.toFixed(1) + '" height="2" rx="1" fill="#1C2647"/>';
+      }
+      bars += "</g>";
+      if (n <= 10 || i % 2 === 0 || isToday) {
+        bars += '<text x="' + (x + barW / 2).toFixed(1) + '" y="' + (H - 12) + '" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="9.5" fill="' + (isToday ? "#2DD4BF" : "#5D6A8C") + '">' + esc(shortDay(a.date)) + "</text>";
+      }
+    });
+    $("activity-chart").innerHTML =
+      '<svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Commits per day for the last ' + n + ' days">' +
+      '<defs><linearGradient id="barGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6C8CFF"/><stop offset="1" stop-color="#4F7CFF" stop-opacity="0.55"/></linearGradient></defs>' +
+      grid + bars + "</svg>";
+    var recentDays = activity.reduce(function (s, a) { return s + num(a.count); }, 0);
+    $("activity-sub").textContent = "Commits per day, last " + n + " days";
+    $("activity-chips").innerHTML = '<span class="chip mono">' + recentDays + " in window</span>";
+
+    // recent commits
+    var recent = Array.isArray(commits.recent) ? commits.recent : [];
+    $("recent-commits").innerHTML = recent.length
+      ? recent.map(function (c) {
+          return "<li><span class=\"hash\">" + esc(c.hash) + '</span><span class="date">' + esc(c.date) + '</span><span class="subject">' + esc(c.subject) + "</span></li>";
+        }).join("")
+      : '<li><span class="subject" style="color:var(--muted)">No commits found.</span></li>';
+
+    // branches
+    var branches = Array.isArray(repo.branches) ? repo.branches : [];
+    $("branches").innerHTML = branches.map(function (b) {
+      var cur = b === repo.branch;
+      return '<span class="chip mono' + (cur ? " in-progress" : "") + '"><span class="d"></span>' + esc(b) + (cur ? " · current" : "") + "</span>";
+    }).join("");
+
+    // ---------------- commits by type donut
+    var byType = commits.byType || {};
+    var keys = Object.keys(COLORS).filter(function (k) { return num(byType[k]) > 0; });
+    var typeTotal = keys.reduce(function (s, k) { return s + num(byType[k]); }, 0);
+    var R = 56, C = 2 * Math.PI * R, cx = 80, cy = 80, sw = 20;
+    var offset = 0;
+    var segs = "";
+    keys.forEach(function (k) {
+      var v = num(byType[k]);
+      var frac = typeTotal ? v / typeTotal : 0;
+      var len = frac * C;
+      segs += '<circle cx="' + cx + '" cy="' + cy + '" r="' + R + '" fill="none" stroke="' + COLORS[k] + '" stroke-width="' + sw + '" stroke-dasharray="' + Math.max(len - 2, 0.5).toFixed(2) + " " + (C - Math.max(len - 2, 0.5)).toFixed(2) + '" stroke-dashoffset="' + (-offset).toFixed(2) + '" stroke-linecap="butt" transform="rotate(-90 ' + cx + " " + cy + ')"><title>' + esc(k) + ": " + v + "</title></circle>";
+      offset += len;
+    });
+    $("type-donut").innerHTML =
+      '<svg width="160" height="160" viewBox="0 0 160 160" role="img" aria-label="Commits by type">' +
+      '<circle cx="' + cx + '" cy="' + cy + '" r="' + R + '" fill="none" stroke="#1C2647" stroke-width="' + sw + '"/>' +
+      segs +
+      '<text x="' + cx + '" y="' + (cy - 2) + '" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="24" font-weight="700" fill="#E8EDFB">' + typeTotal + "</text>" +
+      '<text x="' + cx + '" y="' + (cy + 16) + '" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#8B97B8">commits</text>' +
+      "</svg>";
+    $("type-legend").innerHTML = keys.length
+      ? keys.map(function (k) {
+          var v = num(byType[k]);
+          var pct = typeTotal ? Math.round(100 * v / typeTotal) : 0;
+          return '<div class="row"><span class="sw" style="background:' + COLORS[k] + '"></span><span class="k">' + esc(k) + '</span><span class="v">' + v + ' <span style="color:var(--faint)">(' + pct + '%)</span></span></div>';
+        }).join("")
+      : '<div class="row" style="color:var(--muted)">No commits yet.</div>';
+
+    // code size + exe
+    $("cs-lines").innerHTML = num(repo.csLines) > 0 ? fmt(repo.csLines) + ' <small style="font-size:13px;color:var(--muted);font-weight:500">lines</small>' : "—";
+    $("exe-size").innerHTML = num(repo.exeBytes) > 0 ? esc((num(repo.exeBytes) / 1048576).toFixed(1)) + ' <small style="font-size:13px;color:var(--muted);font-weight:500">MB</small>' : "—";
+
+    // ---------------- loops
+    $("loops-summary").innerHTML =
+      '<span class="chip in-progress"><span class="d"></span>Ralph · ' + ralph.length + " round" + (ralph.length === 1 ? "" : "s") + "</span>" +
+      '<span class="chip in-progress"><span class="d"></span>Gauntlet · ' + gauntlet.length + " round" + (gauntlet.length === 1 ? "" : "s") + "</span>";
+
+    function loopCol(title, file, rounds) {
+      var body = rounds.length ? rounds.map(function (r) {
+        var lines = "";
+        if (r.gap) lines += '<div class="line"><b>Gap:</b> ' + esc(r.gap) + "</div>";
+        if (r.fix) lines += '<div class="line"><b>Fix:</b> ' + esc(r.fix) + "</div>";
+        if (!r.gap && !r.fix && r.body) lines += '<div class="line">' + esc(r.body) + "</div>";
+        if (r.tests) lines += '<div class="line mono"><b>Tests:</b> ' + esc(r.tests) + "</div>";
+        if (r.commit) lines += '<div class="line mono"><b>Commit:</b> ' + esc(r.commit) + "</div>";
+        if (r.status) lines += '<div class="line"><span class="chip mono">' + esc(r.status) + "</span></div>";
+        return '<div class="round"><div class="rhead"><span class="rnum">Round ' + esc(r.round) + "</span>" +
+          (r.title ? '<span class="rtitle">' + esc(r.title) + "</span>" : "") + "</div>" + lines + "</div>";
+      }).join("") : '<div class="empty">No rounds logged yet.<br>Append rounds to <code>docs/loops/' + esc(file) + "</code> and rerun the build script.</div>";
+      return '<div class="loop-col"><div class="loop-head"><h3>' + esc(title) + '</h3><span class="count">' + rounds.length + " round" + (rounds.length === 1 ? "" : "s") + '</span></div><div class="loop-col">' + body + "</div></div>";
+    }
+    $("loops").innerHTML = loopCol("Ralph loop", "ralph-log.md", ralph) + loopCol("Gauntlet loop", "gauntlet-log.md", gauntlet);
+
+    // ---------------- footer
+    $("exe-path").textContent = repo.exePath || "dist\\MouseMaster.exe";
+    $("branch").textContent = repo.branch || "main";
+    $("remote-note").textContent = repo.remote ? repo.remote : "local repository";
+  }
+
+  function boot() {
+    // data.js gives an offline fallback when the page is opened from disk (file://).
+    if (window.MM_DATA) render(window.MM_DATA);
+    // Prefer the live data.json so edits show without regenerating data.js.
+    if (typeof fetch === "function") {
+      fetch("data.json", { cache: "no-store" })
+        .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+        .then(function (d) { render(d); })
+        .catch(function () {
+          if (!window.MM_DATA) {
+            showBanner("Could not load <code>data.json</code>. Run <code>dashboard/build-dashboard.ps1</code> to generate it, or serve this folder with <code>npx serve dashboard</code>.");
+          }
+        });
+    } else if (!window.MM_DATA) {
+      showBanner("This browser cannot load data.json. Run <code>dashboard/build-dashboard.ps1</code> first.");
+    }
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
+  else boot();
+})();
+</script>
+</body>
+</html>
