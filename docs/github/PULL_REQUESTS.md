@@ -1,15 +1,17 @@
 # GitHub pull requests (texts)
 
-`gh auth status` is **not logged in**, so every PR was merged locally on `main` with a merge commit (`--no-ff`, message `Merge PR #n: ...`). The repository has no remote yet. The texts below match the real feature branches and are ready for use once the repo is on GitHub (see [PUSH.md](PUSH.md)).
+Every PR was merged locally on `main` with a merge commit (`--no-ff`, message `Merge PR #n: ...`), because the PC has no GitHub sign-in for git. The remote is `https://github.com/BlizzardVSCODE/mouse-manager-pro.git` (public, empty at first). See [PUSH.md](PUSH.md) for the push steps and the exact error.
 
 | PR | Branch | Merge commit on `main` | Status |
 | --- | --- | --- | --- |
 | #1 | `feature/core-engine` | core library, engine, tests and solution skeleton | merged locally |
 | #2 | `feature/integration-tests` | `3bc39ad` Merge PR #2: integration tests for hook and send path | merged locally |
 | #3 | `feature/app-ui` | `f431465` Merge PR #3: app UI (theme kit, pages, shell, tray and controller) | merged locally |
-| #4 | `feature/docs-dashboard` (to create) | docs, README, assets, dashboard, loop logs | pending |
+| #4 | `feature/gauntlet-fixes` | `15c47e5` Merge PR #4: Gauntlet round fixes | merged locally |
+| #5 | `feature/docs-dashboard` | `e708e76` Merge PR #5: docs, README, SVG stats, loop logs and dashboard | merged locally |
+| #6 | `feature/rename-and-win11` | rename to Mouse Manager Pro, Windows 11 only, quickstart, new exe name | merged locally |
 
-> Note: because the feature branches are already ancestors of `main`, GitHub cannot open a non-empty PR from them after `main` is pushed. Use these texts as the record of what was reviewed and merged; if you want real PR history on GitHub, push the branches first (see PUSH.md, option B) or open follow-up PRs for new work.
+> Note: because the feature branches are already merged into `main`, GitHub cannot open a non-empty PR from them after `main` is pushed. Use these texts as the record of what was reviewed and merged; for new work, push a branch first and open the PR before merging.
 
 ---
 
@@ -69,7 +71,7 @@ Adds `tests/MouseMaster.IntegrationTests`, a console runner that installs a real
 **Branch:** `feature/app-ui` → `main` (merge `f431465`)
 
 **Summary**
-Implements the WinForms app from the design artifact "MouseMaster — App Screens": dark/light palette and custom-drawn controls, themed dialogs, the borderless main window with sidebar and animated page switching, the five pages (Buttons, Profiles, Test, Settings, About), the application controller (profiles, hotkey, hook retry, persistence, events), tray icon and menu, Start-with-Windows manager, single-instance handling and the error log.
+Implements the WinForms app from the design artifact "Mouse Manager Pro — App Screens": dark/light palette and custom-drawn controls, themed dialogs, the borderless main window with sidebar and animated page switching, the five pages (Buttons, Profiles, Test, Settings, About), the application controller (profiles, hotkey, hook retry, persistence, events), tray icon and menu, Start-with-Windows manager, single-instance handling and the error log.
 
 **Commits**
 - `de6544d` feat(ui): add dark/light theme kit, custom controls, dialogs and app icon
@@ -80,19 +82,32 @@ Implements the WinForms app from the design artifact "MouseMaster — App Screen
 
 **Test plan**
 - [x] `dotnet build src/MouseMaster.App/MouseMaster.App.csproj` → succeeds
-- [x] `dotnet publish ... -o dist` → `dist\MouseMaster.exe` (~66 MB, self-contained)
+- [x] `dotnet publish ... -o dist` → `dist\MouseManagerPro.exe` (~66 MB, self-contained)
 - [x] Launch app: window opens, all five pages render in dark theme
 - [x] Switch to light theme live (Settings) — full repaint
 - [x] Switch to German live (Settings) — all pages, sidebar and buttons translated
-- [x] Settings persisted to `%APPDATA%\MouseMaster\config.json`
+- [x] Settings persisted to `%APPDATA%\Mouse Manager Pro\config.json`
 - [x] Test page shows real wheel-up/down events as "Passed through" while unmapped
 - [ ] Real-mouse checks listed in `docs/manual-test-checklist.md` (physical side buttons, raw buttons, tilt, tray menu, hotkey in another app, start with Windows, elevated windows)
 
 ---
 
-## PR #4 — Documentation, README assets and project dashboard
+## PR #4 — Gauntlet round fixes
 
-**Branch:** `feature/docs-dashboard` (to be created) → `main`
+**Branch:** `feature/gauntlet-fixes` → `main` (merge commit `15c47e5`)
+
+**Summary**
+Fixes from the fresh Gauntlet critic: the Buttons page gets a profile picker and the manual override survives switching to the Mouse Manager Pro window; clearing the master hotkey now persists; the macro recorder accepts Esc (cancel) and F12 (stop and keep) and shows a translated status; the combo capture dialog paints its hint; Reset all clears pause; a corrupt config shows a warning; the Test page does not show fake sent keys while paused; the integration recorder ignores real keyboard input.
+
+**Test plan**
+- [x] `dotnet test tests/MouseMaster.Tests/MouseMaster.Tests.csproj` → 100/100 pass
+- [x] Integration runner → 9/9 pass
+
+---
+
+## PR #5 — Documentation, README assets and project dashboard
+
+**Branch:** `feature/docs-dashboard` → `main` (merge commit `e708e76`)
 
 **Summary**
 Adds the README with banner, badges, feature table, architecture diagram and roadmap; project docs (architecture, parity checklist, manual test checklist, GitHub issue and PR texts, push instructions); loop logs; and a static dashboard in `dashboard/` with charts for commits, features, tests and loop rounds. The dashboard is not deployed.
@@ -103,3 +118,22 @@ Adds the README with banner, badges, feature table, architecture diagram and roa
 - [ ] `dashboard/index.html` opens from disk and reads `dashboard/data.json`
 - [ ] Dashboard generator reproduces `data.json` from git, test results and loop logs
 - [ ] No secrets, no remote, nothing deployed
+
+---
+
+## PR #6 — Rename to Mouse Manager Pro, Windows 11 only, quickstart and rebuild
+
+**Branch:** `feature/rename-and-win11` → `main`
+
+**Summary**
+- Visible name changed everywhere: window title, tray text and tooltips, About page, dialogs, notifications, default storage folder `%APPDATA%\Mouse Manager Pro`, Run key value, README, docs, SVG assets and dashboard. The exe is now `MouseManagerPro.exe`. Internal C# namespaces stay `MouseMaster.*`.
+- Windows 11 only: target framework `net8.0-windows10.0.22000.0`, supported OS platform `10.0.22000.0`, manifest and all docs say Windows 11. The Windows 10 claims are removed.
+- Added `QUICKSTART.md` (launch, pick a button, press Save).
+- Rebuilt the single-file self-contained exe, reran unit and integration tests and saved the results.
+- Wrote non-coder push steps in `docs/github/PUSH.md` (push is blocked because the PC has no GitHub sign-in for git).
+
+**Test plan**
+- [x] `dotnet test tests/MouseMaster.Tests/MouseMaster.Tests.csproj` → 100/100 pass
+- [x] `dotnet run --project tests/MouseMaster.IntegrationTests/MouseMaster.IntegrationTests.csproj -- --json docs/test-results/integration-results.json` → 9/9 pass
+- [x] App starts, window title and sidebar show "Mouse Manager Pro"
+- [x] `dist\MouseManagerPro.exe` exists (single file, self-contained, win-x64)

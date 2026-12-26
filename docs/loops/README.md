@@ -1,6 +1,6 @@
 # Loops: Ralph + Gauntlet
 
-Two loops ran together while MouseMaster was built. Each round is logged in its own file, appended as the work continues.
+Two loops ran together while Mouse Manager Pro was built. Each round is logged in its own file, appended as the work continues.
 
 | Loop | Skill used | Log | What it does |
 | --- | --- | --- | --- |

@@ -1,91 +1,51 @@
-# Pushing MouseMaster to GitHub
+# Push Mouse Manager Pro to GitHub — steps for non-coders
 
-Nothing in this repository has been pushed anywhere. `gh auth status` reports **not logged in**, no git remote is configured, and all work is local on branch `main`.
+Repository (already exists, empty): https://github.com/BlizzardVSCODE/mouse-manager-pro
+Remote `origin` is already set in this folder to `https://github.com/BlizzardVSCODE/mouse-manager-pro.git`.
 
-Local branches:
+## Why this was not pushed automatically
 
-| Branch | Content |
-| --- | --- |
-| `main` | everything, includes the local merge commits for PR #1–#3 |
-| `feature/core-engine` | core library, engine, tests |
-| `feature/integration-tests` | integration runner (PR #2) |
-| `feature/app-ui` | WinForms app (PR #3) |
+The PC has no GitHub sign-in for git yet:
 
-`dist/` is gitignored, so `dist\MouseMaster.exe` is **not** in git history. Attach it to a GitHub Release instead.
+- `gh auth status` → `You are not logged into any GitHub hosts. To log in, run: gh auth login`
+- `git push -u origin main` →
+  `fatal: Cannot prompt because user interactivity has been disabled.`
+  `fatal: could not read Username for 'https://github.com': terminal prompts disabled`
 
-## 1. Log in
+The Freebuff Desktop GitHub connection (account `BlizzardVSCODE`) can call GitHub's web API (issues, pulls, files) but it does **not** give git credentials, so it cannot push commits with their history. No token or password is needed for the steps below.
 
-```powershell
-gh auth login
-gh auth status
-```
+## What is ready to push
 
-## 2. Create the public repository and push
+- `main` with all commits and merges
+- Branches: `feature/core-engine`, `feature/integration-tests`, `feature/app-ui`, `feature/gauntlet-fixes`, `feature/docs-dashboard`, `feature/rename-and-win11`
+- `dist\MouseManagerPro.exe` is not in git (it is a build output). Attach it to a release (step 8).
 
-```powershell
-# from the project folder (the one that contains MouseMaster.slnx)
-gh repo create BlizzardVSCODE/mouse-manager-pro --public --source=. --remote=origin --description "MouseMaster - free, modern, open-source clone of Mouse Manager and Advanced Mouse Manager for Windows 10/11"
+## Option A — Git Bash and sign in through the browser (about 5 minutes)
 
-git push -u origin main
-git push origin feature/core-engine feature/integration-tests feature/app-ui
-```
+1. Open File Explorer and go to this folder:
+   `C:\Users\blizz\.config\freebuff-desktop\local-projects\e9fc270c-08b4-42e1-ad9f-c24fae17cb38`
+2. Right-click an empty spot in the folder and click **Open Git Bash here**.
+3. Type this and press Enter:
+   `git push -u origin main`
+4. A window **Connect to GitHub** may open. Click **Sign in with your browser**. Sign in as **BlizzardVSCODE** and click **Authorize**. (If a black window asks for a username and password, close it and use Option B.)
+5. Type this and press Enter:
+   `git push origin --all`
+   Wait until Git lists every branch as `[new branch]`.
+6. Open https://github.com/BlizzardVSCODE/mouse-manager-pro in your browser. You should see all commits, the branches and the README.
+7. Optional, for issues: install GitHub CLI from https://cli.github.com, then in Git Bash type `gh auth login`, choose **GitHub.com** → **HTTPS** → **Login with a web browser**, press Enter, copy the code into the browser and approve.
+8. Optional, for the download: on the repo page click **Releases → Draft a new release**, tag `v1.0.0`, title `Mouse Manager Pro 1.0.0`, and attach `dist\MouseManagerPro.exe`. Click **Publish release**.
 
-If the repository already exists on GitHub:
+## Option B — GitHub Desktop (no commands)
 
-```powershell
-git remote add origin https://github.com/BlizzardVSCODE/mouse-manager-pro.git
-git push -u origin main
-git push origin feature/core-engine feature/integration-tests feature/app-ui
-```
+1. Install **GitHub Desktop** from https://desktop.github.com and sign in as **BlizzardVSCODE**.
+2. Click **File → Add local repository… → Choose…**, pick the folder
+   `C:\Users\blizz\.config\freebuff-desktop\local-projects\e9fc270c-08b4-42e1-ad9f-c24fae17cb38`, then click **Add repository**.
+3. Click **Push origin** to push `main`.
+4. Repeat for each branch: open the **Current branch** list, pick the branch, click **Push origin**:
+   `feature/core-engine`, `feature/integration-tests`, `feature/app-ui`, `feature/gauntlet-fixes`, `feature/docs-dashboard`, `feature/rename-and-win11`.
+5. To upload the exe: on the repo website open **Releases → Draft a new release**, tag `v1.0.0`, attach `dist\MouseManagerPro.exe`, click **Publish release**.
 
-Do not touch any other repository.
+## Issues and pull requests
 
-## 3. Upload the exe as a release asset
-
-`dist\MouseMaster.exe` is about 66 MB and gitignored. Create a release and attach it:
-
-```powershell
-gh release create v1.0.0 dist/MouseMaster.exe --title "MouseMaster v1.0.0" --notes "First public build: single self-contained win-x64 exe, no .NET install, no admin rights. See README for the test status and manual test checklist."
-```
-
-## 4. Labels, issues and PRs
-
-Labels used by the issue texts:
-
-```powershell
-gh label create feature --color 4C8DFF
-gh label create engine --color 1D305C
-gh label create ui --color 3DDC97
-gh label create tray --color 0E9F6E
-gh label create storage --color 8C9AB5
-gh label create app-matching --color 7FAEFF
-gh label create l10n --color F5A524
-gh label create build --color 243049
-gh label create packaging --color 243049
-gh label create testing --color 3DDC97
-gh label create docs --color 8C9AB5
-gh label create safety --color FF6B6B
-gh label create design --color F5A524
-gh label create hardware --color FF6B6B
-gh label create "priority: high" --color FF6B6B
-```
-
-Issues: the full texts are in [ISSUES.md](ISSUES.md). They are numbered 1–16 locally and can be created with `gh issue create --title "..." --label "..." --body-file ...` (or copied from that file). After creating an issue, add it to a project or milestone if you use them.
-
-PRs: texts are in [PULL_REQUESTS.md](PULL_REQUESTS.md).
-
-**Important about PR order:** the three feature branches are already merged into `main` locally (merge commits `Merge PR #2` and `Merge PR #3`, plus the PR #1 content). GitHub rejects a PR when the head branch has no commits that are missing from the base branch. So:
-
-- **Option A (recommended):** push `main` as it is. The merge commits are the record; the PR texts stay as documentation. Open new PRs for future work.
-- **Option B (real PR history):** before pushing `main`, push only the feature branches, open the PRs with `gh pr create --base main --head feature/app-ui ...` (they will show the full diffs), and merge them on GitHub; then push `main` (or reset `main` to the first commit and merge each PR on GitHub). This rewrites the local merge commits, so only do it deliberately.
-
-## 5. Dashboard (later)
-
-The dashboard in `dashboard/` is a static site and is **not deployed**. When you want it public:
-
-```powershell
-cd dashboard
-vercel --prod
-```
-
-Then replace the relative dashboard link in `README.md` with the Vercel URL.
+- **Issues**: the 16 issue texts with titles, labels and acceptance criteria are in [ISSUES.md](ISSUES.md). After step 7 of Option A, create them from Git Bash with `gh issue create --title "…" --body-file …`, or on the website click **Issues → New issue** and copy the title and body from ISSUES.md.
+- **Pull requests**: the PR texts are in [PULL_REQUESTS.md](PULL_REQUESTS.md). The feature branches were already merged into `main` locally (merge commits `Merge PR #n: …`), so GitHub will show no diff and cannot open new pull requests from them. Keep the texts as the review record. For future work, push a new branch first and open the PR on GitHub before merging.

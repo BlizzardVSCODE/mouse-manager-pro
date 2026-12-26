@@ -1,4 +1,5 @@
-Suite: MouseMaster.Tests (xUnit, net8.0-windows)
+Suite: MouseMaster.Tests (xUnit)
 Command: dotnet test tests/MouseMaster.Tests/MouseMaster.Tests.csproj --nologo -v q
-Last run: 2026-12-26
+Last run: 2026-12-26 (after the Mouse Manager Pro rename and Windows 11 target change)
 Result: Passed! - Failed: 0, Passed: 100, Skipped: 0, Total: 100
+Note: the test project keeps the name MouseMaster.Tests; the app product is Mouse Manager Pro.

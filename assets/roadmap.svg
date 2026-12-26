@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="470" viewBox="0 0 1280 470" role="img" aria-label="MouseMaster roadmap">
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="470" viewBox="0 0 1280 470" role="img" aria-label="Mouse Manager Pro roadmap">
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#0B0F1A"/>
@@ -8,7 +8,7 @@
   <rect width="1280" height="470" fill="url(#bg)"/>
   <g font-family="Segoe UI, Inter, Arial, Helvetica, sans-serif">
     <text x="48" y="50" font-size="26" font-weight="800" fill="#E8EDF7">Roadmap</text>
-    <text x="48" y="76" font-size="14" fill="#8C9AB5">Where MouseMaster is and what comes next. A plan, not a promise.</text>
+    <text x="48" y="76" font-size="14" fill="#8C9AB5">Where Mouse Manager Pro is and what comes next. A plan, not a promise.</text>
 
     <!-- Shipped -->
     <rect x="48" y="104" width="384" height="316" rx="18" fill="#111827" stroke="#3DDC97"/>
@@ -21,7 +21,7 @@
       <text x="68" y="254">✓  100 unit tests, 9/9 integration tests</text>
       <text x="68" y="280">✓  WinForms app: 5 pages, dark + light, EN + DE</text>
       <text x="68" y="306">✓  Design artifact: 6 boards in Freebuff design</text>
-      <text x="68" y="332">✓  Single self-contained exe (dist/MouseMaster.exe)</text>
+      <text x="68" y="332">✓  Single self-contained exe (dist/MouseManagerPro.exe)</text>
       <text x="68" y="358">✓  Docs, GitHub issue and PR texts, dashboard</text>
       <text x="68" y="384">✓  Ralph + Gauntlet loops with critic rounds</text>
     </g>

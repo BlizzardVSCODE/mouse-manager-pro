@@ -51,13 +51,13 @@ Commit: test(integration): add real hook + SendInput runner, 9/9 passing
 Gap: no user interface existed. The look had to be modern, not default WinForms,
 with dark and light themes and smooth motion.
 
-Fix: designed all screens in Freebuff design first ("MouseMaster — App Screens",
+Fix: designed all screens in Freebuff design first ("Mouse Manager Pro — App Screens",
 6 boards: dark Buttons, Profiles, Test, Settings, About and light Buttons).
 Implemented the theme kit (tokens from the design artifact), custom-drawn
 controls, themed dialogs, AppController, TrayService, StartupManager, borderless
 MainForm with sidebar + live status card + slide transitions, single-instance
 handling, and the five pages. Built the single-file self-contained exe
-dist\MouseMaster.exe and checked every page on screen in dark theme, then
+dist\MouseManagerPro.exe and checked every page on screen in dark theme, then
 switched to light theme and German live; confirmed config.json was written.
 
 Tests: app build succeeded; all 5 pages rendered; live theme/language switch
@@ -70,7 +70,7 @@ Commit: feature/app-ui (5 commits), merged as PR #3.
 
 Gap: the fresh Gauntlet critic found one big gap and eight smaller ones. The big
 one: the Buttons page could only edit the effective profile, and opening the
-MouseMaster window cleared the manual override in auto mode, so a per-app
+Mouse Manager Pro window cleared the manual override in auto mode, so a per-app
 profile (e.g. Browser linked to chrome.exe) could not be edited without changing
 the default profile.
 
@@ -96,7 +96,7 @@ texts, loop logs); dashboard in dashboard\ with generator, data and Vercel
 config (not deployed); refreshed data after the loop rounds and the new
 commits.
 
-Tests: final build + publish succeeded; exe at dist\MouseMaster.exe; unit and
+Tests: final build + publish succeeded; exe at dist\MouseManagerPro.exe; unit and
 integration results recorded in docs/test-results.
 
 Completion promise: DONE for everything that can be built and tested on this PC.

@@ -1,10 +1,10 @@
 <p align="center">
-  <img src="assets/banner.svg" alt="MouseMaster — Every mouse button, exactly your way." width="100%">
+  <img src="assets/banner.svg" alt="Mouse Manager Pro — Every mouse button, exactly your way." width="100%">
 </p>
 
 <p align="center">
   <a href="#build-from-source"><img src="https://img.shields.io/badge/.NET-8-512BD4?style=flat-square&logo=dotnet&logoColor=white" alt=".NET 8"></a>
-  <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4?style=flat-square&logo=windows11&logoColor=white" alt="Windows 10 and 11">
+  <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4?style=flat-square&logo=windows11&logoColor=white" alt="Windows 11">
   <a href="#license"><img src="https://img.shields.io/badge/license-MIT-3DDC97?style=flat-square" alt="MIT license"></a>
   <img src="https://img.shields.io/badge/unit%20tests-100%20passed-3DDC97?style=flat-square" alt="100 unit tests passed">
   <img src="https://img.shields.io/badge/integration%20tests-9%2F9%20passed-4C8DFF?style=flat-square" alt="9 of 9 integration tests passed">
@@ -29,14 +29,14 @@
 
 ## ✨ What it does
 
-**MouseMaster** is a free, open-source mouse button remapper for Windows 10 and 11. It maps the wheel click, both side buttons, extra gaming-mouse buttons, the scroll wheel and wheel tilt to **any keyboard shortcut** — a single key, a combo such as `Ctrl+Shift+T`, media keys, a sequence of keys, or a macro with delays and repeat.
+**Mouse Manager Pro** is a free, open-source mouse button remapper for Windows 11. It maps the wheel click, both side buttons, extra gaming-mouse buttons, the scroll wheel and wheel tilt to **any keyboard shortcut** — a single key, a combo such as `Ctrl+Shift+T`, media keys, a sequence of keys, or a macro with delays and repeat.
 
 It is an independent reimplementation inspired by [Mouse Manager](https://github.com/RealityRipple/Mouse-Manager) (free, public domain) and its paid sibling *Advanced Mouse Manager*: it keeps what the originals do, adds profiles, per-app auto switching, macros, scroll-wheel actions, a test page and a modern dark/light UI, and ships as **one self-contained `.exe`** that needs **no administrator rights**.
 
 - **Engine:** global low-level mouse hook (`WH_MOUSE_LL`) + Raw Input for buttons 6+, keys sent with `SendInput`.
 - **Safety:** injected input is ignored, mapped presses are swallowed, and held keys are always released — no stuck keys.
 - **UI:** custom-drawn WinForms — no default Windows look. Dark and light themes, English and German, instant switching.
-- **Storage:** `%APPDATA%\MouseMaster\config.json`.
+- **Storage:** `%APPDATA%\Mouse Manager Pro\config.json`.
 
 > **Honest state:** the mapping engine and the app were built and tested as described in [Test status](#-test-status). Physical side buttons and gaming-mouse buttons still need a check on your own mouse: see the [manual test checklist](docs/manual-test-checklist.md).
 
@@ -44,7 +44,7 @@ It is an independent reimplementation inspired by [Mouse Manager](https://github
 
 Every screen was designed first in Freebuff design (boards, tokens, 6 artboards), then implemented to match.
 
-**Design artifact:** [MouseMaster — App Screens](/#artifact=01a2b3d5-5e05-70e2-b1cd-4d4c0fc2e716) (revision 4)
+**Design artifact:** [Mouse Manager Pro — App Screens](/#artifact=01a2b3d5-5e05-70e2-b1cd-4d4c0fc2e716) (revision 4)
 
 | Board | Content |
 | --- | --- |
@@ -59,7 +59,7 @@ The README does not include fake screenshots. The images above the fold are hand
 
 ## 🧩 Features
 
-<p align="center"><img src="assets/features.svg" alt="MouseMaster feature table" width="100%"></p>
+<p align="center"><img src="assets/features.svg" alt="Mouse Manager Pro feature table" width="100%"></p>
 
 | # | Feature | Details |
 | --- | --- | --- |
@@ -74,7 +74,7 @@ The README does not include fake screenshots. The images above the fold are hand
 | 9 | **EN + DE, settings, about** | English and German UI (instant switch), settings page, about page with version and engine info. |
 | 10 | **Engine** | `WH_MOUSE_LL` + Raw Input on a dedicated STA thread; mapped buttons are swallowed and the action is sent with `SendInput`; injected input is ignored; held state is tracked and `ReleaseAll()` releases keys and cancels tasks. |
 | 11 | **Test page** | Live view of each mouse button pressed, whether it was handled or passed through, and the keys that were sent — works while paused too. |
-| 12 | **Build** | .NET 8 C# (WinForms), single self-contained `win-x64` exe in `dist\MouseMaster.exe`, no admin. |
+| 12 | **Build** | .NET 8 C# (WinForms), single self-contained `win-x64` exe in `dist\MouseManagerPro.exe`, no admin. |
 
 **Bonus beyond the originals:** per-app profiles with manual override, macros and a recorder, scroll-wheel and tilt actions, raw HID buttons 6+, dark/light custom UI, English/German, live test page, JSON import/export, single-instance handling, error log.
 
@@ -103,7 +103,7 @@ Mapped actions are validated before they are saved (key combos, delays, repeat r
 
 ## 🏗 Architecture
 
-<p align="center"><img src="assets/architecture.svg" alt="MouseMaster architecture diagram" width="100%"></p>
+<p align="center"><img src="assets/architecture.svg" alt="Mouse Manager Pro architecture diagram" width="100%"></p>
 
 A button press travels like this:
 
@@ -117,27 +117,27 @@ More detail, including threading and safety rules: **[docs/architecture.md](docs
 
 ## 🗺 Roadmap
 
-<p align="center"><img src="assets/roadmap.svg" alt="MouseMaster roadmap" width="100%"></p>
+<p align="center"><img src="assets/roadmap.svg" alt="Mouse Manager Pro roadmap" width="100%"></p>
 
 ## 📥 Download and run
 
 The build output is a single self-contained executable:
 
 ```
-dist\MouseMaster.exe
+dist\MouseManagerPro.exe
 ```
 
-- Windows 10 or 11, 64-bit. No .NET install needed, no admin rights needed.
+- Windows 11, 64-bit. No .NET install needed, no admin rights needed.
 - Size: about 66 MB (the .NET 8 runtime is bundled and compressed).
 - First start shows the window; closing the window keeps the app running in the tray. Use **Exit** in the tray menu to quit.
-- Configuration: `%APPDATA%\MouseMaster\config.json`
-- Unexpected errors are logged to: `%APPDATA%\MouseMaster\error.log`
+- Configuration: `%APPDATA%\Mouse Manager Pro\config.json`
+- Unexpected errors are logged to: `%APPDATA%\Mouse Manager Pro\error.log`
 
-> A second start of `MouseMaster.exe` does not open a second copy; it asks the running copy to show its window.
+> A second start of `MouseManagerPro.exe` does not open a second copy; it asks the running copy to show its window.
 
 ## 🚀 Quick start
 
-1. Start `dist\MouseMaster.exe`. The app opens on the **Buttons** page with the **Default** profile.
+1. Start `dist\MouseManagerPro.exe`. The app opens on the **Buttons** page with the **Default** profile.
 2. Pick a button in the left list (for example **Back button (X1)** = 4).
 3. On the right choose **Shortcut**, click **Record shortcut** and press the keys you want (for example `Ctrl+Shift+T`). Choose **Hold** or **Tap**. Click **Apply**.
 4. Press that mouse button in any app. The shortcut is sent instead of the original button.
@@ -147,7 +147,7 @@ dist\MouseMaster.exe
 
 ## 🔨 Build from source
 
-Requirements: Windows 10/11 with the .NET SDK (the project targets `net8.0-windows`; it was built with SDK 10.0.401). The test projects set `RollForward=Major` so they also run on newer runtimes.
+Requirements: Windows 11 with the .NET SDK (the project targets `net8.0-windows`; it was built with SDK 10.0.401). The test projects set `RollForward=Major` so they also run on newer runtimes.
 
 ```powershell
 # 1. Build the app
@@ -183,9 +183,9 @@ The integration runner needs an interactive desktop session because it installs 
 | App window, all 5 pages render in dark theme | pass | by hand, 26 Dec 2026 |
 | Light theme switch | pass | by hand (live switch in Settings) |
 | Language switch English → German | pass | by hand (whole UI switched live) |
-| Settings saved to `%APPDATA%\MouseMaster\config.json` | pass | by hand (file inspected) |
+| Settings saved to `%APPDATA%\Mouse Manager Pro\config.json` | pass | by hand (file inspected) |
 | Test page live events | pass | real wheel-up/down events shown as "Passed through" while unmapped |
-| Single self-contained exe built and launched | pass | `dist\MouseMaster.exe` (~66 MB) |
+| Single self-contained exe built and launched | pass | `dist\MouseManagerPro.exe` (~66 MB) |
 | Tray icon created | seen | by hand (menu not clicked in testing) |
 
 Integration results note: Raw Input registered with 1 HID device; **0 raw button events** were observed, because the test runner only injects standard mouse input (wheel and buttons 4/5 paths), not HID raw reports.
@@ -208,7 +208,7 @@ Use the **[manual test checklist](docs/manual-test-checklist.md)** to cover thes
 ## 📁 Project structure
 
 ```
-MouseMaster/
+Mouse Manager Pro/
 ├─ src/
 │  ├─ MouseMaster.Core/            # No UI, fully unit tested
 │  │  ├─ Models/                   # ButtonCatalog, Actions, Profile, AppConfig
@@ -236,7 +236,7 @@ MouseMaster/
 ├─ docs/                           # Architecture, parity, manual checklist, GitHub texts, loops, test results
 ├─ assets/                         # README SVG diagrams (banner, architecture, features, roadmap)
 ├─ dashboard/                      # Static project dashboard (deploy to Vercel later)
-├─ dist/                           # Build output (gitignored): MouseMaster.exe
+├─ dist/                           # Build output (gitignored): MouseManagerPro.exe
 ├─ LICENSE
 └─ README.md
 ```
@@ -267,8 +267,8 @@ Loop logs: [docs/loops/ralph-log.md](docs/loops/ralph-log.md) and [docs/loops/ga
 
 ## 🙏 Credits
 
-- Inspired by **[Mouse Manager](https://github.com/RealityRipple/Mouse-Manager)** by Andrew Sachen (public domain / Unlicense) and its paid sibling **Advanced Mouse Manager**. MouseMaster is an independent reimplementation with a new engine and new code; no code from the paid app was used.
-- UI design and tokens: Freebuff design artifact *MouseMaster — App Screens*.
+- Inspired by **[Mouse Manager](https://github.com/RealityRipple/Mouse-Manager)** by Andrew Sachen (public domain / Unlicense) and its paid sibling **Advanced Mouse Manager**. Mouse Manager Pro is an independent reimplementation with a new engine and new code; no code from the paid app was used.
+- UI design and tokens: Freebuff design artifact *Mouse Manager Pro — App Screens*.
 
 ## 📄 License
 

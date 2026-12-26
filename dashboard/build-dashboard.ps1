@@ -1,6 +1,6 @@
 #requires -Version 5.1
 <#
-    build-dashboard.ps1 - refreshes MouseMaster project dashboard data.
+    build-dashboard.ps1 - refreshes Mouse Manager Pro project dashboard data.
 
     Reads git history, test results, loop logs and build output from the
     repository (the parent folder of this script), then writes:
@@ -107,8 +107,8 @@ if (Test-Path -LiteralPath $srcDir) {
 
 # ------------------------------------------------------------------ exe
 
-$exeRel = 'dist\MouseMaster.exe'
-$exePath = Join-Path $Root 'dist\MouseMaster.exe'
+$exeRel = 'dist\MouseManagerPro.exe'
+$exePath = Join-Path $Root 'dist\MouseManagerPro.exe'
 $exeBytes = 0
 if (Test-Path -LiteralPath $exePath) {
     $exeBytes = [int64](Get-Item -LiteralPath $exePath).Length
@@ -207,7 +207,7 @@ $features = @(
     [ordered]@{ id = 'wheel'; name = 'Scroll wheel and tilt actions'; status = $nr; note = 'Wheel notch sequence verified with injected input. Tilt wheel needs a real mouse.' },
     [ordered]@{ id = 'i18n'; name = 'English and German, settings page, about page'; status = 'verified'; note = 'Seen live: EN and DE switch at runtime, light and dark theme switch at runtime, config saved.' },
     [ordered]@{ id = 'test-page'; name = 'Live test page (buttons pressed and keys sent)'; status = 'verified'; note = 'Seen live: wheel events listed with pass-through result and click counters.' },
-    [ordered]@{ id = 'build'; name = 'Single self-contained .NET 8 exe in dist + automated tests'; status = 'verified'; note = 'dist\MouseMaster.exe published (win-x64, single file). 100 unit tests + 9 integration tests pass.' }
+    [ordered]@{ id = 'build'; name = 'Single self-contained .NET 8 exe in dist + automated tests'; status = 'verified'; note = 'dist\MouseManagerPro.exe published (win-x64, single file). 100 unit tests + 9 integration tests pass.' }
 )
 
 $featuresDone = 0; $featuresVerified = 0; $featuresRealMouse = 0; $featuresInProgress = 0
@@ -278,8 +278,8 @@ $gauntlet = @(Read-LoopLog -FileName 'gauntlet-log.md' -Previous $prevGauntlet)
 # ------------------------------------------------------------------ assemble
 
 $data = [ordered]@{
-    project     = 'MouseMaster'
-    tagline     = 'Free, open-source mouse button remapper for Windows 10 and 11'
+    project     = 'Mouse Manager Pro'
+    tagline     = 'Free, open-source mouse button remapper for Windows 11'
     generatedAt = (Get-Date).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ssZ')
     repo        = [ordered]@{
         branch        = $currentBranch
