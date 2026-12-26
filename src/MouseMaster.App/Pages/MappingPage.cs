@@ -7,11 +7,13 @@ namespace MouseMaster.App.Pages;
 /// <summary>Buttons page: choose a mouse button on the left, edit its action on the right.</summary>
 public sealed class MappingPage : PageBase
 {
-    private const int ListX = 40;
-    private const int ListW = 380;
-    private const int CardH = 62;
-    private const int CardGap = 10;
-    private const int SectionGap = 34;
+    private const int ListX = Space.PageX;
+    private const int ListW = 340;
+    private const int CardH = 48;
+    private const int CardGap = 2;
+    private const int HeaderH = 26;
+    private const int SectionGap = 10;
+    private const int ListTop = 96;
 
     private static readonly (string TitleKey, int[] Buttons)[] Sections =
     {
@@ -57,7 +59,7 @@ public sealed class MappingPage : PageBase
     public MappingPage(AppController controller) : base(controller)
     {
         AutoScroll = false;
-        _editor = new Card { Radius = 18, BackColor = Theme.Current.Bg };
+        _editor = new Card { Radius = Space.RadiusPanel, BackColor = Theme.Current.Bg };
         Controls.Add(_editor);
 
         _modeSeg = new SegmentedControl
@@ -115,16 +117,15 @@ public sealed class MappingPage : PageBase
         _recordMacroBtn.Click += (_, _) => RecordSteps();
         _stepsPanel.Controls.Add(_recordMacroBtn);
 
-        _repeatMinus = new IconButton { Icon = IconKind.Close, GlyphSize = 10, Size = new Size(30, 30), BackColor = Theme.Current.Surface, HoverBackground = Theme.Current.Surface2 };
-        _repeatMinus.Icon = IconKind.ArrowDown;
+        _repeatMinus = new IconButton { Icon = IconKind.ArrowDown, GlyphSize = 11, Size = new Size(26, 26), BackColor = Theme.Current.Surface, HoverBackground = Theme.Current.Surface2, AccessibleName = L.T("mapping.repeat") + " -", Radius = 4 };
         _repeatMinus.Click += (_, _) => ChangeRepeat(-1);
         _stepsPanel.Controls.Add(_repeatMinus);
 
-        _repeatPlus = new IconButton { Icon = IconKind.ArrowUp, GlyphSize = 10, Size = new Size(30, 30), BackColor = Theme.Current.Surface, HoverBackground = Theme.Current.Surface2 };
+        _repeatPlus = new IconButton { Icon = IconKind.ArrowUp, GlyphSize = 11, Size = new Size(26, 26), BackColor = Theme.Current.Surface, HoverBackground = Theme.Current.Surface2, AccessibleName = L.T("mapping.repeat") + " +", Radius = 4 };
         _repeatPlus.Click += (_, _) => ChangeRepeat(+1);
         _stepsPanel.Controls.Add(_repeatPlus);
 
-        _repeatLabel = new Label { Text = "1", Font = Ui.MonoSemi, ForeColor = Theme.Current.Text, BackColor = Color.Transparent, TextAlign = ContentAlignment.MiddleCenter };
+        _repeatLabel = new Label { Text = "1", Font = Ui.Mono, ForeColor = Theme.Current.Text, BackColor = Color.Transparent, TextAlign = ContentAlignment.MiddleCenter };
         _stepsPanel.Controls.Add(_repeatLabel);
 
         _stepsHint = new Label { Text = L.T("action.macroHint"), ForeColor = Theme.Current.Muted, Font = Ui.Caption, BackColor = Color.Transparent, AutoSize = false };
@@ -133,7 +134,7 @@ public sealed class MappingPage : PageBase
         _errorLabel = new Label { ForeColor = Theme.Current.Danger, Font = Ui.SmallSemi, BackColor = Color.Transparent, AutoSize = false };
         _editor.Controls.Add(_errorLabel);
 
-        _resetBtn = new MMButton { Text = L.T("mapping.clear"), Kind = ButtonKind.Ghost, BackColor = Theme.Current.Surface };
+        _resetBtn = new MMButton { Text = L.T("mapping.clear"), Kind = ButtonKind.Secondary, BackColor = Theme.Current.Surface };
         _resetBtn.Click += (_, _) => ResetDraft();
         _editor.Controls.Add(_resetBtn);
 
@@ -440,46 +441,54 @@ public sealed class MappingPage : PageBase
     {
         if (_editor == null) return;
         var w = ContentW;
-        var top = 124;
-        var editorX = ListX + ListW + 24;
-        var editorW = Math.Max(360, w - ListW - 24);
+        var top = ListTop;
+        var editorX = ListX + ListW + 16;
+        var editorW = Math.Max(360, w - ListW - 16);
         var editorH = Math.Max(420, ClientSize.Height - top - 24);
         _editor.SetBounds(editorX, top, editorW, editorH);
-        _noProfileLabel.SetBounds(editorX + 24, top + 20, editorW - 48, 24);
+        _noProfileLabel.SetBounds(editorX + 20, top + editorH - 82, editorW - 40, 22);
 
-        var innerW = editorW - 48;
-        var x = 24;
-        var y = 82;
-        _modeSeg.SetBounds(x, y, innerW, 40);
+        var innerW = editorW - 40;
+        var x = 20;
+        var y = 64;
+        _modeSeg.SetBounds(x, y, innerW, 30);
 
         // Shortcut section
-        _shortcutPanel.SetBounds(x, y + 56, innerW, 190);
-        var sw = innerW;
-        _comboPreview.SetBounds(0, 0, sw, 72);
-        _recordBtn.SetBounds(0, 86, 170, 34);
-        _holdSeg.SetBounds(sw - 220, 86, 220, 34);
-        _comboHint.SetBounds(0, 132, sw, 36);
+        _shortcutPanel.SetBounds(x, y + 46, innerW, 162);
+        _comboPreview.SetBounds(0, 0, innerW, 56);
+        _recordBtn.SetBounds(0, 70, 160, 30);
+        _holdSeg.SetBounds(innerW - 180, 70, 180, 30);
+        _comboHint.SetBounds(0, 108, innerW, 34);
 
         // Steps section
-        _stepsPanel.SetBounds(x, y + 56, innerW, Math.Max(220, editorH - (y + 56) - 120));
+        _stepsPanel.SetBounds(x, y + 46, innerW, Math.Max(200, editorH - (y + 46) - 100));
         var spH = _stepsPanel.Height;
-        _recordMacroBtn.SetBounds(0, spH - 84, 150, 34);
-        _addKeyBtn.SetBounds(160, spH - 84, 120, 34);
-        _addDelayBtn.SetBounds(290, spH - 84, 130, 34);
-        _repeatMinus.SetBounds(0, spH - 40, 30, 30);
-        _repeatLabel.SetBounds(30, spH - 40, 54, 30);
-        _repeatPlus.SetBounds(84, spH - 40, 30, 30);
-        _stepsHint.SetBounds(140, spH - 60, Math.Max(80, innerW - 140), 50);
-        _stepList.SetBounds(0, 0, innerW, Math.Max(60, spH - 96));
+        _recordMacroBtn.SetBounds(0, spH - 70, 140, 30);
+        _addKeyBtn.SetBounds(148, spH - 70, 100, 30);
+        _addDelayBtn.SetBounds(256, spH - 70, 110, 30);
+        _repeatMinus.SetBounds(0, spH - 32, 26, 26);
+        _repeatLabel.SetBounds(26, spH - 32, 46, 26);
+        _repeatPlus.SetBounds(72, spH - 32, 26, 26);
+        _stepsHint.SetBounds(108, spH - 46, Math.Max(80, innerW - 108), 40);
+        _stepList.SetBounds(0, 0, innerW, Math.Max(60, spH - 78));
 
-        _errorLabel.SetBounds(x, editorH - 88, innerW - 250, 24);
-        _resetBtn.SetBounds(x, editorH - 56, 190, 38);
-        _applyBtn.SetBounds(editorW - 24 - 120, editorH - 56, 120, 38);
+        _errorLabel.SetBounds(x, editorH - 82, innerW - 230, 22);
+        _resetBtn.SetBounds(x, editorH - 46, 170, 32);
+        _applyBtn.SetBounds(editorW - 20 - 104, editorH - 46, 104, 32);
+    }
+
+    /// <summary>Ctrl+Enter applies the draft from anywhere on this page.</summary>
+    protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
+    {
+        if (keyData == (Keys.Control | Keys.Enter) && EditingProfile != null && _editor.Enabled)
+        {
+            ApplyDraft();
+            return true;
+        }
+        return base.ProcessCmdKey(ref msg, keyData);
     }
 
     // ------------------------------------------------------------------ painting (left list + header)
-
-    private int ListTop => 124;
 
     private int ListHeight => Math.Max(100, ClientSize.Height - ListTop - 24);
 
@@ -492,9 +501,9 @@ public sealed class MappingPage : PageBase
         {
             if (section != lastSection)
             {
-                if (lastSection != null) y += 14;
-                result.Add((y, 30, -1, true, section));
-                y += 30;
+                if (lastSection != null) y += SectionGap;
+                result.Add((y, HeaderH, -1, true, section));
+                y += HeaderH;
                 lastSection = section;
             }
             result.Add((y, CardH, button, false, null));
@@ -512,8 +521,8 @@ public sealed class MappingPage : PageBase
         {
             if (section != last)
             {
-                if (!first) h += 14;
-                h += 30;
+                if (!first) h += SectionGap;
+                h += HeaderH;
                 last = section;
                 first = false;
             }
@@ -624,18 +633,18 @@ public sealed class MappingPage : PageBase
         g.Clear(pal.Bg);
         var top = PaintHeader(g, L.T("mapping.title"), L.T("mapping.subtitle"));
 
-        // Profile pill on the right of the header
+        // Profile picker on the right of the header: flat 28px field, not a pill.
         var profile = EditingProfile;
         var active = Controller.EffectiveProfile;
         var pillText = L.T("mapping.editProfile") + ": " + (profile?.Name ?? "—");
-        var pillW = Math.Min(ContentW - 300, Math.Max(140, Ui.Measure(pillText, Ui.SmallSemi).Width + 64));
-        var pill = new RectangleF(ListX + ContentW - pillW, 38, pillW, 32);
+        var pillW = Math.Min(ContentW - 300, Math.Max(140, Ui.Measure(pillText, Ui.SmallSemi).Width + 54));
+        var pill = new RectangleF(ListX + ContentW - pillW, 24, pillW, 28);
         _pillRect = pill;
-        Ui.FillRound(g, _pillHover ? Theme.Blend(pal.Surface2, pal.Hover, 0.5f) : pal.Surface2, pill, 16);
-        Ui.StrokeRound(g, _pillHover ? Theme.Alpha(pal.Primary, 140) : pal.Border, 1f, pill, 16);
-        using (var dot = new SolidBrush(profile != null ? (profile == active ? pal.Primary : pal.Muted) : pal.Muted)) g.FillEllipse(dot, pill.X + 13, pill.Y + 12, 8, 8);
-        Ui.Text(g, pillText, Ui.SmallSemi, pal.Text, new Rectangle((int)pill.X + 27, (int)pill.Y, (int)pill.Width - 58, (int)pill.Height), TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding | TextFormatFlags.EndEllipsis);
-        IconPainter.Draw(g, IconKind.ArrowDown, new RectangleF(pill.Right - 26, pill.Y + 11, 10, 10), _pillHover ? pal.Text : pal.Muted, 1.7f);
+        Ui.FillRound(g, _pillHover ? pal.Hover : pal.Surface, pill, Space.Radius);
+        Ui.StrokeRound(g, _pillHover ? pal.StrongBorder : pal.Border, 1f, pill, Space.Radius);
+        using (var dot = new SolidBrush(profile != null ? (profile == active ? pal.Primary : pal.Muted) : pal.Muted)) g.FillEllipse(dot, pill.X + 11, pill.Y + 10, 8, 8);
+        Ui.Text(g, pillText, Ui.SmallSemi, pal.Text, new Rectangle((int)pill.X + 25, (int)pill.Y, (int)pill.Width - 50, (int)pill.Height), TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding | TextFormatFlags.EndEllipsis);
+        IconPainter.Draw(g, IconKind.ChevronDown, new RectangleF(pill.Right - 22, pill.Y + 9, 10, 10), _pillHover ? pal.Text : pal.Muted, 1.6f);
 
         // Left list with clipping
         g.SetClip(new Rectangle(ListX - 6, ListTop, ListW + 12, ListHeight));
@@ -644,10 +653,10 @@ public sealed class MappingPage : PageBase
             if (y + h < 0 || y > ListHeight) continue;
             if (header)
             {
-                Ui.Text(g, L.T(headerKey!).ToUpperInvariant(), Ui.CaptionSemi, pal.Muted, ListX + 6, ListTop + y + 8, ListW - 12, 18);
+                Ui.Text(g, L.T(headerKey!), Ui.SmallSemi, pal.Muted, ListX + 10, ListTop + y + 8, ListW - 16, 18);
                 continue;
             }
-            DrawButtonCard(g, pal, button, new RectangleF(ListX, ListTop + y, ListW, h));
+            DrawButtonRow(g, pal, button, new RectangleF(ListX, ListTop + y, ListW, h));
         }
         g.ResetClip();
 
@@ -657,38 +666,63 @@ public sealed class MappingPage : PageBase
         {
             var barH = Math.Max(40, (int)(ListHeight * (ListHeight / (float)total)));
             var barY = ListTop + (int)((ListHeight - barH) * (_listScroll / (float)Math.Max(1, total - ListHeight)));
-            Ui.FillRound(g, pal.Border, new RectangleF(ListX + ListW + 6, barY, 4, barH), 2);
+            Ui.FillRound(g, pal.Hover, new RectangleF(ListX + ListW + 4, barY, 3, barH), 1.5f);
         }
+
+        // Editor panel header: button name on the left, id in mono on the right, hairline below.
+        var ed = _editor.Bounds;
+        Ui.Text(g, ButtonTitle(_selected), Ui.H3, pal.Text, ed.X + 20, ed.Y + 14, ed.Width - 150, 22, TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding | TextFormatFlags.EndEllipsis);
+        Ui.Text(g, ButtonIdText(_selected), Ui.Mono, pal.Muted, new Rectangle(ed.Right - 140, ed.Y + 14, 120, 22), TextFormatFlags.Right | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
+        using (var pen = new Pen(pal.Border, 1f)) g.DrawLine(pen, ed.X + 20, ed.Y + 46, ed.Right - 20, ed.Y + 46);
+
+        // Footer key hint: Ctrl+Enter applies.
+        var applyLeft = _applyBtn.Left + ed.X;
+        var hintText = L.T("mapping.apply");
+        var hintKeysW = Ui.KeyCapsWidth("Ctrl+Enter");
+        var hintTextW = Ui.Measure(hintText, Ui.Small).Width;
+        var hx = applyLeft - 16 - hintKeysW - 6 - hintTextW;
+        var hy = ed.Y + _applyBtn.Top + 6;
+        Ui.DrawKeyCaps(g, "Ctrl+Enter", hx, hy, pal.Muted);
+        Ui.Text(g, hintText, Ui.Small, pal.Muted, new Rectangle(hx + hintKeysW + 6, hy, hintTextW + 4, 20), TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
     }
 
-    private void DrawButtonCard(Graphics g, Palette pal, int button, RectangleF rect)
+    private string ButtonIdText(int button) => button switch
+    {
+        ButtonCatalog.WheelUp => "\u2191",
+        ButtonCatalog.WheelDown => "\u2193",
+        ButtonCatalog.TiltLeft => "\u2190",
+        ButtonCatalog.TiltRight => "\u2192",
+        _ => button >= ButtonCatalog.FirstRaw ? "RAW" : button.ToString(),
+    };
+
+    private void DrawButtonRow(Graphics g, Palette pal, int button, RectangleF rect)
     {
         var profile = EditingProfile;
         var action = profile?.ActionFor(button) ?? ButtonAction.None();
         var selected = button == _selected;
         var hover = button == _hoverRow;
 
-        var fill = selected ? Theme.Blend(pal.Surface, pal.Primary, pal.IsDark ? 0.10f : 0.05f) : hover ? Theme.Blend(pal.Surface, pal.Hover, 0.55f) : pal.Surface;
-        Ui.FillRound(g, fill, rect, 14);
-        Ui.StrokeRound(g, selected ? pal.Primary : pal.Border, selected ? 1.6f : 1f, rect, 14);
-
-        // number badge
-        var badge = new RectangleF(rect.X + 12, rect.Y + (rect.Height - 34) / 2, 34, 34);
-        Ui.FillRound(g, selected ? Theme.Alpha(pal.Primary, pal.IsDark ? 55 : 40) : pal.Surface2, badge, 10);
-        var badgeText = button switch
+        if (selected)
         {
-            ButtonCatalog.WheelUp => "↑",
-            ButtonCatalog.WheelDown => "↓",
-            ButtonCatalog.TiltLeft => "←",
-            ButtonCatalog.TiltRight => "→",
-            _ => button.ToString(),
-        };
-        Ui.Text(g, badgeText, button >= 30 ? Ui.Font(15, FontStyle.Bold) : Ui.MonoSemi, selected ? pal.Primary : pal.Muted, new Rectangle((int)badge.X, (int)badge.Y, (int)badge.Width, (int)badge.Height), TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
+            Ui.FillRound(g, pal.Surface2, rect, Space.Radius);
+            Ui.FillRound(g, pal.Primary, new RectangleF(rect.X, rect.Y + (rect.Height - 16) / 2f, 3, 16), 1.5f);
+        }
+        else if (hover)
+        {
+            Ui.FillRound(g, pal.Hover, rect, Space.Radius);
+        }
+
+        // small mono id box
+        var badge = new RectangleF(rect.X + 12, rect.Y + (rect.Height - 24) / 2, 26, 24);
+        Ui.FillRound(g, selected ? Theme.Alpha(pal.Primary, pal.IsDark ? 46 : 30) : pal.Surface2, badge, 4);
+        Ui.Text(g, ButtonIdText(button), Ui.KeyFont, selected ? pal.Primary : pal.Muted, new Rectangle((int)badge.X, (int)badge.Y, (int)badge.Width, (int)badge.Height), TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
 
         var title = ButtonTitle(button);
-        Ui.Text(g, title, Ui.BodySemi, pal.Text, new Rectangle((int)rect.X + 56, (int)rect.Y + 10, (int)rect.Width - 84, 22), TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding | TextFormatFlags.EndEllipsis);
-        Ui.Text(g, ActionSummary(action), Ui.Small, pal.Muted, new Rectangle((int)rect.X + 56, (int)rect.Y + 32, (int)rect.Width - 84, 20), TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding | TextFormatFlags.EndEllipsis);
-        IconPainter.Draw(g, IconKind.ChevronRight, new RectangleF(rect.Right - 28, rect.Y + rect.Height / 2 - 6, 12, 12), selected ? pal.Primary : pal.Muted, 1.6f);
+        var textX = (int)rect.X + 46;
+        var textW = (int)rect.Width - 46 - 26;
+        Ui.Text(g, title, Ui.SmallSemi, selected ? pal.Text : Theme.Blend(pal.Text, pal.Muted, hover ? 0f : 0.25f), new Rectangle(textX, (int)rect.Y + 6, textW, 18), TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding | TextFormatFlags.EndEllipsis);
+        Ui.Text(g, ActionSummary(action), Ui.Caption, pal.Muted, new Rectangle(textX, (int)rect.Y + 24, textW, 16), TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding | TextFormatFlags.EndEllipsis);
+        IconPainter.Draw(g, IconKind.ChevronRight, new RectangleF(rect.Right - 22, rect.Y + rect.Height / 2 - 5, 10, 10), selected ? pal.Primary : Theme.Alpha(pal.Muted, hover ? 210 : 130), 1.6f);
     }
 
     private static string ButtonTitle(int button)
@@ -704,13 +738,13 @@ public sealed class MappingPage : PageBase
             case ActionKind.None: return L.T("mapping.summaryNone");
             case ActionKind.Disabled: return L.T("mapping.summaryDisabled");
             case ActionKind.Combo:
-                var suffix = action.Hold ? "" : $" · {L.T("action.tap")}";
-                return L.T("action.combo") + " · " + (action.Keys.Length > 0 ? action.Keys : "—") + suffix;
+                var suffix = action.Hold ? "" : $" ({L.T("action.tap")})";
+                return L.T("action.combo") + ": " + (action.Keys.Length > 0 ? action.Keys : "\u2014") + suffix;
             case ActionKind.Sequence:
-                var seq = string.Join(" → ", action.Steps.Select(s => s.IsDelay ? s.DelayMs + " ms" : s.Keys));
-                return L.F("profiles.mappedCount", action.Steps.Count) + (seq.Length > 0 ? " · " + seq : "");
+                var seq = string.Join(" ", action.Steps.Select(s => s.IsDelay ? s.DelayMs + " ms" : s.Keys));
+                return L.F("profiles.mappedCount", action.Steps.Count) + (seq.Length > 0 ? ": " + seq : "");
             case ActionKind.Macro:
-                return L.F("mapping.macroSummary", action.Steps.Count, action.Repeat) + " · " + string.Join(" ", action.Steps.Take(3).Select(s => s.IsDelay ? s.DelayMs + "ms" : s.Keys)) + (action.Steps.Count > 3 ? " …" : "");
+                return L.F("mapping.macroSummary", action.Steps.Count, action.Repeat) + ": " + string.Join(" ", action.Steps.Take(3).Select(s => s.IsDelay ? s.DelayMs + "ms" : s.Keys)) + (action.Steps.Count > 3 ? " ..." : "");
             default: return "";
         }
     }
@@ -738,25 +772,26 @@ public sealed class MappingPage : PageBase
             Ui.Prepare(g);
             var pal = Theme.Current;
             var rect = new RectangleF(0.5f, 0.5f, Width - 1f, Height - 1f);
-            Ui.FillRound(g, pal.Surface2, rect, 14);
-            Ui.StrokeRound(g, pal.Border, 1f, rect, 14);
+            Ui.FillRound(g, pal.Surface2, rect, Space.Radius);
+            Ui.StrokeRound(g, pal.Border, 1f, rect, Space.Radius);
             if (string.IsNullOrWhiteSpace(Shortcut))
             {
-                Ui.Text(g, Placeholder, Ui.Small, pal.Muted, new Rectangle(20, 0, Width - 40, Height), TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
+                Ui.Text(g, Placeholder, Ui.Small, pal.Muted, new Rectangle(14, 0, Width - 28, Height), TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding | TextFormatFlags.EndEllipsis);
                 return;
             }
             var parts = Ui.SplitKeys(Shortcut);
-            var x = 18f;
+            var x = 14f;
             foreach (var part in parts)
             {
                 var isMain = !KeyCatalog.TryParseModifier(part, out _);
-                var w = Math.Max(36f, Ui.Measure(part, Ui.Font(18, FontStyle.Bold, mono: true)).Width + 24f);
-                var chip = new RectangleF(x, Height / 2f - 17, w, 34);
-                Ui.FillRound(g, isMain ? pal.AccentSoft : pal.Surface, chip, 9);
-                Ui.StrokeRound(g, isMain ? Theme.Alpha(pal.Accent, 130) : pal.Border, 1f, chip, 9);
-                Ui.Text(g, part, Ui.Font(18, FontStyle.Bold, mono: true), isMain ? pal.Accent : pal.Text, new Rectangle((int)chip.X, (int)chip.Y, (int)chip.Width, (int)chip.Height), TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
-                x += w + 8;
-                if (x > Width - 40) break;
+                var font = Ui.Font(13, isMain ? FontStyle.Bold : FontStyle.Regular, mono: true);
+                var w = Math.Max(30f, Ui.Measure(part, font).Width + 18f);
+                var chip = new RectangleF(x, Height / 2f - 14, w, 28);
+                Ui.FillRound(g, pal.Surface, chip, 4);
+                Ui.StrokeRound(g, isMain ? Theme.Alpha(pal.Primary, 170) : pal.Border, 1f, chip, 4);
+                Ui.Text(g, part, font, isMain ? pal.Primary : pal.Text, new Rectangle((int)chip.X, (int)chip.Y, (int)chip.Width, (int)chip.Height), TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
+                x += w + 4;
+                if (x > Width - 30) break;
             }
         }
     }
@@ -769,8 +804,8 @@ public sealed class MappingPage : PageBase
         private int _hoverRow = -1;
         private int _hoverAction = -1;
         private int _scroll;
-        private const int RowH = 40;
-        private const int Gap = 6;
+        private const int RowH = 34;
+        private const int Gap = 2;
 
         public event EventHandler? Changed;
         public event EventHandler<int>? EditRequested;
@@ -804,7 +839,7 @@ public sealed class MappingPage : PageBase
             if (idx < 0 || idx >= _steps.Count) return (-1, -1);
             var rowTop = idx * (RowH + Gap);
             if (y > rowTop + RowH) return (-1, -1);
-            int[] xs = { Width - 92, Width - 62, Width - 32 };
+            int[] xs = { Width - 88, Width - 58, Width - 28 };
             for (var a = 0; a < xs.Length; a++)
                 if (p.X >= xs[a] - 2 && p.X <= xs[a] + 26) return (idx, a);
             return (idx, -1);
@@ -857,10 +892,10 @@ public sealed class MappingPage : PageBase
 
             if (_steps.Count == 0)
             {
-                var rect = new RectangleF(0.5f, 0.5f, Width - 1f, Math.Min(Height, 88) - 1f);
-                Ui.FillRound(g, pal.Surface2, rect, 12);
-                Ui.StrokeRound(g, pal.Border, 1f, rect, 12);
-                Ui.Text(g, L.T("mapping.emptySteps"), Ui.Small, pal.Muted, new Rectangle(16, 0, Width - 32, (int)rect.Height), TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
+                var rect = new RectangleF(0.5f, 0.5f, Width - 1f, Math.Min(Height, 72) - 1f);
+                Ui.FillRound(g, pal.Surface2, rect, Space.Radius);
+                Ui.StrokeRound(g, pal.Border, 1f, rect, Space.Radius);
+                Ui.Text(g, L.T("mapping.emptySteps"), Ui.Small, pal.Muted, new Rectangle(16, 0, Width - 32, (int)rect.Height), TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.WordBreak);
                 return;
             }
 
@@ -870,35 +905,39 @@ public sealed class MappingPage : PageBase
                 var y = i * (RowH + Gap) - _scroll;
                 if (y + RowH < 0 || y > Height) continue;
                 var step = _steps[i];
-                var row = new RectangleF(0.5f, y + 0.5f, Width - 1f, RowH);
+                var row = new RectangleF(0, y, Width, RowH);
                 var hover = i == _hoverRow;
-                Ui.FillRound(g, hover ? pal.Hover : pal.Surface2, row, 10);
-                Ui.StrokeRound(g, pal.Border, 1f, row, 10);
+                if (hover) Ui.FillRound(g, pal.Hover, row, 4);
+                else if (i > 0)
+                {
+                    using var hair = new Pen(pal.Border, 1f);
+                    g.DrawLine(hair, 0, y, Width, y);
+                }
 
-                Ui.Text(g, (i + 1).ToString(), Ui.Font(11, FontStyle.Regular, mono: true), pal.Muted, new Rectangle(10, y, 24, RowH), TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
+                Ui.Text(g, (i + 1).ToString(), Ui.KeyFont, pal.Muted, new Rectangle(6, y, 22, RowH), TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
 
                 if (step.IsDelay)
                 {
-                    Ui.FillRound(g, Theme.Alpha(pal.Muted, 40), new RectangleF(38, y + 9, 46, 22), 6);
-                    Ui.Text(g, "pause", Ui.Font(10.5f, FontStyle.Bold, mono: true), pal.Muted, new Rectangle(38, y + 9, 46, 22), TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
-                    Ui.Text(g, step.DelayMs + " ms", Ui.MonoSemi, pal.Text, new Rectangle(94, y, Width - 200, RowH), TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
+                    Ui.FillRound(g, pal.Surface2, new RectangleF(34, y + 7, 44, 20), 4);
+                    Ui.Text(g, "pause", Ui.KeyFont, pal.Muted, new Rectangle(34, y + 7, 44, 20), TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
+                    Ui.Text(g, step.DelayMs + " ms", Ui.Mono, pal.Text, new Rectangle(88, y, Width - 190, RowH), TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
                 }
                 else
                 {
-                    Ui.Text(g, step.Keys, Ui.MonoSemi, pal.Text, new Rectangle(40, y, Width - 150, RowH), TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding | TextFormatFlags.EndEllipsis);
+                    Ui.Text(g, step.Keys, Ui.MonoSemi, pal.Text, new Rectangle(36, y, Width - 146, RowH), TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding | TextFormatFlags.EndEllipsis);
                 }
 
                 // row action icons
                 IconKind[] kinds = { IconKind.ArrowUp, IconKind.ArrowDown, IconKind.Trash };
-                int[] xs = { Width - 92, Width - 62, Width - 32 };
+                int[] xs = { Width - 88, Width - 58, Width - 28 };
                 for (var a = 0; a < 3; a++)
                 {
                     var isHover = i == _hoverRow && a == _hoverAction;
                     var enabled = a == 0 ? i > 0 : a == 1 ? i < _steps.Count - 1 : true;
                     var color = !enabled ? Theme.Alpha(pal.Muted, 70) : a == 2 && isHover ? pal.Danger : isHover ? pal.Text : pal.Muted;
-                    var box = new RectangleF(xs[a], y + 8, 24, 24);
-                    if (isHover) Ui.FillRound(g, a == 2 ? pal.DangerSoft : pal.Surface, box, 6);
-                    IconPainter.Draw(g, kinds[a], new RectangleF(xs[a] + 5, y + 13, 14, 14), color, 1.6f);
+                    var box = new RectangleF(xs[a], y + 5, 24, 24);
+                    if (isHover) Ui.FillRound(g, a == 2 ? pal.DangerSoft : pal.Surface2, box, 4);
+                    IconPainter.Draw(g, kinds[a], new RectangleF(xs[a] + 5, y + 10, 14, 14), color, 1.6f);
                 }
             }
             g.ResetClip();
