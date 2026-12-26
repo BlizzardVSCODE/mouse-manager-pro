@@ -3,13 +3,14 @@ using MouseMaster.Core.Localization;
 
 namespace MouseMaster.App.Pages;
 
-/// <summary>Settings page: appearance, startup, hotkey and data.</summary>
+/// <summary>Settings page: appearance, startup, hotkey and data. Flat Bench panels, compact rows.</summary>
 public sealed class SettingsPage : PageBase
 {
-    private const int X = 40;
-    private const int CardAY = 116, CardAH = 182;
-    private const int CardBY = 312, CardBH = 232;
-    private const int CardCY = 558, CardCH = 96;
+    private const int X = Space.PageX;
+    private const int Y1 = 100, H1 = 152;
+    private const int Y2 = Y1 + H1 + 16, H2 = 268;
+    private const int Y3 = Y2 + H2 + 16, H3 = 106;
+    private const int RowH = 52;
 
     private readonly SegmentedControl _themeSeg, _langSeg;
     private readonly ToggleSwitch _startSwitch, _notifySwitch, _repeatSwitch;
@@ -21,7 +22,7 @@ public sealed class SettingsPage : PageBase
     {
         AutoScroll = false;
 
-        _themeSeg = new SegmentedControl { Options = new[] { L.T("theme.system"), L.T("theme.dark"), L.T("theme.light") }, BackColor = Theme.Current.Bg };
+        _themeSeg = new SegmentedControl { Options = new[] { L.T("theme.system"), L.T("theme.dark"), L.T("theme.light") }, BackColor = Theme.Current.Surface, AccessibleName = L.T("settings.theme") };
         _themeSeg.SelectionChanged += (_, _) =>
         {
             if (_loading) return;
@@ -30,7 +31,7 @@ public sealed class SettingsPage : PageBase
         };
         Controls.Add(_themeSeg);
 
-        _langSeg = new SegmentedControl { Options = new[] { L.T("settings.lang.en"), L.T("settings.lang.de") }, BackColor = Theme.Current.Bg };
+        _langSeg = new SegmentedControl { Options = new[] { L.T("settings.lang.en"), L.T("settings.lang.de") }, BackColor = Theme.Current.Surface, AccessibleName = L.T("settings.language") };
         _langSeg.SelectionChanged += (_, _) =>
         {
             if (_loading) return;
@@ -38,16 +39,16 @@ public sealed class SettingsPage : PageBase
         };
         Controls.Add(_langSeg);
 
-        _startSwitch = new ToggleSwitch { BackColor = Theme.Current.Bg };
-        _notifySwitch = new ToggleSwitch { BackColor = Theme.Current.Bg };
-        _repeatSwitch = new ToggleSwitch { BackColor = Theme.Current.Bg };
+        _startSwitch = new ToggleSwitch { BackColor = Theme.Current.Surface, AccessibleName = L.T("settings.startWithWindows") };
+        _notifySwitch = new ToggleSwitch { BackColor = Theme.Current.Surface, AccessibleName = L.T("settings.notifications") };
+        _repeatSwitch = new ToggleSwitch { BackColor = Theme.Current.Surface, AccessibleName = L.T("settings.repeat") };
         AddSwitch(_startSwitch, () => Controller.SetStartWithWindows(_startSwitch.Checked));
         AddSwitch(_notifySwitch, () => Controller.SetNotifications(_notifySwitch.Checked));
         AddSwitch(_repeatSwitch, () => Controller.SetRepeatWhileHeld(_repeatSwitch.Checked));
 
         _hotkeyChange = AddButton(L.T("settings.change"), ButtonKind.Secondary, IconKind.Edit, () => ChangeHotkey());
         _hotkeyClear = AddButton(L.T("settings.clear"), ButtonKind.Ghost, IconKind.None, () => ClearHotkey());
-        _openFolder = AddButton(L.T("settings.openFolder"), ButtonKind.Secondary, IconKind.None, OpenFolder);
+        _openFolder = AddButton(L.T("settings.openFolder"), ButtonKind.Secondary, IconKind.Folder, OpenFolder);
         _reset = AddButton(L.T("settings.reset"), ButtonKind.Danger, IconKind.Refresh, ResetAll);
 
         Reload();
@@ -62,7 +63,7 @@ public sealed class SettingsPage : PageBase
 
     private MMButton AddButton(string text, ButtonKind kind, IconKind icon, Action onClick)
     {
-        var b = new MMButton { Text = text, Kind = kind, Icon = icon, BackColor = Theme.Current.Bg };
+        var b = new MMButton { Text = text, Kind = kind, Icon = icon, BackColor = Theme.Current.Surface };
         b.SetSmall(true);
         b.Click += (_, _) => { if (!_loading) onClick(); };
         Controls.Add(b);
@@ -96,26 +97,32 @@ public sealed class SettingsPage : PageBase
     private void LayoutControls()
     {
         if (_themeSeg == null) return;
-        _themeSeg.SetBounds(X + 22, CardAY + 40, Math.Min(W - 44, 460), 38);
-        _langSeg.SetBounds(X + 22, CardAY + 116, Math.Min(W - 44, 360), 38);
+        // Appearance panel: label, then two 52 px rows.
+        _themeSeg.SetBounds(X + W - 20 - 284, Y1 + 40 + (RowH - 32) / 2, 284, 32);
+        _langSeg.SetBounds(X + W - 20 - 180, Y1 + 92 + (RowH - 32) / 2, 180, 32);
 
-        var swX = X + W - 22 - 46;
-        _startSwitch.Location = new Point(swX, CardBY + 40);
-        _notifySwitch.Location = new Point(swX, CardBY + 88);
-        _repeatSwitch.Location = new Point(swX, CardBY + 136);
+        // Behaviour panel: label, then three toggle rows and the hotkey row.
+        var r = Y2 + 40;
+        var swX = X + W - 20 - 38;
+        _startSwitch.Location = new Point(swX, r + (RowH - 22) / 2);
+        _notifySwitch.Location = new Point(swX, r + RowH + (RowH - 22) / 2);
+        _repeatSwitch.Location = new Point(swX, r + RowH * 2 + (RowH - 22) / 2);
 
-        var by = CardBY + 184;
-        _hotkeyChange.SetBounds(X + W - 22 - 92, by, 92, 32);
-        _hotkeyClear.SetBounds(X + W - 22 - 92 - 6 - 78, by, 78, 32);
+        var hotkeyRow = r + RowH * 3;
+        _hotkeyChange.SetBounds(X + W - 20 - 86, hotkeyRow + (60 - 30) / 2, 86, 30);
+        _hotkeyClear.SetBounds(_hotkeyChange.Left - 8 - 66, hotkeyRow + (60 - 30) / 2, 66, 30);
 
-        _openFolder.SetBounds(X + W - 22 - 122, CardCY + 32, 122, 32);
-        _reset.SetBounds(X + W - 22 - 122 - 6 - 152, CardCY + 32, 152, 32);
+        // Data panel.
+        _reset.SetBounds(X + W - 20 - 156, Y3 + 44, 156, 30);
+        _openFolder.SetBounds(_reset.Left - 8 - 118, Y3 + 44, 118, 30);
     }
 
     public override void ApplyTheme()
     {
         base.ApplyTheme();
-        foreach (var c in _refs) { c.BackColor = Theme.Current.Bg; c.Invalidate(); }
+        foreach (var c in _refs) { c.BackColor = Theme.Current.Surface; c.Invalidate(); }
+        _themeSeg.BackColor = Theme.Current.Surface;
+        _langSeg.BackColor = Theme.Current.Surface;
         _themeSeg.Invalidate();
         _langSeg.Invalidate();
         Invalidate(true);
@@ -162,17 +169,28 @@ public sealed class SettingsPage : PageBase
 
     // ------------------------------------------------------------------ paint
 
-    private void DrawCard(Graphics g, Palette pal, int y, int h)
+    private void DrawPanel(Graphics g, Palette pal, int y, int h)
     {
-        var rect = new RectangleF(X, y, W, h);
-        Ui.FillRound(g, pal.Surface, rect, 18);
-        Ui.StrokeRound(g, pal.Border, 1f, rect, 18);
+        var rect = new RectangleF(X + 0.5f, y + 0.5f, W - 1f, h - 1f);
+        Ui.FillRound(g, pal.Surface, rect, Space.RadiusPanel);
+        Ui.StrokeRound(g, pal.Border, 1f, rect, Space.RadiusPanel);
     }
 
     private void DrawDivider(Graphics g, Palette pal, int y)
     {
         using var pen = new Pen(pal.Border, 1f);
-        g.DrawLine(pen, X + 22, y, X + W - 22, y);
+        g.DrawLine(pen, X + 20, y, X + W - 20, y);
+    }
+
+    private void DrawSectionLabel(Graphics g, Palette pal, int y, string text)
+    {
+        Ui.Text(g, text, Ui.SmallSemi, pal.Text, X + 20, y + 12, W - 40, 18);
+    }
+
+    private void DrawRowText(Graphics g, Palette pal, int x, int y, int w, int rowH, string title, string subtitle)
+    {
+        Ui.Text(g, title, Ui.Small, pal.Text, x, y + 8, w, 18);
+        Ui.Text(g, subtitle, Ui.Caption, pal.Muted, new Rectangle(x, y + 27, w, 16), TextFormatFlags.Left | TextFormatFlags.Top | TextFormatFlags.NoPadding | TextFormatFlags.EndEllipsis);
     }
 
     protected override void OnPaint(PaintEventArgs e)
@@ -183,38 +201,44 @@ public sealed class SettingsPage : PageBase
         g.Clear(pal.Bg);
         PaintHeader(g, L.T("settings.title"), L.T("settings.subtitle"));
 
-        // Appearance card
-        DrawCard(g, pal, CardAY, CardAH);
-        Ui.Text(g, L.T("settings.appearance").ToUpperInvariant(), Ui.CaptionSemi, pal.Primary, X + 22, CardAY + 16, 240, 16);
-        Ui.Text(g, L.T("settings.theme"), Ui.SmallSemi, pal.Text, X + 22, CardAY + 38, 200, 18);
-        // (theme segmented control is placed over the card at the same y)
-        Ui.Text(g, L.T("settings.language"), Ui.SmallSemi, pal.Text, X + 22, CardAY + 114, 200, 18);
+        // Appearance
+        DrawPanel(g, pal, Y1, H1);
+        DrawSectionLabel(g, pal, Y1, L.T("settings.appearance"));
+        var r1 = Y1 + 40;
+        Ui.Text(g, L.T("settings.theme"), Ui.Small, pal.Text, X + 20, r1, W - 280, RowH, TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding | TextFormatFlags.EndEllipsis);
+        DrawDivider(g, pal, r1 + RowH);
+        Ui.Text(g, L.T("settings.language"), Ui.Small, pal.Text, X + 20, r1 + RowH, W - 230, RowH, TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding | TextFormatFlags.EndEllipsis);
 
-        // Behavior card
-        DrawCard(g, pal, CardBY, CardBH);
-        Ui.Text(g, L.T("settings.behavior").ToUpperInvariant(), Ui.CaptionSemi, pal.Primary, X + 22, CardBY + 12, 240, 16);
-        DrawRowText(g, pal, X + 22, CardBY + 38, W - 44 - 70, L.T("settings.startWithWindows"), L.T("settings.startWithWindowsHint"));
-        DrawDivider(g, pal, CardBY + 78);
-        DrawRowText(g, pal, X + 22, CardBY + 86, W - 44 - 70, L.T("settings.notifications"), L.T("settings.notificationsHint"));
-        DrawDivider(g, pal, CardBY + 126);
-        DrawRowText(g, pal, X + 22, CardBY + 134, W - 44 - 70, L.T("settings.repeat"), L.T("settings.repeatHint"));
-        DrawDivider(g, pal, CardBY + 174);
-        DrawRowText(g, pal, X + 22, CardBY + 182, W - 44 - 360, L.T("settings.hotkey"), L.T("settings.hotkeyHint"));
-        var hotkey = string.IsNullOrWhiteSpace(Controller.Config.MasterHotkey) ? L.T("settings.hotkeyOff") : Controller.Config.MasterHotkey;
-        Ui.Text(g, hotkey, Ui.MonoSemi, string.IsNullOrWhiteSpace(Controller.Config.MasterHotkey) ? pal.Muted : pal.Text, new Rectangle(X + W - 22 - 350, CardBY + 186, 148, 30), TextFormatFlags.Right | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding | TextFormatFlags.EndEllipsis);
+        // Behaviour
+        DrawPanel(g, pal, Y2, H2);
+        DrawSectionLabel(g, pal, Y2, L.T("settings.behavior"));
+        var r = Y2 + 40;
+        var textW = W - 40 - 70;
+        DrawRowText(g, pal, X + 20, r, textW, RowH, L.T("settings.startWithWindows"), L.T("settings.startWithWindowsHint"));
+        DrawDivider(g, pal, r + RowH);
+        DrawRowText(g, pal, X + 20, r + RowH, textW, RowH, L.T("settings.notifications"), L.T("settings.notificationsHint"));
+        DrawDivider(g, pal, r + RowH * 2);
+        DrawRowText(g, pal, X + 20, r + RowH * 2, textW, RowH, L.T("settings.repeat"), L.T("settings.repeatHint"));
+        DrawDivider(g, pal, r + RowH * 3);
+        var hotkeyRow = r + RowH * 3;
+        DrawRowText(g, pal, X + 20, hotkeyRow + 6, W - 40 - 300, 60, L.T("settings.hotkey"), L.T("settings.hotkeyHint"));
+        var hotkey = Controller.Config.MasterHotkey ?? "";
+        var keyRight = _hotkeyClear.Left - 12;
+        if (string.IsNullOrWhiteSpace(hotkey))
+        {
+            Ui.Text(g, L.T("settings.hotkeyOff"), Ui.Small, pal.Muted, new Rectangle(keyRight - 120, hotkeyRow + 14, 120, 30), TextFormatFlags.Right | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding | TextFormatFlags.EndEllipsis);
+        }
+        else
+        {
+            Ui.DrawKeyCapsRight(g, hotkey, keyRight, hotkeyRow + 20, pal.Text);
+        }
 
-        // Data card
-        DrawCard(g, pal, CardCY, CardCH);
-        Ui.Text(g, L.T("settings.data").ToUpperInvariant(), Ui.CaptionSemi, pal.Primary, X + 22, CardCY + 14, 240, 16);
+        // Data
+        DrawPanel(g, pal, Y3, H3);
+        DrawSectionLabel(g, pal, Y3, L.T("settings.data"));
         var path = Path.Combine(Controller.DataDirectory, "config.json");
-        Ui.Text(g, path, Ui.Font(11.5f, FontStyle.Regular, mono: true), pal.Muted, new Rectangle(X + 22, CardCY + 38, W - 44 - 420, 40), TextFormatFlags.Left | TextFormatFlags.Top | TextFormatFlags.WordBreak | TextFormatFlags.NoPadding | TextFormatFlags.PathEllipsis);
-        Ui.Text(g, L.T("settings.aboutStorage"), Ui.Caption, pal.Muted, new Rectangle(X + 22, CardCY + 62, W - 44 - 440, 20), TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding | TextFormatFlags.EndEllipsis);
-    }
-
-    private void DrawRowText(Graphics g, Palette pal, int x, int y, int w, string title, string subtitle)
-    {
-        Ui.Text(g, title, Ui.SmallSemi, pal.Text, x, y, w, 20);
-        Ui.Text(g, subtitle, Ui.Caption, pal.Muted, new Rectangle(x, y + 20, w, 18), TextFormatFlags.Left | TextFormatFlags.Top | TextFormatFlags.NoPadding | TextFormatFlags.EndEllipsis);
+        Ui.Text(g, path, Ui.Mono, pal.Muted, new Rectangle(X + 20, Y3 + 40, W - 40 - 300, 34), TextFormatFlags.Left | TextFormatFlags.Top | TextFormatFlags.WordBreak | TextFormatFlags.NoPadding | TextFormatFlags.PathEllipsis);
+        Ui.Text(g, L.T("settings.aboutStorage"), Ui.Caption, pal.Muted, new Rectangle(X + 20, Y3 + 76, W - 40 - 300, 16), TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding | TextFormatFlags.EndEllipsis);
     }
 
     protected override void Dispose(bool disposing)
