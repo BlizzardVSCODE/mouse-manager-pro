@@ -1,7 +1,7 @@
 {
     "project":  "Mouse Manager Pro",
     "tagline":  "Mouse button remapper for Windows 11",
-    "generatedAt":  "2026-12-26T21:24:25Z",
+    "generatedAt":  "2026-12-26T21:31:39Z",
     "repo":  {
                  "branch":  "design/integration",
                  "defaultBranch":  "main",
@@ -29,16 +29,16 @@
                  "exePath":  "dist\\MouseManagerPro.exe",
                  "exeBytes":  72535661,
                  "exeMB":  69.2,
-                 "csLines":  9184
+                 "csLines":  9344
              },
     "commits":  {
-                    "total":  57,
+                    "total":  63,
                     "byType":  {
-                                   "feat":  24,
+                                   "feat":  26,
                                    "fix":  3,
                                    "test":  3,
-                                   "docs":  6,
-                                   "chore":  15,
+                                   "docs":  7,
+                                   "chore":  18,
                                    "refactor":  1,
                                    "merge":  5,
                                    "other":  0
@@ -98,10 +98,40 @@
                                      },
                                      {
                                          "date":  "2026-12-26",
-                                         "count":  57
+                                         "count":  63
                                      }
                                  ],
                     "recent":  [
+                                   {
+                                       "hash":  "174723f",
+                                       "date":  "2026-12-26",
+                                       "subject":  "docs(design): add final critic scores, refreshed screenshots and dashboard deploy steps"
+                                   },
+                                   {
+                                       "hash":  "f23380b",
+                                       "date":  "2026-12-26",
+                                       "subject":  "chore(design): integrate layout fixes for buttons and profiles"
+                                   },
+                                   {
+                                       "hash":  "88909d1",
+                                       "date":  "2026-12-26",
+                                       "subject":  "feat(profiles): content-sized detail panel with sticky footer, capped wide layout and empty state"
+                                   },
+                                   {
+                                       "hash":  "e73e0ff",
+                                       "date":  "2026-12-26",
+                                       "subject":  "feat(buttons): size the editor panel to its content, pin Reset and Apply, add empty state and wide-screen cap"
+                                   },
+                                   {
+                                       "hash":  "18b5512",
+                                       "date":  "2026-12-26",
+                                       "subject":  "chore: keep the temporary screenshot build folder out of git"
+                                   },
+                                   {
+                                       "hash":  "fe1cfad",
+                                       "date":  "2026-12-26",
+                                       "subject":  "chore(design): refresh dashboard data and record the design test check"
+                                   },
                                    {
                                        "hash":  "9db0baa",
                                        "date":  "2026-12-26",
@@ -146,36 +176,6 @@
                                        "hash":  "2d96647",
                                        "date":  "2026-12-26",
                                        "subject":  "feat(brand): add the vector brand mark used in the icon and dashboard"
-                                   },
-                                   {
-                                       "hash":  "b0ff229",
-                                       "date":  "2026-12-26",
-                                       "subject":  "feat(dashboard): rebuild the project dashboard in the Bench identity"
-                                   },
-                                   {
-                                       "hash":  "c4edd58",
-                                       "date":  "2026-12-26",
-                                       "subject":  "docs: plain copy pass, Bench design record, before and after screenshots, README figures"
-                                   },
-                                   {
-                                       "hash":  "06f8b88",
-                                       "date":  "2026-12-26",
-                                       "subject":  "feat(a11y): show focus rings only for keyboard navigation and add the accessibility audit"
-                                   },
-                                   {
-                                       "hash":  "8b21590",
-                                       "date":  "2026-12-26",
-                                       "subject":  "feat(dialogs): flat Bench dialogs, keycap hints, Enter and Esc handling, flat tray menu"
-                                   },
-                                   {
-                                       "hash":  "b1c66dc",
-                                       "date":  "2026-12-26",
-                                       "subject":  "feat(settings): rebuild settings rows and the about brand sheet"
-                                   },
-                                   {
-                                       "hash":  "baa8562",
-                                       "date":  "2026-12-26",
-                                       "subject":  "feat(test): instrument readout strip, compact button strip and mono event log"
                                    }
                                ]
                 },
