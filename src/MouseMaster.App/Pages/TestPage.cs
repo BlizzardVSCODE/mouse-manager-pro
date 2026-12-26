@@ -1,3 +1,4 @@
+using System.Drawing.Drawing2D;
 using MouseMaster.Core.Engine;
 using MouseMaster.Core.Keys;
 using MouseMaster.Core.Localization;
@@ -5,7 +6,7 @@ using MouseMaster.Core.Models;
 
 namespace MouseMaster.App.Pages;
 
-/// <summary>Live view of pressed mouse buttons and the keys MouseMaster sends.</summary>
+/// <summary>Live readout of pressed mouse buttons and the keys Mouse Manager Pro sends.</summary>
 public sealed class TestPage : PageBase
 {
     private sealed class EventRow
@@ -41,23 +42,33 @@ public sealed class TestPage : PageBase
     private readonly MMButton _clearBtn;
     private readonly System.Windows.Forms.Timer _refreshTimer = new() { Interval = 400 };
     private bool _paused;
+    private bool _pendingRefresh;
 
     public TestPage(AppController controller) : base(controller)
     {
         foreach (var b in TileButtons) _tiles[b] = new ButtonTile { Button = b };
 
-        _clearBtn = new MMButton { Text = L.T("test.clear"), Kind = ButtonKind.Ghost, BackColor = Theme.Current.Bg, Size = new Size(84, 30) };
+        _clearBtn = new MMButton { Text = L.T("test.clear"), Kind = ButtonKind.Ghost, BackColor = Theme.Current.Bg, Size = new Size(72, 28), AccessibleName = L.T("test.clear") };
         _clearBtn.SetSmall(true);
-        _clearBtn.Click += (_, _) => { lock (_gate) { _rows.Clear(); _lastKeys = ""; } Invalidate(); };
+        _clearBtn.Click += (_, _) =>
+        {
+            lock (_gate) { _rows.Clear(); _lastKeys = ""; _lastKeysButton = ""; _lastKeysNote = ""; }
+            Invalidate();
+        };
         Controls.Add(_clearBtn);
 
         Controller.ButtonEvent += OnButtonEvent;
         Controller.KeyActivity += OnKeyActivity;
+        Controller.StatusChanged += OnStatusChanged;
         _refreshTimer.Tick += (_, _) => { if (_pendingRefresh) { _pendingRefresh = false; Invalidate(); } };
         _refreshTimer.Start();
     }
 
-    private bool _pendingRefresh;
+    private void OnStatusChanged()
+    {
+        _paused = Controller.IsPaused;
+        _pendingRefresh = true;
+    }
 
     private void OnButtonEvent(ButtonEventInfo info)
     {
@@ -81,7 +92,7 @@ public sealed class TestPage : PageBase
                 tile.LastSeen = DateTime.Now;
             }
 
-            var detected = ButtonLabel(info.Button) + " · " + (info.IsDown ? (ButtonCatalog.IsWheel(info.Button) ? L.T("test.down") : L.T("test.down")) : L.T("test.up"));
+            var detected = ButtonLabel(info.Button) + " · " + (info.IsDown ? L.T("test.down") : L.T("test.up"));
 
             // While paused or off the engine passes everything through. Show what would happen.
             var paused = _paused || !Controller.Config.Enabled;
@@ -89,7 +100,6 @@ public sealed class TestPage : PageBase
             var handled = info.Handled;
             if (paused)
             {
-                // Nothing is swallowed or sent while paused/off. Show only what the profile would do.
                 var expected = Controller.EffectiveProfile?.ActionFor(info.Button) ?? ButtonAction.None();
                 handled = expected.Kind != ActionKind.None;
                 keys = "";
@@ -166,40 +176,24 @@ public sealed class TestPage : PageBase
         _ => button >= ButtonCatalog.FirstRaw && button <= ButtonCatalog.LastRaw ? L.F("tile.raw", button - 5) : ButtonLabel(button),
     };
 
-    private static string ButtonGlyph(int button) => button switch
-    {
-        ButtonCatalog.WheelUp => "↑",
-        ButtonCatalog.WheelDown => "↓",
-        ButtonCatalog.TiltLeft => "←",
-        ButtonCatalog.TiltRight => "→",
-        _ => button.ToString(),
-    };
-
     public override void Reload()
     {
         _paused = Controller.IsPaused;
         _clearBtn.BackColor = Theme.Current.Bg;
-        LayoutControls();
         Invalidate();
     }
 
     public override void ApplyTheme()
     {
         base.ApplyTheme();
-        _clearBtn.BackColor = Theme.Current.Bg;
+        _clearBtn.BackColor = Theme.Current.Surface;
         _clearBtn.Invalidate();
     }
 
     protected override void OnResize(EventArgs e)
     {
         base.OnResize(e);
-        LayoutControls();
-    }
-
-    private void LayoutControls()
-    {
-        if (_clearBtn == null) return;
-        _clearBtn.Location = new Point(40 + ContentW - _clearBtn.Width, 76);
+        Invalidate();
     }
 
     protected override void OnPaint(PaintEventArgs e)
@@ -208,77 +202,195 @@ public sealed class TestPage : PageBase
         Ui.Prepare(g);
         var pal = Theme.Current;
         g.Clear(pal.Bg);
+
+        var x0 = Space.PageX;
+        var cw = ContentW;
         var top = PaintHeader(g, L.T("test.title"), L.T("test.subtitle"));
 
-        // Live / paused banner
         var live = !Controller.IsPaused && Controller.Config.Enabled;
-        var bannerText = live ? L.T("test.live") : L.T("test.pausedBanner");
-        var bannerColor = live ? pal.Accent : Color.FromArgb(0xF5, 0xA5, 0x24);
-        var pillW = Ui.Measure(bannerText, Ui.CaptionSemi).Width + 46;
-        var pill = new RectangleF(40 + ContentW - pillW, 38, pillW, 30);
-        Ui.FillRound(g, Theme.Alpha(bannerColor, pal.IsDark ? 35 : 28), pill, 15);
-        Ui.StrokeRound(g, Theme.Alpha(bannerColor, 110), 1f, pill, 15);
-        var pulse = (float)((Math.Sin(Environment.TickCount64 / 450.0) + 1) / 2);
-        using (var b = new SolidBrush(Theme.Alpha(bannerColor, live ? (int)(140 + pulse * 115) : 255))) g.FillEllipse(b, pill.X + 13, pill.Y + 11, 8, 8);
-        Ui.Text(g, bannerText, Ui.CaptionSemi, bannerColor, new Rectangle((int)pill.X + 27, (int)pill.Y, (int)pill.Width - 34, (int)pill.Height), TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding | TextFormatFlags.EndEllipsis);
+        var statusWord = live ? L.T("test.live") : Controller.IsPaused ? L.T("status.paused") : L.T("status.off");
+        var statusColor = live ? pal.Accent : Controller.IsPaused ? pal.Warn : pal.Muted;
 
-        // Button tiles
-        var tileGap = 10;
-        var tilesTop = 160;
-        var tileW = (ContentW - tileGap * 6) / 7f;
-        var tileH = 92f;
-        var x = 40f;
+        string lastKeys, lastNote, lastButton;
+        EventRow? first;
+        lock (_gate)
+        {
+            lastKeys = _lastKeys;
+            lastNote = _lastKeysNote;
+            lastButton = _lastKeysButton;
+            first = _rows.Count > 0 ? _rows[0] : null;
+        }
+
+        // ------------------------------------------------------------------ readout strip (4 flat cells)
+        var strip = new RectangleF(x0, top, cw, 58);
+        Ui.FillRound(g, pal.Surface, strip, Space.RadiusPanel);
+        Ui.StrokeRound(g, pal.Border, 1f, strip, Space.RadiusPanel);
+
+        var cellsW = cw - 2f;
+        var w1 = 150f;
+        var w2 = Math.Max(170f, cellsW * 0.30f);
+        var w3 = Math.Max(150f, cellsW * 0.24f);
+        var w4 = cellsW - w1 - w2 - w3;
+        var cx = strip.X;
+        var midY = strip.Y + 14f;
+
+        // cell 1: status light
+        using (var dot = new SolidBrush(statusColor)) g.FillEllipse(dot, cx + 16f, strip.Y + 25f, 9f, 9f);
+        Ui.Text(g, statusWord, Ui.BodySemi, pal.Text, new Rectangle((int)cx + 32, (int)strip.Y + 12, (int)w1 - 40, 34), TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding | TextFormatFlags.EndEllipsis);
+
+        // cell 2: last button
+        cx += w1;
+        Ui.FillRound(g, pal.Border, new RectangleF(strip.X + w1, strip.Y + 1, 1, strip.Height - 2), 0);
+        Ui.Text(g, L.T("test.col.detected"), Ui.Caption, pal.Muted, new Rectangle((int)cx + 16, (int)midY - 4, (int)w2 - 24, 16));
+        Ui.Text(g, lastButton.Length > 0 ? lastButton : L.T("status.none"), Ui.BodySemi, lastButton.Length > 0 ? pal.Text : pal.Muted, new Rectangle((int)cx + 16, (int)midY + 12, (int)w2 - 24, 20), TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding | TextFormatFlags.EndEllipsis);
+
+        // cell 3: result
+        cx += w2;
+        Ui.FillRound(g, pal.Border, new RectangleF(cx, strip.Y + 1, 1, strip.Height - 2), 0);
+        Ui.Text(g, L.T("test.col.handled"), Ui.Caption, pal.Muted, new Rectangle((int)cx + 16, (int)midY - 4, (int)w3 - 24, 16));
+        var resultText = first?.Result ?? L.T("status.none");
+        var resultColor = first == null ? pal.Muted : first.Handled ? pal.Text : pal.Muted;
+        Ui.Text(g, resultText, Ui.Small, resultColor, new Rectangle((int)cx + 16, (int)midY + 12, (int)w3 - 24, 20), TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding | TextFormatFlags.EndEllipsis);
+
+        // cell 4: keys sent (mono, amber)
+        cx += w3;
+        Ui.FillRound(g, pal.Border, new RectangleF(strip.X + w1 + w2 + w3, strip.Y + 1, 1, strip.Height - 2), 0);
+        Ui.Text(g, L.T("test.col.sent"), Ui.Caption, pal.Muted, new Rectangle((int)cx + 16, (int)midY - 4, (int)w4 - 24, 16));
+        var keysValue = lastKeys.Length > 0 ? lastKeys : L.T("test.nothingSent");
+        Ui.Text(g, keysValue, Ui.MonoSemi, lastKeys.Length > 0 ? pal.Primary : pal.Muted, new Rectangle((int)cx + 16, (int)midY + 12, (int)w4 - 24, 20), TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding | TextFormatFlags.EndEllipsis);
+
+        // separators
+        Ui.FillRound(g, pal.Border, new RectangleF(strip.X + w1, strip.Y + 1, 1, strip.Height - 2), 0);
+        Ui.FillRound(g, pal.Border, new RectangleF(strip.X + w1 + w2, strip.Y + 1, 1, strip.Height - 2), 0);
+
+        var y = (int)strip.Bottom + 12;
+
+        // ------------------------------------------------------------------ paused / off strip
+        if (!live)
+        {
+            var pr = new RectangleF(x0, y, cw, 32);
+            Ui.FillRound(g, pal.Surface, pr, Space.Radius);
+            Ui.StrokeRound(g, Theme.Alpha(pal.Warn, 120), 1f, pr, Space.Radius);
+            IconPainter.Draw(g, IconKind.Warning, new RectangleF(pr.X + 12, pr.Y + 8, 16, 16), pal.Warn, 1.6f);
+            Ui.Text(g, L.T("test.pausedBanner"), Ui.Small, pal.Text, new Rectangle((int)pr.X + 36, (int)pr.Y, (int)pr.Width - 48, (int)pr.Height), TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding | TextFormatFlags.EndEllipsis);
+            y += 44;
+        }
+
+        // ------------------------------------------------------------------ button tiles: one flat panel, 7 columns
         List<(int Button, ButtonTile Tile)> extra;
         lock (_gate)
         {
-            extra = _tiles.Values.Where(t => t.Button > ButtonCatalog.LastRaw && !TileButtons.Contains(t.Button)).Select(t => (t.Button, t)).ToList();
+            extra = _tiles.Values.Where(t => t.Button > ButtonCatalog.LastRaw && !TileButtons.Contains(t.Button)).Select(t => (t.Button, t)).OrderBy(t => t.Button).Take(7).ToList();
         }
-        foreach (var button in TileButtons)
+
+        const int tileH = 70;
+        var tilesRect = new RectangleF(x0, y, cw, tileH);
+        Ui.FillRound(g, pal.Surface, tilesRect, Space.RadiusPanel);
+        Ui.StrokeRound(g, pal.Border, 1f, tilesRect, Space.RadiusPanel);
+        var colW = (cw - 2f) / TileButtons.Length;
+        for (var i = 0; i < TileButtons.Length; i++)
         {
+            var button = TileButtons[i];
             ButtonTile tile;
             lock (_gate) tile = _tiles[button];
-            DrawTile(g, pal, button, tile, new RectangleF(x, tilesTop, tileW, tileH));
-            x += tileW + tileGap;
+            var cell = new RectangleF(tilesRect.X + 1 + i * colW, tilesRect.Y + 1, colW, tilesRect.Height - 2);
+            DrawTileCell(g, pal, button, tile, cell);
+            if (i > 0) Ui.FillRound(g, pal.Border, new RectangleF(cell.X, cell.Y + 10, 1, cell.Height - 20), 0);
         }
+        y += tileH + 10;
 
-        // Extra buttons (raw 6+) detected at runtime
-        var extraTop = tilesTop + tileH + 12;
-        var anyExtra = false;
+        // ------------------------------------------------------------------ extra raw buttons (6+) when detected
         if (extra.Count > 0)
         {
-            anyExtra = true;
-            x = 40;
-            foreach (var (button, tile) in extra.OrderBy(t => t.Button).Take(8))
+            const int extraH = 56;
+            var extraRect = new RectangleF(x0, y, cw, extraH);
+            Ui.FillRound(g, pal.Surface, extraRect, Space.RadiusPanel);
+            Ui.StrokeRound(g, pal.Border, 1f, extraRect, Space.RadiusPanel);
+            var cols = Math.Max(extra.Count, 1);
+            var ew = (cw - 2f) / cols;
+            for (var i = 0; i < extra.Count; i++)
             {
-                DrawTile(g, pal, button, tile, new RectangleF(x, extraTop, tileW, tileH));
-                x += tileW + tileGap;
+                var cell = new RectangleF(extraRect.X + 1 + i * ew, extraRect.Y + 1, ew, extraRect.Height - 2);
+                DrawTileCell(g, pal, extra[i].Button, extra[i].Tile, cell);
+                if (i > 0) Ui.FillRound(g, pal.Border, new RectangleF(cell.X, cell.Y + 8, 1, cell.Height - 16), 0);
             }
+            y += extraH + 10;
         }
 
-        var bodyTop = anyExtra ? extraTop + (int)tileH + 22 : 160 + (int)tileH + 26;
-        var bodyH = Math.Max(180, ClientSize.Height - bodyTop - 24);
+        // ------------------------------------------------------------------ lower area: keys panel + event log
+        var bodyBottom = ClientSize.Height - 20;
+        var bodyH = Math.Max(140, bodyBottom - y);
+        var keysW = 300f;
+        var keysRect = new RectangleF(x0, y, keysW, bodyH);
+        var eventsRect = new RectangleF(x0 + keysW + 12, y, cw - keysW - 12, bodyH);
 
-        // Right: recent events card
-        var rightW = Math.Max(420, ContentW - 340);
-        var eventsRect = new RectangleF(40 + ContentW - rightW, bodyTop, rightW, bodyH);
-        Ui.FillRound(g, pal.Surface, eventsRect, 18);
-        Ui.StrokeRound(g, pal.Border, 1f, eventsRect, 18);
-        Ui.Text(g, L.T("test.recent"), Ui.SmallSemi, pal.Text, (int)eventsRect.X + 22, (int)eventsRect.Y + 16, 200, 22);
+        // keys panel
+        Ui.FillRound(g, pal.Surface, keysRect, Space.RadiusPanel);
+        Ui.StrokeRound(g, pal.Border, 1f, keysRect, Space.RadiusPanel);
+        Ui.Text(g, L.T("test.sentKeys"), Ui.SmallSemi, pal.Text, new Rectangle((int)keysRect.X + 16, (int)keysRect.Y + 12, (int)keysRect.Width - 32, 20));
 
-        // column headers
-        var listY = (int)eventsRect.Y + 54;
-        Ui.Text(g, L.T("test.col.detected"), Ui.CaptionSemi, pal.Muted, (int)eventsRect.X + 76, listY, 200, 16);
-        Ui.Text(g, L.T("test.col.handled"), Ui.CaptionSemi, pal.Muted, (int)eventsRect.Right - 254, listY, 110, 16);
-        Ui.Text(g, L.T("test.col.sent"), Ui.CaptionSemi, pal.Muted, (int)eventsRect.Right - 138, listY, 124, 16);
+        var ky = (int)keysRect.Y + 44;
+        var maxW = (int)keysRect.Width - 32;
+        if (string.IsNullOrWhiteSpace(lastKeys))
+        {
+            Ui.Text(g, L.T("test.nothingSent"), Ui.Body, pal.Muted, new Rectangle((int)keysRect.X + 16, ky, maxW, 22));
+            Ui.Text(g, L.T("test.waiting"), Ui.Small, Theme.Alpha(pal.Muted, 190), new Rectangle((int)keysRect.X + 16, ky + 26, maxW, 34), TextFormatFlags.Left | TextFormatFlags.Top | TextFormatFlags.WordBreak | TextFormatFlags.NoPadding);
+        }
+        else
+        {
+            var chips = Ui.SplitKeys(lastKeys);
+            var cxKey = (int)keysRect.X + 16;
+            var cyKey = ky;
+            foreach (var chip in chips)
+            {
+                var w = Ui.KeyCapWidth(chip);
+                if (cxKey + w > keysRect.Right - 16) { cxKey = (int)keysRect.X + 16; cyKey += 26; }
+                cxKey = Ui.KeyCap(g, chip, cxKey, cyKey, isModifier(chip) ? pal.Muted : pal.Text);
+            }
+            ky = cyKey + 34;
+            var sub = lastButton.Length > 0 ? lastButton + (lastNote.Length > 0 && lastNote != lastKeys ? " · " + lastNote : "") : lastNote;
+            if (sub.Length > 0)
+                Ui.Text(g, sub, Ui.Small, pal.Muted, new Rectangle((int)keysRect.X + 16, ky, maxW, 20), TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding | TextFormatFlags.EndEllipsis);
+        }
 
-        var rowsTop = listY + 24;
-        var rowH = 44;
-        var maxRows = Math.Max(1, (int)((eventsRect.Bottom - 16 - rowsTop) / rowH));
+        Ui.Text(g, L.T("test.rawHint"), Ui.Caption, pal.Muted, new Rectangle((int)keysRect.X + 16, (int)keysRect.Bottom - 52, maxW, 40), TextFormatFlags.Left | TextFormatFlags.Bottom | TextFormatFlags.WordBreak | TextFormatFlags.NoPadding);
+
+        // event log panel
+        Ui.FillRound(g, pal.Surface, eventsRect, Space.RadiusPanel);
+        Ui.StrokeRound(g, pal.Border, 1f, eventsRect, Space.RadiusPanel);
+        Ui.Text(g, L.T("test.recent"), Ui.SmallSemi, pal.Text, new Rectangle((int)eventsRect.X + 16, (int)eventsRect.Y + 12, 200, 20));
+
+        var clearX = (int)eventsRect.Right - 12 - _clearBtn.Width;
+        var clearY = (int)eventsRect.Y + 9;
+        if (_clearBtn.Left != clearX || _clearBtn.Top != clearY || _clearBtn.BackColor != pal.Surface)
+        {
+            _clearBtn.BackColor = pal.Surface;
+            _clearBtn.Location = new Point(clearX, clearY);
+        }
+        _clearBtn.Visible = eventsRect.Height > 80;
+
+        var colY = (int)eventsRect.Y + 42;
+        Ui.FillRound(g, pal.Border, new RectangleF(eventsRect.X + 1, colY - 6, eventsRect.Width - 2, 1), 0);
+
+        var keysColW = 170;
+        var resColW = 136;
+        var detX = (int)eventsRect.X + 88;
+        var resX = (int)eventsRect.Right - keysColW - resColW - 12;
+        var keysX = (int)eventsRect.Right - keysColW - 12;
+        Ui.Text(g, L.T("test.col.detected"), Ui.Caption, pal.Muted, new Rectangle(detX, colY, Math.Max(60, resX - detX - 8), 16));
+        Ui.Text(g, L.T("test.col.handled"), Ui.Caption, pal.Muted, new Rectangle(resX, colY, resColW, 16));
+        Ui.Text(g, L.T("test.col.sent"), Ui.Caption, pal.Muted, new Rectangle(keysX, colY, keysColW, 16));
+
+        var rowsTop = colY + 24;
+        const int rowH = 30;
+        var maxRows = Math.Max(1, (int)((eventsRect.Bottom - 10 - rowsTop) / rowH));
         List<EventRow> rows;
         lock (_gate) rows = _rows.Take(maxRows).ToList();
         if (rows.Count == 0)
         {
-            Ui.Text(g, L.T("test.noEvents"), Ui.Small, pal.Muted, new Rectangle((int)eventsRect.X + 22, rowsTop, (int)eventsRect.Width - 44, 60), TextFormatFlags.Left | TextFormatFlags.Top | TextFormatFlags.WordBreak | TextFormatFlags.NoPadding);
+            var emptyY = rowsTop + Math.Max(8, (int)((eventsRect.Bottom - rowsTop) / 2) - 28);
+            IconPainter.Draw(g, IconKind.Mouse, new RectangleF(eventsRect.X + 16, emptyY, 16, 16), Theme.Alpha(pal.Muted, 180), 1.6f);
+            Ui.Text(g, L.T("test.noEvents"), Ui.Small, pal.Muted, new Rectangle((int)eventsRect.X + 40, emptyY - 3, (int)eventsRect.Width - 56, 40), TextFormatFlags.Left | TextFormatFlags.Top | TextFormatFlags.WordBreak | TextFormatFlags.NoPadding);
         }
         else
         {
@@ -286,92 +398,80 @@ public sealed class TestPage : PageBase
             {
                 var row = rows[i];
                 var ry = rowsTop + i * rowH;
-                var rr = new RectangleF(eventsRect.X + 14, ry, eventsRect.Width - 28, rowH - 4);
-                Ui.FillRound(g, pal.Surface2, rr, 10);
-                Ui.Text(g, row.Time.ToString("HH:mm:ss"), Ui.Font(11, FontStyle.Regular, mono: true), pal.Muted, new Rectangle((int)rr.X + 10, (int)rr.Y, 56, (int)rr.Height), TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
-                Ui.Text(g, row.Detected, Ui.SmallSemi, pal.Text, new Rectangle((int)rr.X + 70, (int)rr.Y, (int)rr.Width - 320, (int)rr.Height), TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding | TextFormatFlags.EndEllipsis);
-                Ui.Text(g, row.Result, Ui.CaptionSemi, row.Handled ? pal.Accent : pal.Muted, new Rectangle((int)rr.Right - 240, (int)rr.Y, 110, (int)rr.Height), TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding | TextFormatFlags.EndEllipsis);
-                Ui.Text(g, row.Keys, Ui.Mono, row.Keys.Length > 0 ? pal.Text : pal.Muted, new Rectangle((int)rr.Right - 124, (int)rr.Y, 114, (int)rr.Height), TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding | TextFormatFlags.EndEllipsis);
+                if (i > 0) Ui.FillRound(g, Theme.Alpha(pal.Border, 170), new RectangleF(eventsRect.X + 12, ry, eventsRect.Width - 24, 1), 0);
+                Ui.Text(g, row.Time.ToString("HH:mm:ss"), Ui.Font(11, FontStyle.Regular, mono: true), pal.Muted, new Rectangle((int)eventsRect.X + 16, ry, 62, rowH), TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
+                Ui.Text(g, row.Detected, Ui.Small, pal.Text, new Rectangle(detX, ry, Math.Max(60, resX - detX - 8), rowH), TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding | TextFormatFlags.EndEllipsis);
+                var rowColor = row.Handled ? pal.Accent : pal.Muted;
+                Ui.Text(g, row.Result, Ui.Small, rowColor, new Rectangle(resX, ry, resColW - 8, rowH), TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding | TextFormatFlags.EndEllipsis);
+                Ui.Text(g, row.Keys, Ui.Mono, row.Keys.Length > 0 ? pal.Text : Theme.Alpha(pal.Muted, 150), new Rectangle(keysX, ry, keysColW, rowH), TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding | TextFormatFlags.EndEllipsis);
             }
         }
-
-        // Left: keys sent card
-        var keysW = Math.Min(320, RightX(eventsRect) - 40 - 24);
-        var keysRect = new RectangleF(40, bodyTop, Math.Max(240, ContentW - rightW - 24), bodyH);
-        Ui.FillRound(g, pal.Surface, keysRect, 18);
-        Ui.StrokeRound(g, pal.Border, 1f, keysRect, 18);
-        Ui.Text(g, L.T("test.sentKeys").ToUpperInvariant(), Ui.CaptionSemi, pal.Primary, (int)keysRect.X + 22, (int)keysRect.Y + 18, 220, 16);
-
-        string keysText;
-        string note;
-        string buttonName;
-        lock (_gate)
-        {
-            keysText = _lastKeys;
-            note = _lastKeysNote;
-            buttonName = _lastKeysButton;
-        }
-
-        var ky = (int)keysRect.Y + 44;
-        if (string.IsNullOrWhiteSpace(keysText))
-        {
-            Ui.Text(g, L.T("test.nothingSent"), Ui.BodySemi, pal.Muted, (int)keysRect.X + 22, ky, (int)keysRect.Width - 44, 32);
-        }
-        else
-        {
-            // Big mono keys line; wrap if too long.
-            var font = Ui.Font(22, FontStyle.Bold, mono: true);
-            var maxW = (int)keysRect.Width - 44;
-            var display = keysText.Replace("+", " + ");
-            var size = Ui.Measure(display, font);
-            if (size.Width <= maxW)
-            {
-                Ui.Text(g, display, font, pal.Accent, new Rectangle((int)keysRect.X + 22, ky, maxW, 36), TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
-                ky += 46;
-            }
-            else
-            {
-                var chips = Ui.SplitKeys(keysText);
-                var cx = keysRect.X + 22;
-                var cy = ky;
-                foreach (var chip in chips)
-                {
-                    var w = Math.Max(34f, Ui.Measure(chip, Ui.MonoSemi).Width + 20f);
-                    if (cx + w > keysRect.Right - 22) { cx = keysRect.X + 22; cy += 34; }
-                    var cr = new RectangleF(cx, cy, w, 28);
-                    var isMain = !KeyCatalog.TryParseModifier(chip, out _);
-                    Ui.FillRound(g, isMain ? pal.AccentSoft : pal.Surface2, cr, 8);
-                    Ui.StrokeRound(g, isMain ? Theme.Alpha(pal.Accent, 120) : pal.Border, 1f, cr, 8);
-                    Ui.Text(g, chip, Ui.MonoSemi, isMain ? pal.Accent : pal.Text, new Rectangle((int)cr.X, (int)cr.Y, (int)cr.Width, (int)cr.Height), TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
-                    cx += w + 8;
-                }
-                ky = cy + 40;
-            }
-
-            if (buttonName.Length > 0)
-                Ui.Text(g, buttonName + (note.Length > 0 && note != keysText ? " · " + note : ""), Ui.Small, pal.Muted, new Rectangle((int)keysRect.X + 22, ky, maxW, 22), TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding | TextFormatFlags.EndEllipsis);
-        }
-
-        var hint = L.T("test.rawHint");
-        Ui.Text(g, hint, Ui.Caption, pal.Muted, new Rectangle((int)keysRect.X + 22, (int)keysRect.Bottom - 58, (int)keysRect.Width - 44, 40), TextFormatFlags.Left | TextFormatFlags.Bottom | TextFormatFlags.WordBreak | TextFormatFlags.NoPadding);
     }
 
-    private static float RightX(RectangleF eventsRect) => eventsRect.X;
+    private static bool isModifier(string chip) => KeyCatalog.TryParseModifier(chip, out _);
 
-    private void DrawTile(Graphics g, Palette pal, int button, ButtonTile tile, RectangleF rect)
+    private void DrawTileCell(Graphics g, Palette pal, int button, ButtonTile tile, RectangleF cell)
     {
         var active = tile.Down;
-        var fill = active ? Theme.Blend(pal.Surface, pal.Primary, pal.IsDark ? 0.14f : 0.08f) : pal.Surface;
-        Ui.FillRound(g, fill, rect, 14);
-        Ui.StrokeRound(g, active ? pal.Primary : pal.Border, active ? 1.6f : 1f, rect, 14);
+        if (active)
+        {
+            Ui.FillRound(g, Theme.Alpha(pal.Primary, pal.IsDark ? 26 : 22), new RectangleF(cell.X, cell.Y, cell.Width, cell.Height), Space.Radius);
+            Ui.FillRound(g, pal.Primary, new RectangleF(cell.X + 8, cell.Bottom - 2, cell.Width - 16, 2), 1);
+        }
 
-        var numFont = button >= 30 ? Ui.Font(15, FontStyle.Bold) : Ui.MonoSemi;
-        Ui.Text(g, ButtonGlyph(button), numFont, active ? pal.Primary : pal.Muted, new Rectangle((int)rect.X + 14, (int)rect.Y + 10, (int)rect.Width - 24, 22), TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
+        DrawButtonGlyph(g, button, new RectangleF(cell.X + 12, cell.Y + 9, 14, 14), active ? pal.Primary : pal.Muted);
 
-        Ui.Text(g, TileLabel(button), Ui.Font(12f, FontStyle.Bold), pal.Text, new Rectangle((int)rect.X + 14, (int)rect.Y + 38, (int)rect.Width - 26, 20), TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding | TextFormatFlags.EndEllipsis);
+        var label = TileLabel(button);
+        Ui.Text(g, label, Ui.Small, active ? pal.Text : Theme.Blend(pal.Muted, pal.Text, 0.55f), new Rectangle((int)cell.X + 32, (int)cell.Y + 7, (int)cell.Width - 38, 18), TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding | TextFormatFlags.EndEllipsis);
 
         var status = tile.Presses == 0 ? L.T("status.none") : active ? L.T("test.down") + " · " + tile.Presses : L.F("test.pressCount", tile.Presses);
-        Ui.Text(g, status, Ui.Caption, active ? pal.Accent : pal.Muted, new Rectangle((int)rect.X + 14, (int)rect.Y + 62, (int)rect.Width - 24, 18), TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding | TextFormatFlags.EndEllipsis);
+        Ui.Text(g, status, Ui.Caption, active ? pal.Accent : pal.Muted, new Rectangle((int)cell.X + 12, (int)cell.Y + 34, (int)cell.Width - 20, 16), TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding | TextFormatFlags.EndEllipsis);
+
+        if (tile.LastSent.Length > 0 && !active)
+        {
+            Ui.Text(g, tile.LastSent, Ui.Font(10.5f, FontStyle.Regular, mono: true), Theme.Alpha(pal.Muted, 180), new Rectangle((int)cell.X + 12, (int)cell.Y + 50, (int)cell.Width - 20, 14), TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding | TextFormatFlags.EndEllipsis);
+        }
+    }
+
+    private static void DrawButtonGlyph(Graphics g, int button, RectangleF r, Color color)
+    {
+        switch (button)
+        {
+            case ButtonCatalog.WheelUp:
+                IconPainter.Draw(g, IconKind.ArrowUp, r, color, 1.6f);
+                return;
+            case ButtonCatalog.WheelDown:
+                IconPainter.Draw(g, IconKind.ArrowDown, r, color, 1.6f);
+                return;
+            case ButtonCatalog.TiltLeft:
+                DrawTriangle(g, r, color, left: true);
+                return;
+            case ButtonCatalog.TiltRight:
+                DrawTriangle(g, r, color, left: false);
+                return;
+            case ButtonCatalog.X1:
+                Ui.Text(g, "4", Ui.MonoSemi, color, new Rectangle((int)r.X - 2, (int)r.Y - 1, (int)r.Width + 4, (int)r.Height + 2), TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
+                return;
+            case ButtonCatalog.X2:
+                Ui.Text(g, "5", Ui.MonoSemi, color, new Rectangle((int)r.X - 2, (int)r.Y - 1, (int)r.Width + 4, (int)r.Height + 2), TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
+                return;
+            case ButtonCatalog.Middle:
+                Ui.Text(g, "3", Ui.MonoSemi, color, new Rectangle((int)r.X - 2, (int)r.Y - 1, (int)r.Width + 4, (int)r.Height + 2), TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
+                return;
+            default:
+                Ui.Text(g, button >= ButtonCatalog.FirstRaw ? (button - 5).ToString() : button.ToString(), Ui.MonoSemi, color, new Rectangle((int)r.X - 2, (int)r.Y - 1, (int)r.Width + 4, (int)r.Height + 2), TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
+                return;
+        }
+    }
+
+    private static void DrawTriangle(Graphics g, RectangleF r, Color color, bool left)
+    {
+        var cy = r.Y + r.Height / 2f;
+        var pts = left
+            ? new[] { new PointF(r.X + r.Width * 0.2f, cy), new PointF(r.X + r.Width * 0.75f, r.Y + r.Height * 0.18f), new PointF(r.X + r.Width * 0.75f, r.Y + r.Height * 0.82f) }
+            : new[] { new PointF(r.X + r.Width * 0.8f, cy), new PointF(r.X + r.Width * 0.25f, r.Y + r.Height * 0.18f), new PointF(r.X + r.Width * 0.25f, r.Y + r.Height * 0.82f) };
+        using var brush = new SolidBrush(color);
+        g.FillPolygon(brush, pts);
     }
 
     protected override void Dispose(bool disposing)
@@ -380,6 +480,7 @@ public sealed class TestPage : PageBase
         {
             Controller.ButtonEvent -= OnButtonEvent;
             Controller.KeyActivity -= OnKeyActivity;
+            Controller.StatusChanged -= OnStatusChanged;
             _refreshTimer.Stop();
             _refreshTimer.Dispose();
         }
