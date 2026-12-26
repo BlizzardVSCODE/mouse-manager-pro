@@ -1,9 +1,9 @@
 {
     "project":  "Mouse Manager Pro",
     "tagline":  "Free, open-source mouse button remapper for Windows 11",
-    "generatedAt":  "2026-12-26T20:56:24Z",
+    "generatedAt":  "2026-12-26T20:56:37Z",
     "repo":  {
-                 "branch":  "feature/rename-and-win11",
+                 "branch":  "main",
                  "defaultBranch":  "main",
                  "branches":  [
                                   "feature/app-ui",
@@ -21,15 +21,15 @@
                  "csLines":  8613
              },
     "commits":  {
-                    "total":  29,
+                    "total":  32,
                     "byType":  {
                                    "feat":  12,
                                    "fix":  3,
                                    "test":  3,
-                                   "docs":  2,
+                                   "docs":  4,
                                    "chore":  4,
                                    "refactor":  1,
-                                   "merge":  4,
+                                   "merge":  5,
                                    "other":  0
                                },
                     "activity":  [
@@ -87,10 +87,25 @@
                                      },
                                      {
                                          "date":  "2026-12-26",
-                                         "count":  29
+                                         "count":  32
                                      }
                                  ],
                     "recent":  [
+                                   {
+                                       "hash":  "03e7331",
+                                       "date":  "2026-12-26",
+                                       "subject":  "Merge PR #6: rename to Mouse Manager Pro, Windows 11 only, quickstart and rebuild"
+                                   },
+                                   {
+                                       "hash":  "2b5e89e",
+                                       "date":  "2026-12-26",
+                                       "subject":  "docs: rename to Mouse Manager Pro, Windows 11 only, push steps and saved test results"
+                                   },
+                                   {
+                                       "hash":  "1f8523b",
+                                       "date":  "2026-12-26",
+                                       "subject":  "docs: add QUICKSTART.md with three steps (launch, pick a button, press Save)"
+                                   },
                                    {
                                        "hash":  "1e7f647",
                                        "date":  "2026-12-26",
@@ -150,21 +165,6 @@
                                        "hash":  "3dfd851",
                                        "date":  "2026-12-26",
                                        "subject":  "fix(ui): add profile picker on the Buttons page and fix recorder, hint, reset and paused test text"
-                                   },
-                                   {
-                                       "hash":  "c08754b",
-                                       "date":  "2026-12-26",
-                                       "subject":  "fix(core): keep manual override across own window and keep an explicit empty hotkey"
-                                   },
-                                   {
-                                       "hash":  "f431465",
-                                       "date":  "2026-12-26",
-                                       "subject":  "Merge PR #3: app UI (theme kit, pages, shell, tray and controller)"
-                                   },
-                                   {
-                                       "hash":  "d649dd5",
-                                       "date":  "2026-12-26",
-                                       "subject":  "feat(l10n): add UI strings for pages, tiles and section headers (EN + DE)"
                                    }
                                ]
                 },
