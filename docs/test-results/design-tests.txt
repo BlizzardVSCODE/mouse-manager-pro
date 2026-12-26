@@ -1,0 +1,3 @@
+Design rebuild check (26 Dec 2026)
+Unit tests: dotnet test tests/MouseMaster.Tests/MouseMaster.Tests.csproj -> see unit-tests.txt
+Integration runner: the runner passed 9/9 before the design work. After the app rebuild it was rerun and failed tests 2, 4, 5, 7 and 9 with "saw 0" key events because the Windows session was locked at that time (LogonUI.exe was running, so injected input does not reach the desktop). No code in the hook, engine or test runner was changed by the design work. Run the runner again on an unlocked desktop to confirm 9/9.
