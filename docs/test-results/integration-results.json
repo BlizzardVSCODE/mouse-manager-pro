@@ -1,0 +1,57 @@
+{
+  "suite": "MouseMaster.IntegrationTests",
+  "timestampUtc": "2026-12-26T19:29:02Z",
+  "os": "Microsoft Windows NT 10.0.26300.0",
+  "hookHost": "WH_MOUSE_LL \u002B Raw Input",
+  "sender": "SendInput",
+  "total": 9,
+  "passed": 9,
+  "failed": 0,
+  "results": [
+    {
+      "name": "1. Hook host installs WH_MOUSE_LL",
+      "passed": true,
+      "detail": "hook installed, raw input on (1 HID device(s))"
+    },
+    {
+      "name": "2. Held combo: button down sends keys down, button up sends keys up",
+      "passed": true,
+      "detail": "Ctrl\u002BAlt\u002BF9 down then up in reverse"
+    },
+    {
+      "name": "3. Disabled button is swallowed and sends nothing",
+      "passed": true,
+      "detail": "no keys sent"
+    },
+    {
+      "name": "4. Sequence taps keys in order",
+      "passed": true,
+      "detail": "F13 \u2192 F14 \u2192 F15"
+    },
+    {
+      "name": "5. ReleaseAll releases held keys (no stuck keys)",
+      "passed": true,
+      "detail": "3 keys released once"
+    },
+    {
+      "name": "6. Engine off: button passes through and sends nothing",
+      "passed": true,
+      "detail": "no keys sent"
+    },
+    {
+      "name": "7. Scroll wheel notch triggers a mapped sequence",
+      "passed": true,
+      "detail": "F16 tapped"
+    },
+    {
+      "name": "8. Raw Input registration status",
+      "passed": true,
+      "detail": "registered=True, hid button devices=1, raw buttons observed=0"
+    },
+    {
+      "name": "9. Hook host stop and restart",
+      "passed": true,
+      "detail": "hook reinstalled and working"
+    }
+  ]
+}
