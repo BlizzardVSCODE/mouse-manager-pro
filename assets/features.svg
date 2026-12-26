@@ -1,0 +1,130 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="760" viewBox="0 0 1280 760" role="img" aria-label="MouseMaster feature table with status">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0B0F1A"/>
+      <stop offset="1" stop-color="#0e1526"/>
+    </linearGradient>
+  </defs>
+  <rect width="1280" height="760" fill="url(#bg)"/>
+  <g font-family="Segoe UI, Inter, Arial, Helvetica, sans-serif">
+    <text x="48" y="52" font-size="26" font-weight="800" fill="#E8EDF7">Feature table</text>
+    <text x="48" y="78" font-size="14" fill="#8C9AB5">What MouseMaster does — and how far each part was tested (state: 26 Dec 2026)</text>
+
+    <!-- legend -->
+    <g font-size="12" font-weight="600">
+      <circle cx="752" cy="72" r="5" fill="#3DDC97"/><text x="764" y="76" fill="#8C9AB5">verified</text>
+      <circle cx="842" cy="72" r="5" fill="#4C8DFF"/><text x="854" y="76" fill="#8C9AB5">automated test</text>
+      <circle cx="982" cy="72" r="5" fill="#F5A524"/><text x="994" y="76" fill="#8C9AB5">needs real mouse</text>
+    </g>
+
+    <rect x="48" y="100" width="1184" height="624" rx="18" fill="#111827" stroke="#243049"/>
+
+    <!-- header -->
+    <text x="72" y="132" font-size="11.5" font-weight="700" fill="#8C9AB5" letter-spacing="1.5">#</text>
+    <text x="112" y="132" font-size="11.5" font-weight="700" fill="#8C9AB5" letter-spacing="1.5">FEATURE</text>
+    <text x="430" y="132" font-size="11.5" font-weight="700" fill="#8C9AB5" letter-spacing="1.5">DETAIL</text>
+    <text x="1000" y="132" font-size="11.5" font-weight="700" fill="#8C9AB5" letter-spacing="1.5">STATUS</text>
+    <line x1="72" y1="146" x2="1208" y2="146" stroke="#243049"/>
+
+    <!-- rows: y start 172, step 42 -->
+    <g font-size="14" font-weight="600" fill="#E8EDF7">
+      <!-- 1 -->
+      <text x="72" y="172" fill="#8C9AB5" font-family="Consolas, Menlo, monospace" font-size="13">01</text>
+      <text x="112" y="172">Side buttons to shortcuts</text>
+      <text x="430" y="172" font-size="12.5" font-weight="400" fill="#8C9AB5">single key, combo (Ctrl+Shift+T), media keys; hold while pressed or tap once</text>
+      <rect x="1000" y="155" width="196" height="24" rx="12" fill="#143830" stroke="#3DDC97"/>
+      <text x="1098" y="171" text-anchor="middle" font-size="11.5" font-weight="700" fill="#3DDC97">tested + UI verified</text>
+
+      <!-- 2 -->
+      <text x="72" y="214" fill="#8C9AB5" font-family="Consolas, Menlo, monospace" font-size="13">02</text>
+      <text x="112" y="214">Sequences and macros</text>
+      <text x="430" y="214" font-size="12.5" font-weight="400" fill="#8C9AB5">keys typed in order, pauses up to 600 000 ms, repeat 1–100</text>
+      <rect x="1000" y="197" width="196" height="24" rx="12" fill="#143830" stroke="#3DDC97"/>
+      <text x="1098" y="213" text-anchor="middle" font-size="11.5" font-weight="700" fill="#3DDC97">tested + UI verified</text>
+
+      <!-- 3 -->
+      <text x="72" y="256" fill="#8C9AB5" font-family="Consolas, Menlo, monospace" font-size="13">03</text>
+      <text x="112" y="256">Disable a button</text>
+      <text x="430" y="256" font-size="12.5" font-weight="400" fill="#8C9AB5">the press is swallowed and nothing is sent</text>
+      <rect x="1000" y="239" width="196" height="24" rx="12" fill="#143830" stroke="#3DDC97"/>
+      <text x="1098" y="255" text-anchor="middle" font-size="11.5" font-weight="700" fill="#3DDC97">tested + UI verified</text>
+
+      <!-- 4 -->
+      <text x="72" y="298" fill="#8C9AB5" font-family="Consolas, Menlo, monospace" font-size="13">04</text>
+      <text x="112" y="298">Profiles and JSON</text>
+      <text x="430" y="298" font-size="12.5" font-weight="400" fill="#8C9AB5">add, rename, duplicate, delete; import/export as JSON; tray menu switch</text>
+      <rect x="1000" y="281" width="196" height="24" rx="12" fill="#143830" stroke="#3DDC97"/>
+      <text x="1098" y="297" text-anchor="middle" font-size="11.5" font-weight="700" fill="#3DDC97">tested + UI verified</text>
+
+      <!-- 5 -->
+      <text x="72" y="340" fill="#8C9AB5" font-family="Consolas, Menlo, monospace" font-size="13">05</text>
+      <text x="112" y="340">Per-app profiles</text>
+      <text x="430" y="340" font-size="12.5" font-weight="400" fill="#8C9AB5">link profiles to apps (e.g. chrome.exe); auto mode plus manual override</text>
+      <rect x="1000" y="323" width="196" height="24" rx="12" fill="#143830" stroke="#3DDC97"/>
+      <text x="1098" y="339" text-anchor="middle" font-size="11.5" font-weight="700" fill="#3DDC97">tested + UI verified</text>
+
+      <!-- 6 -->
+      <text x="72" y="382" fill="#8C9AB5" font-family="Consolas, Menlo, monospace" font-size="13">06</text>
+      <text x="112" y="382">Tray app, startup, enable</text>
+      <text x="430" y="382" font-size="12.5" font-weight="400" fill="#8C9AB5">runs quietly in the tray; Start with Windows (Run key); master switch</text>
+      <rect x="1000" y="365" width="196" height="24" rx="12" fill="#3A2B0C" stroke="#F5A524"/>
+      <text x="1098" y="381" text-anchor="middle" font-size="11.5" font-weight="700" fill="#F5A524">needs real test</text>
+
+      <!-- 7 -->
+      <text x="72" y="424" fill="#8C9AB5" font-family="Consolas, Menlo, monospace" font-size="13">07</text>
+      <text x="112" y="424">Master hotkey and pause</text>
+      <text x="430" y="424" font-size="12.5" font-weight="400" fill="#8C9AB5">global hotkey Ctrl+Alt+M pauses and resumes; releases held keys</text>
+      <rect x="1000" y="407" width="196" height="24" rx="12" fill="#3A2B0C" stroke="#F5A524"/>
+      <text x="1098" y="423" text-anchor="middle" font-size="11.5" font-weight="700" fill="#F5A524">needs real test</text>
+
+      <!-- 8 -->
+      <text x="72" y="466" fill="#8C9AB5" font-family="Consolas, Menlo, monospace" font-size="13">08</text>
+      <text x="112" y="466">Macro editor and recorder</text>
+      <text x="430" y="466" font-size="12.5" font-weight="400" fill="#8C9AB5">step list with reorder, delays, repeat; record from the keyboard</text>
+      <rect x="1000" y="449" width="196" height="24" rx="12" fill="#1D305C" stroke="#4C8DFF"/>
+      <text x="1098" y="465" text-anchor="middle" font-size="11.5" font-weight="700" fill="#7FAEFF">logic tested · dialog by hand</text>
+
+      <!-- 9 -->
+      <text x="72" y="508" fill="#8C9AB5" font-family="Consolas, Menlo, monospace" font-size="13">09</text>
+      <text x="112" y="508">Scroll wheel and tilt</text>
+      <text x="430" y="508" font-size="12.5" font-weight="400" fill="#8C9AB5">wheel up/down and tilt left/right as extra buttons</text>
+      <rect x="1000" y="491" width="196" height="24" rx="12" fill="#143830" stroke="#3DDC97"/>
+      <text x="1098" y="507" text-anchor="middle" font-size="11.5" font-weight="700" fill="#3DDC97">wheel live · tilt: real mouse</text>
+
+      <!-- 10 -->
+      <text x="72" y="550" fill="#8C9AB5" font-family="Consolas, Menlo, monospace" font-size="13">10</text>
+      <text x="112" y="550">Gaming-mouse buttons 6+</text>
+      <text x="430" y="550" font-size="12.5" font-weight="400" fill="#8C9AB5">Raw Input + HID usage parsing, buttons 6–20</text>
+      <rect x="1000" y="533" width="196" height="24" rx="12" fill="#3A2B0C" stroke="#F5A524"/>
+      <text x="1098" y="549" text-anchor="middle" font-size="11.5" font-weight="700" fill="#F5A524">needs real mouse</text>
+
+      <!-- 11 -->
+      <text x="72" y="592" fill="#8C9AB5" font-family="Consolas, Menlo, monospace" font-size="13">11</text>
+      <text x="112" y="592">Robust hook engine</text>
+      <text x="430" y="592" font-size="12.5" font-weight="400" fill="#8C9AB5">WH_MOUSE_LL swallow + SendInput, ReleaseAll, injected input ignored</text>
+      <rect x="1000" y="575" width="196" height="24" rx="12" fill="#1D305C" stroke="#4C8DFF"/>
+      <text x="1098" y="591" text-anchor="middle" font-size="11.5" font-weight="700" fill="#7FAEFF">9/9 integration tests</text>
+
+      <!-- 12 -->
+      <text x="72" y="634" fill="#8C9AB5" font-family="Consolas, Menlo, monospace" font-size="13">12</text>
+      <text x="112" y="634">Test page</text>
+      <text x="430" y="634" font-size="12.5" font-weight="400" fill="#8C9AB5">live buttons pressed, handled or passed through, keys sent</text>
+      <rect x="1000" y="617" width="196" height="24" rx="12" fill="#143830" stroke="#3DDC97"/>
+      <text x="1098" y="633" text-anchor="middle" font-size="11.5" font-weight="700" fill="#3DDC97">verified live</text>
+
+      <!-- 13 -->
+      <text x="72" y="676" fill="#8C9AB5" font-family="Consolas, Menlo, monospace" font-size="13">13</text>
+      <text x="112" y="676">English and German UI</text>
+      <text x="430" y="676" font-size="12.5" font-weight="400" fill="#8C9AB5">instant language switch, dark/light theme, settings, about</text>
+      <rect x="1000" y="659" width="196" height="24" rx="12" fill="#143830" stroke="#3DDC97"/>
+      <text x="1098" y="675" text-anchor="middle" font-size="11.5" font-weight="700" fill="#3DDC97">verified live</text>
+
+      <!-- 14 -->
+      <text x="72" y="704" fill="#8C9AB5" font-family="Consolas, Menlo, monospace" font-size="13">14</text>
+      <text x="112" y="704">One self-contained exe</text>
+      <text x="430" y="704" font-size="12.5" font-weight="400" fill="#8C9AB5">win-x64, .NET 8 runtime inside, no admin, ~66 MB</text>
+      <rect x="1000" y="690" width="196" height="24" rx="12" fill="#143830" stroke="#3DDC97"/>
+      <text x="1098" y="706" text-anchor="middle" font-size="11.5" font-weight="700" fill="#3DDC97">built + launched</text>
+    </g>
+  </g>
+</svg>

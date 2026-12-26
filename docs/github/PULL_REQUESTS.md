@@ -1,0 +1,105 @@
+# GitHub pull requests (texts)
+
+`gh auth status` is **not logged in**, so every PR was merged locally on `main` with a merge commit (`--no-ff`, message `Merge PR #n: ...`). The repository has no remote yet. The texts below match the real feature branches and are ready for use once the repo is on GitHub (see [PUSH.md](PUSH.md)).
+
+| PR | Branch | Merge commit on `main` | Status |
+| --- | --- | --- | --- |
+| #1 | `feature/core-engine` | core library, engine, tests and solution skeleton | merged locally |
+| #2 | `feature/integration-tests` | `3bc39ad` Merge PR #2: integration tests for hook and send path | merged locally |
+| #3 | `feature/app-ui` | `f431465` Merge PR #3: app UI (theme kit, pages, shell, tray and controller) | merged locally |
+| #4 | `feature/docs-dashboard` (to create) | docs, README, assets, dashboard, loop logs | pending |
+
+> Note: because the feature branches are already ancestors of `main`, GitHub cannot open a non-empty PR from them after `main` is pushed. Use these texts as the record of what was reviewed and merged; if you want real PR history on GitHub, push the branches first (see PUSH.md, option B) or open follow-up PRs for new work.
+
+---
+
+## PR #1 — Core library, mapping engine and unit tests
+
+**Branch:** `feature/core-engine` → `main`
+
+**Summary**
+Adds the complete UI-free core: button catalog, actions and validation, profiles and app config, key combo parsing and catalog, Win32 interop, app matching and profile resolution, JSON storage and import/export, macro recorder, the mapping engine, the `WH_MOUSE_LL` + Raw Input hook host, the keyboard capture service and English/German localization.
+
+**Commits**
+- `b39110f` feat(core): add button catalog, button actions and profile/app config models
+- `9eb1697` feat(keys): add key-combo parser, key catalog and SendInput key sender
+- `624c683` feat(core): add Win32 interop, foreground app watcher and en/de translations
+- `c240a0f` feat(core): add app matching, profile resolver, JSON storage, import/export and macro recorder
+- `13f4536` feat(engine): add mapping engine, low-level mouse hook host, raw input parser and key capture hook
+- `2d97a99` test: add 98 unit tests for keys, actions, profiles, app matching, storage, macros and engine
+- `a071d55` chore: checkpoint core library
+- `2a2a3c5` chore: add solution skeleton, build props and project files
+
+**Test plan**
+- [x] `dotnet build src/MouseMaster.Core/MouseMaster.Core.csproj`
+- [x] `dotnet test tests/MouseMaster.Tests/MouseMaster.Tests.csproj` → 100/100 pass
+- [x] Localization test confirms EN and DE have the same keys and placeholder counts
+
+---
+
+## PR #2 — Integration runner for the real hook and send path
+
+**Branch:** `feature/integration-tests` → `main` (merge `3bc39ad`)
+
+**Summary**
+Adds `tests/MouseMaster.IntegrationTests`, a console runner that installs a real `WH_MOUSE_LL` hook plus Raw Input, injects mouse input with the `processInjected` test flag and checks what the engine sends using F13–F16 keys. Results are written to `docs/test-results/integration-results.json`.
+
+**Checks**
+1. Hook host installs `WH_MOUSE_LL` and registers Raw Input (1 HID device)
+2. Held combo: keys down on press, up in reverse on release (`Ctrl+Alt+F9`)
+3. Disabled button is swallowed and sends nothing
+4. Sequence taps keys in order (`F13 → F14 → F15`)
+5. `ReleaseAll` releases held keys once (no stuck keys)
+6. Engine off: passes through and sends nothing
+7. Wheel notch triggers a mapped sequence (`F16`)
+8. Raw Input registration status (registered, 1 HID device, 0 raw button events observed)
+9. Hook host stop and restart
+
+**Test plan**
+- [x] `dotnet run --project tests/MouseMaster.IntegrationTests/MouseMaster.IntegrationTests.csproj -- --json docs/test-results/integration-results.json` → 9/9 pass on Windows 10.0.26300
+
+**Known limits**
+- The runner does not produce HID raw button reports; buttons 6+ need a real gaming mouse (manual checklist section 3).
+- It needs an interactive desktop session and temporarily installs a global mouse hook while it runs.
+
+---
+
+## PR #3 — App UI: theme kit, pages, shell, tray and controller
+
+**Branch:** `feature/app-ui` → `main` (merge `f431465`)
+
+**Summary**
+Implements the WinForms app from the design artifact "MouseMaster — App Screens": dark/light palette and custom-drawn controls, themed dialogs, the borderless main window with sidebar and animated page switching, the five pages (Buttons, Profiles, Test, Settings, About), the application controller (profiles, hotkey, hook retry, persistence, events), tray icon and menu, Start-with-Windows manager, single-instance handling and the error log.
+
+**Commits**
+- `de6544d` feat(ui): add dark/light theme kit, custom controls, dialogs and app icon
+- `e0d5079` feat(app): add application controller, tray service, startup manager and error log
+- `05ef056` feat(ui): add the five pages (buttons, profiles, test, settings, about)
+- `e93d592` feat(ui): add borderless main window shell with sidebar, tray, single instance and slide transitions
+- `d649dd5` feat(l10n): add UI strings for pages, tiles and section headers (EN + DE)
+
+**Test plan**
+- [x] `dotnet build src/MouseMaster.App/MouseMaster.App.csproj` → succeeds
+- [x] `dotnet publish ... -o dist` → `dist\MouseMaster.exe` (~66 MB, self-contained)
+- [x] Launch app: window opens, all five pages render in dark theme
+- [x] Switch to light theme live (Settings) — full repaint
+- [x] Switch to German live (Settings) — all pages, sidebar and buttons translated
+- [x] Settings persisted to `%APPDATA%\MouseMaster\config.json`
+- [x] Test page shows real wheel-up/down events as "Passed through" while unmapped
+- [ ] Real-mouse checks listed in `docs/manual-test-checklist.md` (physical side buttons, raw buttons, tilt, tray menu, hotkey in another app, start with Windows, elevated windows)
+
+---
+
+## PR #4 — Documentation, README assets and project dashboard
+
+**Branch:** `feature/docs-dashboard` (to be created) → `main`
+
+**Summary**
+Adds the README with banner, badges, feature table, architecture diagram and roadmap; project docs (architecture, parity checklist, manual test checklist, GitHub issue and PR texts, push instructions); loop logs; and a static dashboard in `dashboard/` with charts for commits, features, tests and loop rounds. The dashboard is not deployed.
+
+**Test plan**
+- [ ] Links in README resolve to existing files
+- [ ] SVGs render on GitHub (valid XML, self-contained)
+- [ ] `dashboard/index.html` opens from disk and reads `dashboard/data.json`
+- [ ] Dashboard generator reproduces `data.json` from git, test results and loop logs
+- [ ] No secrets, no remote, nothing deployed
