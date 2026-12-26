@@ -23,6 +23,7 @@ public static class L
     {
         ["app.name"] = "Mouse Manager Pro",
         ["app.tagline"] = "Mouse button remapper",
+        ["nav.hint"] = "Ctrl+1\u20135 switch pages",
         ["nav.buttons"] = "Buttons",
         ["nav.profiles"] = "Profiles",
         ["nav.test"] = "Test",
@@ -305,6 +306,7 @@ public static class L
     {
         ["app.name"] = "Mouse Manager Pro",
         ["app.tagline"] = "Maustasten neu belegen",
+        ["nav.hint"] = "Strg+1\u20135 wechselt Seiten",
         ["nav.buttons"] = "Tasten",
         ["nav.profiles"] = "Profile",
         ["nav.test"] = "Test",

@@ -18,8 +18,8 @@ public enum PageId
 /// <summary>Borderless main window with a custom sidebar, custom title strip and animated page changes.</summary>
 public sealed class MainForm : Form
 {
-    private const int SidebarWidth = 240;
-    private const int TitleHeight = 44;
+    private const int SidebarWidth = 224;
+    private const int TitleHeight = 40;
     private const int ResizeEdge = 6;
 
     private readonly AppController _c;
@@ -60,7 +60,7 @@ public sealed class MainForm : Form
         for (var i = 0; i < _navButtons.Length; i++)
         {
             var index = i;
-            var btn = new NavButton { Text = NavText((PageId)i), Icon = NavIcon((PageId)i), BackColor = Theme.Current.Surface };
+            var btn = new NavButton { Text = NavText((PageId)i), Icon = NavIcon((PageId)i), HintNumber = i + 1, BackColor = Theme.Current.Surface };
             btn.Click += (_, _) => Navigate((PageId)index);
             _navButtons[i] = btn;
             _sidebar.Controls.Add(btn);
@@ -78,11 +78,11 @@ public sealed class MainForm : Form
             var b = new IconButton
             {
                 Icon = i == 0 ? IconKind.Minimize : i == 1 ? IconKind.Maximize : IconKind.Close,
-                GlyphSize = i == 0 ? 12 : 13,
-                Size = new Size(44, 32),
+                GlyphSize = i == 0 ? 11 : 12,
+                Size = new Size(40, 28),
                 BackColor = Theme.Current.Bg,
                 IconColor = Theme.Current.Muted,
-                HoverBackground = i == 2 ? Color.FromArgb(0xE5, 0x48, 0x4D) : Theme.Current.Hover,
+                HoverBackground = i == 2 ? Color.FromArgb(0xC4, 0x2B, 0x1C) : Theme.Current.Hover,
             };
             b.Click += (_, _) => OnWindowButton(index);
             _winButtons[i] = b;
@@ -270,7 +270,7 @@ public sealed class MainForm : Form
         {
             _winButtons[i].BackColor = pal.Bg;
             _winButtons[i].IconColor = pal.Muted;
-            _winButtons[i].HoverBackground = i == 2 ? Color.FromArgb(0xE5, 0x48, 0x4D) : pal.Hover;
+            _winButtons[i].HoverBackground = i == 2 ? Color.FromArgb(0xC4, 0x2B, 0x1C) : pal.Hover;
             _winButtons[i].Invalidate();
         }
         _sidebar.Invalidate(true);
@@ -320,13 +320,39 @@ public sealed class MainForm : Form
         var h = Math.Max(200, ClientSize.Height);
         _sidebar.SetBounds(0, 0, SidebarWidth, h);
         _content.SetBounds(SidebarWidth, TitleHeight, Math.Max(100, w - SidebarWidth), Math.Max(100, h - TitleHeight));
-        var bx = w - 6;
+        var bx = w - 4;
         for (var i = 2; i >= 0; i--)
         {
-            _winButtons[i].Location = new Point(bx - 44, 6);
-            bx -= 46;
+            _winButtons[i].Location = new Point(bx - 40, 6);
+            bx -= 40;
         }
         _sidebar.Invalidate();
+        Invalidate();
+    }
+
+    /// <summary>Ctrl+1 to Ctrl+5 switch pages from anywhere in the window.</summary>
+    protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
+    {
+        if (keyData is >= (Keys.Control | Keys.D1) and <= (Keys.Control | Keys.D5))
+        {
+            var index = (int)(keyData & Keys.KeyCode) - (int)Keys.D1;
+            Navigate((PageId)index);
+            return true;
+        }
+        return base.ProcessCmdKey(ref msg, keyData);
+    }
+
+    protected override void OnPaint(PaintEventArgs e)
+    {
+        base.OnPaint(e);
+        var pal = Theme.Current;
+        var g = e.Graphics;
+        Ui.Prepare(g);
+        var hint = L.T("nav.hint");
+        if (string.IsNullOrWhiteSpace(hint)) return;
+        var right = _winButtons[0].Left - 12;
+        var size = Ui.Measure(hint, Ui.Caption);
+        Ui.Text(g, hint, Ui.Caption, Theme.Alpha(pal.Muted, 190), new Rectangle(right - size.Width, 0, size.Width, TitleHeight), TextFormatFlags.Right | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
     }
 
     // ------------------------------------------------------------------ tray / close
@@ -523,14 +549,14 @@ public sealed class MainForm : Form
     }
 }
 
-/// <summary>Sidebar with brand, navigation and the live status card.</summary>
+/// <summary>Sidebar: brand mark, compact navigation with key hints, and the live status block.</summary>
 public sealed class SidebarPanel : Panel
 {
     private readonly AppController _c;
     private readonly MMButton _pauseBtn;
     private readonly ToggleSwitch _enableSwitch;
     private NavButton[] _nav = Array.Empty<NavButton>();
-    private Rectangle _cardRect;
+    private Rectangle _statusRect;
 
     public SidebarPanel(AppController controller)
     {
@@ -538,16 +564,14 @@ public sealed class SidebarPanel : Panel
         SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
         BackColor = Theme.Current.Surface;
 
-        _pauseBtn = new MMButton { Kind = ButtonKind.Secondary, Size = new Size(112, 32), BackColor = Theme.Current.Surface, Radius = 8 };
+        _pauseBtn = new MMButton { Kind = ButtonKind.Secondary, Size = new Size(112, 30), BackColor = Theme.Current.Surface };
         _pauseBtn.SetSmall(true);
         _pauseBtn.Click += (_, _) => _c.TogglePause();
         Controls.Add(_pauseBtn);
 
-        _enableSwitch = new ToggleSwitch { Size = new Size(46, 26), BackColor = Theme.Current.Surface };
+        _enableSwitch = new ToggleSwitch { Size = new Size(38, 22), BackColor = Theme.Current.Surface, AccessibleName = L.T("tray.enabled") };
         _enableSwitch.Click += (_, _) => _c.SetEnabled(_enableSwitch.Checked);
         Controls.Add(_enableSwitch);
-
-        MouseDown += (_, e) => { if (e.Button == MouseButtons.Left && e.Y < 92) { var form = FindForm() as MainForm; form?.BeginDrag(); } };
     }
 
     public void AttachNav(NavButton[] nav) => _nav = nav;
@@ -581,12 +605,12 @@ public sealed class SidebarPanel : Panel
     {
         for (var i = 0; i < _nav.Length; i++)
         {
-            _nav[i].SetBounds(16, 108 + i * 50, Math.Max(120, Width - 32), 44);
+            _nav[i].SetBounds(8, 84 + i * 36, Math.Max(120, Width - 16), 34);
         }
-        var cardH = 136;
-        _cardRect = new Rectangle(14, Height - cardH - 14, Width - 28, cardH);
-        _pauseBtn.SetBounds(_cardRect.X + 12, _cardRect.Y + cardH - 44, _cardRect.Width - 24, 32);
-        _enableSwitch.Location = new Point(_cardRect.Right - 12 - _enableSwitch.Width, _cardRect.Y + 64);
+        const int statusH = 150;
+        _statusRect = new Rectangle(0, Height - statusH, Width, statusH);
+        _enableSwitch.Location = new Point(Width - 20 - _enableSwitch.Width, _statusRect.Y + 86);
+        _pauseBtn.SetBounds(16, _statusRect.Bottom - 44, Math.Max(100, Width - 32), 30);
     }
 
     protected override void OnPaint(PaintEventArgs e)
@@ -596,42 +620,38 @@ public sealed class SidebarPanel : Panel
         var pal = Theme.Current;
         g.Clear(pal.Surface);
 
-        // right border
+        // right hairline
         using (var pen = new Pen(pal.Border, 1f)) g.DrawLine(pen, Width - 1, 0, Width - 1, Height);
 
-        // brand logo
-        var logo = new RectangleF(20, 26, 40, 40);
-        Ui.FillGradientRound(g, pal.Primary, pal.Accent, logo, 12, 135f);
-        Ui.FillRound(g, Color.FromArgb(0x06, 0x12, 0x2B), new RectangleF(20 + 12.5f, 26 + 7f, 15f, 26f), 7.5f);
-        Ui.FillRound(g, pal.Accent, new RectangleF(20 + 18f, 26 + 11f, 4f, 8.5f), 2f);
+        // brand: mark + name + tagline
+        Brand.DrawMark(g, new RectangleF(16, 16, 28, 28));
+        Ui.Text(g, L.T("app.name"), Ui.Font(13.5f, FontStyle.Bold), pal.Text, 52, 15, Width - 58, 18, TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding | TextFormatFlags.EndEllipsis);
+        Ui.Text(g, L.T("app.tagline"), Ui.Caption, pal.Muted, 52, 33, Width - 58, 14);
 
-        Ui.Text(g, L.T("app.name"), Ui.Font(16.5f, FontStyle.Bold), pal.Text, 70, 27, Width - 76, 22, TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding | TextFormatFlags.EndEllipsis);
-        Ui.Text(g, L.T("app.tagline"), Ui.Caption, pal.Muted, 70, 49, Width - 78, 16);
-
-        // status card
-        Ui.FillRound(g, pal.Surface2, _cardRect, 14);
-        Ui.StrokeRound(g, pal.Border, 1f, _cardRect, 14);
+        // status block: hairline on top, then plain rows
+        using (var pen = new Pen(pal.Border, 1f)) g.DrawLine(pen, 0, _statusRect.Y, Width - 1, _statusRect.Y);
 
         var enabled = _c.Config.Enabled;
         var paused = _c.IsPaused;
-        var dotColor = !enabled ? pal.Muted : paused ? Color.FromArgb(0xF5, 0xA5, 0x24) : pal.Accent;
+        var dotColor = !enabled ? pal.Muted : paused ? pal.Warn : pal.Accent;
         var statusText = !enabled ? L.T("status.off") : paused ? L.T("status.paused") : L.T("status.active");
 
-        using (var glow = new SolidBrush(Theme.Alpha(dotColor, 55)))
-            g.FillEllipse(glow, _cardRect.X + 12 - 3, _cardRect.Y + 16 - 3, 16, 16);
-        using (var dot = new SolidBrush(dotColor))
-            g.FillEllipse(dot, _cardRect.X + 12, _cardRect.Y + 16, 10, 10);
-        Ui.Text(g, statusText, Ui.SmallSemi, pal.Text, _cardRect.X + 30, _cardRect.Y + 10, 120, 22);
+        var rowY = _statusRect.Y + 14;
+        using (var dot = new SolidBrush(dotColor)) g.FillEllipse(dot, 18, rowY + 5, 8, 8);
+        Ui.Text(g, statusText, Ui.SmallSemi, pal.Text, 32, rowY, 110, 18);
 
-        var hotkey = string.IsNullOrWhiteSpace(_c.Config.MasterHotkey) ? "" : _c.Config.MasterHotkey;
-        Ui.Text(g, hotkey, Ui.Font(11f, FontStyle.Regular, mono: true), pal.Muted, new Rectangle(_cardRect.Right - 130, _cardRect.Y + 11, 118, 20), TextFormatFlags.Right | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding | TextFormatFlags.EndEllipsis);
+        var hotkey = _c.Config.MasterHotkey ?? "";
+        if (!string.IsNullOrWhiteSpace(hotkey))
+        {
+            Ui.DrawKeyCapsRight(g, hotkey, Width - 16, rowY - 1, pal.Muted);
+        }
 
         var profile = _c.EffectiveProfile;
         var source = _c.Source;
-        var line = profile == null ? L.T("profiles.source.disabled") : L.T("status.profile") + " · " + profile.Name + (source == Core.AppMatching.ProfileSource.AutoApp ? " (auto)" : "");
-        Ui.Text(g, line, Ui.Small, pal.Muted, new Rectangle(_cardRect.X + 12, _cardRect.Y + 36, _cardRect.Width - 24, 20), TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding | TextFormatFlags.EndEllipsis);
+        var line = profile == null ? L.T("profiles.source.disabled") : L.T("status.profile") + ": " + profile.Name + (source == Core.AppMatching.ProfileSource.AutoApp ? " (auto)" : "");
+        Ui.Text(g, line, Ui.Small, pal.Muted, new Rectangle(16, rowY + 24, Width - 32, 18), TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding | TextFormatFlags.EndEllipsis);
 
-        // "enabled" label on the left of the switch row
-        Ui.Text(g, L.T("tray.enabled"), Ui.Small, pal.Muted, new Rectangle(_cardRect.X + 14, _cardRect.Y + 64, Math.Max(40, _enableSwitch.Left - _cardRect.X - 20), _enableSwitch.Height), TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding | TextFormatFlags.EndEllipsis);
+        // enabled row
+        Ui.Text(g, L.T("tray.enabled"), Ui.Small, pal.Muted, new Rectangle(16, _statusRect.Y + 88, _enableSwitch.Left - 24, 18), TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding | TextFormatFlags.EndEllipsis);
     }
 }
