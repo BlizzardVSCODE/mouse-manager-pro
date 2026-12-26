@@ -5,7 +5,7 @@
     <RootNamespace>MouseMaster.App</RootNamespace>
     <AssemblyName>MouseMaster</AssemblyName>
     <UseWindowsForms>true</UseWindowsForms>
-    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+    <ApplicationHighDpiMode>SystemAware</ApplicationHighDpiMode>
     <ApplicationVisualStyles>true</ApplicationVisualStyles>
     <ApplicationUseCompatibleTextRendering>false</ApplicationUseCompatibleTextRendering>
     <ApplicationIcon>assets\mousemaster.ico</ApplicationIcon>
