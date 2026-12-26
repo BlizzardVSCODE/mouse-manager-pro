@@ -321,7 +321,7 @@ public sealed class TestPage : PageBase
         var bodyBottom = ClientSize.Height - 20;
         var bodyH = Math.Max(140, bodyBottom - y);
         var keysW = 300f;
-        var keysRect = new RectangleF(x0, y, keysW, bodyH);
+        var keysRect = new RectangleF(x0, y, keysW, Math.Min(bodyH, 176));
         var eventsRect = new RectangleF(x0 + keysW + 12, y, cw - keysW - 12, bodyH);
 
         // keys panel
