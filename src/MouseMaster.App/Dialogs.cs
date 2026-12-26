@@ -1,4 +1,6 @@
 using System.Diagnostics;
+using System.Drawing.Drawing2D;
+using System.Runtime.InteropServices;
 using MouseMaster.Core.Engine;
 using MouseMaster.Core.Keys;
 using MouseMaster.Core.Localization;
@@ -7,7 +9,7 @@ using MouseMaster.Core.Models;
 
 namespace MouseMaster.App;
 
-/// <summary>Base class for borderless, themed modal dialogs.</summary>
+/// <summary>Base class for borderless, themed modal dialogs (Bench: surface, hairline, 8 px radius, key hints).</summary>
 public abstract class ThemedDialog : Form
 {
     protected readonly AppController Controller;
@@ -18,6 +20,9 @@ public abstract class ThemedDialog : Form
     private bool _drag;
     private Point _dragStart;
     private readonly Theme.OwnerToken _themeToken;
+
+    protected const int Margin = 24;
+    protected const int FooterGap = 20;
 
     protected ThemedDialog(AppController controller, string heading, int width, int height)
     {
@@ -31,7 +36,13 @@ public abstract class ThemedDialog : Form
         BackColor = Theme.Current.Surface;
         DoubleBuffered = true;
         SetStyle(ControlStyles.ResizeRedraw | ControlStyles.OptimizedDoubleBuffer | ControlStyles.AllPaintingInWmPaint | ControlStyles.UserPaint, true);
-        _themeToken = Theme.Subscribe(() => { BackColor = Theme.Current.Surface; Invalidate(true); });
+        AccessibleName = heading;
+        _themeToken = Theme.Subscribe(() =>
+        {
+            BackColor = Theme.Current.Surface;
+            RecolorControls();
+            Invalidate(true);
+        });
 
         MouseDown += (_, e) => { if (e.Button == MouseButtons.Left) { _drag = true; _dragStart = e.Location; } };
         MouseMove += (_, e) => { if (_drag) Location = new Point(Location.X + e.X - _dragStart.X, Location.Y + e.Y - _dragStart.Y); };
@@ -41,27 +52,93 @@ public abstract class ThemedDialog : Form
         cp.ClassStyle |= 0x20000; // CS_DROPSHADOW
     }
 
+    [DllImport("dwmapi.dll")]
+    private static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref int value, int size);
+
+    protected override void OnHandleCreated(EventArgs e)
+    {
+        base.OnHandleCreated(e);
+        try
+        {
+            var pref = 2; // DWMWCP_ROUND
+            DwmSetWindowAttribute(Handle, 33, ref pref, sizeof(int));
+        }
+        catch { /* older Windows builds */ }
+    }
+
+    private static int ButtonWidth(string text) => Math.Max(88, Ui.Measure(text, Ui.SmallSemi).Width + 30);
+
     protected void AddButtons(string okText, string cancelText, bool danger = false, int? cancelWidth = null)
     {
-        var w = cancelWidth ?? 104;
-        OkBtn = new MMButton { Text = okText, Kind = danger ? ButtonKind.Danger : ButtonKind.Primary, Size = new Size(116, 38), Location = new Point(ClientSize.Width - 24 - 116, ClientSize.Height - 58), BackColor = Theme.Current.Surface };
-        CancelBtn = new MMButton { Text = cancelText, Kind = ButtonKind.Secondary, Size = new Size(w, 38), Location = new Point(ClientSize.Width - 24 - 116 - 10 - w, ClientSize.Height - 58), BackColor = Theme.Current.Surface };
-        OkBtn.Click += (_, _) => OnAccept();
-        CancelBtn.Click += (_, _) => OnCancel();
+        var h = Space.ControlH;
+        var okW = ButtonWidth(okText);
+        var y = ClientSize.Height - FooterGap - h;
+        OkBtn = new MMButton
+        {
+            Text = okText,
+            Kind = danger ? ButtonKind.Danger : ButtonKind.Primary,
+            Size = new Size(okW, h),
+            Location = new Point(ClientSize.Width - Margin - okW, y),
+            BackColor = Theme.Current.Surface,
+        };
         Controls.Add(OkBtn);
-        Controls.Add(CancelBtn);
         OkBtn.ApplyTheme();
-        CancelBtn.ApplyTheme();
+        if (!string.IsNullOrEmpty(cancelText))
+        {
+            var canW = cancelWidth ?? ButtonWidth(cancelText);
+            CancelBtn = new MMButton
+            {
+                Text = cancelText,
+                Kind = ButtonKind.Secondary,
+                Size = new Size(canW, h),
+                Location = new Point(OkBtn.Left - 8 - canW, y),
+                BackColor = Theme.Current.Surface,
+            };
+            CancelBtn.Click += (_, _) => OnCancel();
+            Controls.Add(CancelBtn);
+            CancelBtn.ApplyTheme();
+        }
+        OkBtn.Click += (_, _) => OnAccept();
     }
 
     protected virtual void OnAccept() { }
     protected virtual void OnCancel() { DialogResult = DialogResult.Cancel; Close(); }
 
+    /// <summary>True when one of the text inputs inside this dialog has the keyboard focus.</summary>
+    protected bool IsTextInputFocused() => HasFocusedTextBox(this);
+
+    private static bool HasFocusedTextBox(Control root)
+    {
+        foreach (Control c in root.Controls)
+        {
+            if (c is TextBox tb && tb.Focused) return true;
+            if (HasFocusedTextBox(c)) return true;
+        }
+        return false;
+    }
+
     protected override void OnKeyDown(KeyEventArgs e)
     {
         base.OnKeyDown(e);
-        if (e.KeyCode == Keys.Escape) { e.Handled = true; OnCancel(); }
-        else if (e.KeyCode == Keys.Enter && !e.Shift && ActiveControl is not MMTextBox) { e.Handled = true; OnAccept(); }
+        if (e.KeyCode == Keys.Escape) { e.Handled = true; OnCancel(); return; }
+        if (e.KeyCode != Keys.Enter || e.Shift || e.Alt) return;
+        // A focused button handles Enter itself; a text field keeps Enter as text input.
+        if (ActiveControl is MMButton || IsTextInputFocused()) return;
+        e.Handled = true;
+        OnAccept();
+    }
+
+    /// <summary>Re-applies palette colours to hosted WinForms controls after a theme change.</summary>
+    protected virtual void RecolorControls()
+    {
+        var pal = Theme.Current;
+        foreach (Control c in Controls)
+        {
+            if (c is Label l) l.ForeColor = Equals(l.Tag, "error") ? pal.Danger : pal.Muted;
+            else if (c is ListBox lb) { lb.BackColor = pal.Surface; lb.ForeColor = pal.Text; lb.Invalidate(); }
+            else if (c is MMTextBox box) box.ApplyTheme();
+            else if (c is IconButton ib) { ib.IconColor = pal.Muted; ib.BackColor = pal.Surface; ib.Invalidate(); }
+        }
     }
 
     protected override void OnFormClosed(FormClosedEventArgs e)
@@ -70,18 +147,56 @@ public abstract class ThemedDialog : Form
         base.OnFormClosed(e);
     }
 
+    /// <summary>Draws the heading and, if present, the sub text. Returns the y below the heading block.</summary>
+    private int PaintHead(Graphics g, Palette pal)
+    {
+        Ui.Text(g, HeadingText, Ui.H2, pal.Text, Margin, 20, ClientSize.Width - Margin * 2, 26);
+        if (!string.IsNullOrEmpty(SubText))
+        {
+            Ui.Text(g, SubText, Ui.Small, pal.Muted, new Rectangle(Margin, 48, ClientSize.Width - Margin * 2, 36), TextFormatFlags.Left | TextFormatFlags.Top | TextFormatFlags.WordBreak | TextFormatFlags.NoPadding);
+            return 84;
+        }
+        return 52;
+    }
+
+    private void PaintKeyHints(Graphics g, Palette pal)
+    {
+        if (OkBtn == null) return;
+        var y = OkBtn.Top + (OkBtn.Height - 20) / 2;
+        var limit = (CancelBtn != null && CancelBtn.Visible ? CancelBtn.Left : OkBtn.Left) - 16;
+        var x = Margin;
+        var any = false;
+
+        if (CancelBtn != null && CancelBtn.Visible)
+        {
+            var w = Ui.KeyCapWidth("Esc");
+            if (x + w + 6 + 90 <= limit)
+            {
+                x = Ui.KeyCap(g, "Esc", x, y, pal.Muted);
+                Ui.Text(g, L.T("common.cancel"), Ui.Caption, pal.Muted, new Rectangle(x, y, 84, 20), TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding | TextFormatFlags.EndEllipsis);
+                x += 84;
+                any = true;
+            }
+        }
+        var okW = Ui.KeyCapWidth("Enter");
+        if (x + okW + 6 + 40 <= limit)
+        {
+            if (any) x += 8;
+            x = Ui.KeyCap(g, "Enter", x, y, pal.Muted);
+            Ui.Text(g, L.T("common.ok"), Ui.Caption, pal.Muted, new Rectangle(x, y, 60, 20), TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding | TextFormatFlags.EndEllipsis);
+        }
+    }
+
     protected override void OnPaint(PaintEventArgs e)
     {
         var g = e.Graphics;
         Ui.Prepare(g);
         var pal = Theme.Current;
         g.Clear(pal.Surface);
-        Ui.StrokeRound(g, pal.Border, 1f, new RectangleF(0.5f, 0.5f, ClientSize.Width - 1, ClientSize.Height - 1), 0);
-        Ui.Text(g, HeadingText, Ui.H3, pal.Text, 24, 20, ClientSize.Width - 48, 26);
-        if (!string.IsNullOrEmpty(SubText))
-        {
-            Ui.Text(g, SubText, Ui.Small, pal.Muted, new Rectangle(24, 48, ClientSize.Width - 48, 38), TextFormatFlags.Left | TextFormatFlags.Top | TextFormatFlags.WordBreak | TextFormatFlags.NoPadding);
-        }
+        // Hairline frame, square: the DWM rounds the window corners on Windows 11.
+        using (var pen = new Pen(pal.Border, 1f)) g.DrawRectangle(pen, 0, 0, ClientSize.Width - 1, ClientSize.Height - 1);
+        PaintHead(g, pal);
+        PaintKeyHints(g, pal);
     }
 }
 
@@ -89,29 +204,26 @@ public abstract class ThemedDialog : Form
 public sealed class TextInputDialog : ThemedDialog
 {
     private readonly MMTextBox _box;
+    private readonly Label _label;
     private readonly Label _error;
     private readonly Func<string, string?> _validate;
     public string Result { get; private set; } = "";
 
     public TextInputDialog(AppController controller, string heading, string subText, string label, string initial, string placeholder, Func<string, string?> validate, string? okText = null)
-        : base(controller, heading, 460, 230)
+        : base(controller, heading, 460, 226)
     {
         SubText = "";
         _validate = validate;
-        Controls.Add(new Label { Text = label, AutoSize = true, ForeColor = Theme.Current.Muted, Font = Ui.SmallSemi, BackColor = Color.Transparent, Location = new Point(24, 70) });
-        _box = new MMTextBox { Value = initial, Placeholder = placeholder, Location = new Point(24, 94), Size = new Size(412, 42), BackColor = Theme.Current.Surface };
+        _label = new Label { Text = label, AutoSize = false, ForeColor = Theme.Current.Muted, Font = Ui.Small, BackColor = Color.Transparent, Location = new Point(24, 60), Size = new Size(412, 18) };
+        Controls.Add(_label);
+        _box = new MMTextBox { Value = initial, Placeholder = placeholder, Location = new Point(24, 82), Size = new Size(412, Space.ControlH), BackColor = Theme.Current.Surface, AccessibleName = label, Text = label };
         _box.ApplyTheme();
         _box.ValueChanged += (_, _) => { _error!.Text = ""; };
         Controls.Add(_box);
-        _error = new Label { Text = "", AutoSize = false, ForeColor = Theme.Current.Danger, Font = Ui.Small, BackColor = Color.Transparent, Location = new Point(24, 142), Size = new Size(412, 20) };
+        _error = new Label { Text = "", AutoSize = false, ForeColor = Theme.Current.Danger, Font = Ui.Small, BackColor = Color.Transparent, Location = new Point(24, 120), Size = new Size(412, 18), Tag = "error" };
         Controls.Add(_error);
         AddButtons(okText ?? L.T("common.save"), L.T("common.cancel"));
-        Shown += (_, _) => { _box.SelectAll(); FocusBox(); };
-    }
-
-    private void FocusBox()
-    {
-        foreach (Control c in _box.Controls) if (c is TextBox tb) { tb.Focus(); tb.SelectAll(); }
+        Shown += (_, _) => { _box.SelectAll(); _box.FocusInput(); };
     }
 
     protected override void OnAccept()
@@ -121,7 +233,7 @@ public sealed class TextInputDialog : ThemedDialog
         if (error != null)
         {
             _error.Text = error;
-            FocusBox();
+            _box.FocusInput();
             return;
         }
         Result = value;
@@ -142,10 +254,8 @@ public sealed class ConfirmDialog : ThemedDialog
         _message = message;
         _justOk = justOk;
         SubText = "";
-        if (cancelText == null) AddButtons(okText, "", danger);
-        else AddButtons(okText, cancelText, danger);
-        if (CancelBtn != null) CancelBtn.Visible = !justOk;
-        if (justOk && OkBtn != null) { CancelBtn!.Visible = false; }
+        AddButtons(okText, cancelText ?? "", danger);
+        if (justOk && CancelBtn != null) CancelBtn.Visible = false;
     }
 
     public static bool Ask(AppController controller, string heading, string message, string okText, string cancelText, bool danger = false)
@@ -177,7 +287,8 @@ public sealed class ConfirmDialog : ThemedDialog
         base.OnPaint(e);
         var pal = Theme.Current;
         var g = e.Graphics;
-        Ui.Text(g, _message, Ui.Body, pal.Muted, new Rectangle(24, 62, ClientSize.Width - 48, ClientSize.Height - 62 - 76), TextFormatFlags.Left | TextFormatFlags.Top | TextFormatFlags.WordBreak | TextFormatFlags.NoPadding);
+        var bottom = (OkBtn != null ? OkBtn.Top : ClientSize.Height - FooterGap) - 12;
+        Ui.Text(g, _message, Ui.Body, pal.Text, new Rectangle(Margin, 56, ClientSize.Width - Margin * 2, Math.Max(20, bottom - 56)), TextFormatFlags.Left | TextFormatFlags.Top | TextFormatFlags.WordBreak | TextFormatFlags.NoPadding);
     }
 }
 
@@ -196,12 +307,12 @@ public sealed class ComboCaptureDialog : ThemedDialog
     public string Result { get; private set; } = "";
 
     public ComboCaptureDialog(AppController controller, string heading, string hint, bool allowClear = false)
-        : base(controller, heading, 500, 240)
+        : base(controller, heading, 500, 244)
     {
         SubText = "";
         _allowClear = allowClear;
         _hint = hint;
-        _status = new Label { Text = L.T("capture.waiting"), AutoSize = false, ForeColor = Theme.Current.Muted, Font = Ui.Small, BackColor = Color.Transparent, Location = new Point(24, 176), Size = new Size(300, 22) };
+        _status = new Label { Text = L.T("capture.waiting"), AutoSize = false, ForeColor = Theme.Current.Muted, Font = Ui.Small, BackColor = Color.Transparent, Location = new Point(24, 162), Size = new Size(440, 20) };
         Controls.Add(_status);
         AddButtons(L.T("common.save"), L.T("common.cancel"));
         Shown += (_, _) =>
@@ -301,34 +412,49 @@ public sealed class ComboCaptureDialog : ThemedDialog
         Close();
     }
 
+    protected override void RecolorControls()
+    {
+        base.RecolorControls();
+        if (_status != null) _status.ForeColor = Theme.Current.Muted;
+    }
+
     protected override void OnPaint(PaintEventArgs e)
     {
         base.OnPaint(e);
         var g = e.Graphics;
         var pal = Theme.Current;
-        Ui.Text(g, _hint, Ui.Small, pal.Muted, new Rectangle(24, 52, ClientSize.Width - 48, 40), TextFormatFlags.Left | TextFormatFlags.Top | TextFormatFlags.WordBreak | TextFormatFlags.NoPadding);
+        Ui.Text(g, _hint, Ui.Small, pal.Muted, new Rectangle(Margin, 52, ClientSize.Width - Margin * 2, 34), TextFormatFlags.Left | TextFormatFlags.Top | TextFormatFlags.WordBreak | TextFormatFlags.NoPadding);
 
-        var box = new RectangleF(24, 96, ClientSize.Width - 48, 68);
-        Ui.FillRound(g, pal.Surface2, box, 14);
-        Ui.StrokeRound(g, _down.Count > 0 ? pal.Primary : pal.Border, _down.Count > 0 ? 1.6f : 1f, box, 14);
+        var active = _down.Count > 0;
+        var box = new RectangleF(Margin + 0.5f, 96.5f, ClientSize.Width - Margin * 2 - 1f, 55f);
+        Ui.FillRound(g, pal.Surface2, box, Space.Radius);
+        Ui.StrokeRound(g, active ? pal.Primary : pal.Border, active ? 1.5f : 1f, box, Space.Radius);
 
         if (_preview.Length == 0)
         {
-            Ui.Text(g, L.T("capture.waiting"), Ui.BodySemi, pal.Muted, new Rectangle(44, 96, ClientSize.Width - 88, 68), TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
+            Ui.Text(g, L.T("capture.waiting"), Ui.Small, pal.Muted, new Rectangle(Margin + 14, 96, ClientSize.Width - Margin * 2 - 28, 55), TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
             return;
         }
 
         var parts = Ui.SplitKeys(_preview);
-        var x = 42f;
+        var x = (float)Margin + 14f;
         foreach (var part in parts)
         {
             var isMain = !KeyCatalog.TryParseModifier(part, out _);
-            var w = Math.Max(34f, Ui.Measure(part, Ui.MonoSemi).Width + 22f);
-            var chip = new RectangleF(x, 116, w, 28);
-            Ui.FillRound(g, isMain ? pal.AccentSoft : pal.Surface, chip, 8);
-            Ui.StrokeRound(g, isMain ? Theme.Alpha(pal.Accent, 120) : pal.Border, 1f, chip, 8);
-            Ui.Text(g, part, Ui.MonoSemi, isMain ? pal.Accent : pal.Text, new Rectangle((int)chip.X, (int)chip.Y, (int)chip.Width, (int)chip.Height), TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
-            x += w + 8;
+            var w = Math.Max(30f, Ui.Measure(part, Ui.MonoSemi).Width + 18f);
+            var chip = new RectangleF(x, 110.5f, w, 26f);
+            if (isMain)
+            {
+                Ui.FillRound(g, pal.PrimarySoft, chip, 4);
+                Ui.StrokeRound(g, Theme.Alpha(pal.Primary, 160), 1f, chip, 4);
+            }
+            else
+            {
+                Ui.FillRound(g, pal.Surface, chip, 4);
+                Ui.StrokeRound(g, pal.Border, 1f, chip, 4);
+            }
+            Ui.Text(g, part, Ui.MonoSemi, isMain ? pal.Primary : pal.Text, new Rectangle((int)chip.X, (int)chip.Y, (int)chip.Width, (int)chip.Height), TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
+            x += w + 6;
         }
     }
 }
@@ -344,15 +470,12 @@ public sealed class MacroRecordDialog : ThemedDialog
     public List<MacroStep> Steps { get; private set; } = new();
 
     public MacroRecordDialog(AppController controller)
-        : base(controller, L.T("mapping.recordMacro"), 520, 250)
+        : base(controller, L.T("mapping.recordMacro"), 520, 256)
     {
-        _status = new Label { Text = "", AutoSize = false, ForeColor = Theme.Current.Muted, Font = Ui.Small, BackColor = Color.Transparent, Location = new Point(24, 178), Size = new Size(340, 22) };
+        SubText = "";
+        _status = new Label { Text = "", AutoSize = false, ForeColor = Theme.Current.Muted, Font = Ui.Small, BackColor = Color.Transparent, Location = new Point(24, 164), Size = new Size(440, 20) };
         Controls.Add(_status);
         AddButtons(L.T("mapping.stopRecording"), L.T("common.cancel"));
-        OkBtn!.Size = new Size(150, 38);
-        OkBtn.Location = new Point(ClientSize.Width - 24 - 150, ClientSize.Height - 58);
-        CancelBtn!.Location = new Point(OkBtn.Location.X - 10 - CancelBtn.Width, ClientSize.Height - 58);
-        OkBtn.Kind = ButtonKind.Primary;
 
         Shown += (_, _) =>
         {
@@ -362,6 +485,7 @@ public sealed class MacroRecordDialog : ThemedDialog
             if (!_capture.Start()) _status.Text = _capture.LastError ?? "Keyboard capture failed.";
             _uiTimer.Tick += (_, _) => UpdateStatus();
             _uiTimer.Start();
+            ActiveControl = null;
         };
         FormClosed += (_, _) =>
         {
@@ -404,20 +528,26 @@ public sealed class MacroRecordDialog : ThemedDialog
         Close();
     }
 
+    protected override void RecolorControls()
+    {
+        base.RecolorControls();
+        if (_status != null) _status.ForeColor = Theme.Current.Muted;
+    }
+
     protected override void OnPaint(PaintEventArgs e)
     {
         base.OnPaint(e);
         var g = e.Graphics;
         var pal = Theme.Current;
-        Ui.Text(g, L.T("mapping.recordingMacro"), Ui.Small, pal.Muted, new Rectangle(24, 52, ClientSize.Width - 48, 44), TextFormatFlags.Left | TextFormatFlags.Top | TextFormatFlags.WordBreak | TextFormatFlags.NoPadding);
-        var box = new RectangleF(24, 106, ClientSize.Width - 48, 58);
-        Ui.FillRound(g, pal.Surface2, box, 14);
-        Ui.StrokeRound(g, Theme.Alpha(pal.Danger, 150), 1.5f, box, 14);
-        var pulse = (float)((Math.Sin(Environment.TickCount64 / 300.0) + 1) / 2);
-        using (var b = new SolidBrush(Theme.Alpha(pal.Danger, (int)(110 + pulse * 145))))
-            g.FillEllipse(b, 42, 106 + 29 - 6, 12, 12);
-        var lines = string.Join("  ", _recorder.Steps.TakeLast(4).Select(s => s.IsDelay ? $"⏸ {s.DelayMs}ms" : s.Keys));
-        Ui.Text(g, lines.Length > 0 ? lines : L.T("mapping.recordingMacro"), Ui.Mono, lines.Length > 0 ? pal.Text : pal.Muted, new Rectangle(66, 106, ClientSize.Width - 96, 58), TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding | TextFormatFlags.EndEllipsis);
+        Ui.Text(g, L.T("mapping.recordingMacro"), Ui.Small, pal.Muted, new Rectangle(Margin, 52, ClientSize.Width - Margin * 2, 34), TextFormatFlags.Left | TextFormatFlags.Top | TextFormatFlags.WordBreak | TextFormatFlags.NoPadding);
+        var box = new RectangleF(Margin + 0.5f, 98.5f, ClientSize.Width - Margin * 2 - 1f, 49f);
+        Ui.FillRound(g, pal.Surface2, box, Space.Radius);
+        Ui.StrokeRound(g, Theme.Alpha(pal.Danger, 140), 1f, box, Space.Radius);
+        // Recording lamp: small steady dot in the danger colour, no glow.
+        using (var b = new SolidBrush(pal.Danger))
+            g.FillEllipse(b, Margin + 14, 118, 9, 9);
+        var lines = string.Join("   ", _recorder.Steps.TakeLast(4).Select(s => s.IsDelay ? $"wait {s.DelayMs} ms" : s.Keys));
+        Ui.Text(g, lines.Length > 0 ? lines : L.T("mapping.recordingMacro"), Ui.Mono, lines.Length > 0 ? pal.Text : pal.Muted, new Rectangle(Margin + 34, 98, ClientSize.Width - Margin * 2 - 48, 49), TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding | TextFormatFlags.EndEllipsis);
     }
 }
 
@@ -425,34 +555,43 @@ public sealed class MacroRecordDialog : ThemedDialog
 public sealed class LinkAppDialog : ThemedDialog
 {
     private readonly MMTextBox _box;
+    private readonly Label _hint;
     private readonly Label _error;
+    private readonly Card _listCard;
     private readonly ListBox _list;
+    private readonly IconButton _refresh;
     private readonly string _profileId;
     public string Result { get; private set; } = "";
 
     public LinkAppDialog(AppController controller, string profileId, string profileName)
-        : base(controller, L.F("profiles.pickAppTitle", profileName), 480, 430)
+        : base(controller, L.F("profiles.pickAppTitle", profileName), 480, 404)
     {
         _profileId = profileId;
         SubText = "";
-        Controls.Add(new Label { Text = L.T("profiles.pickAppHint"), AutoSize = true, ForeColor = Theme.Current.Muted, Font = Ui.Small, BackColor = Color.Transparent, Location = new Point(24, 56) });
-        _box = new MMTextBox { Placeholder = L.T("profiles.appPlaceholder"), Location = new Point(24, 82), Size = new Size(432, 40), BackColor = Theme.Current.Surface };
+        _hint = new Label { Text = L.T("profiles.pickAppHint"), AutoSize = false, ForeColor = Theme.Current.Muted, Font = Ui.Small, BackColor = Color.Transparent, Location = new Point(24, 52), Size = new Size(432, 18) };
+        Controls.Add(_hint);
+        _box = new MMTextBox { Placeholder = L.T("profiles.appPlaceholder"), Location = new Point(24, 76), Size = new Size(392, Space.ControlH), BackColor = Theme.Current.Surface, AccessibleName = L.T("profiles.appPlaceholder"), Text = L.T("profiles.appPlaceholder") };
         _box.ApplyTheme();
         Controls.Add(_box);
-        _error = new Label { Text = "", AutoSize = false, ForeColor = Theme.Current.Danger, Font = Ui.Small, BackColor = Color.Transparent, Location = new Point(24, 126), Size = new Size(432, 18) };
+        _refresh = new IconButton { Icon = IconKind.Refresh, Size = new Size(32, 32), Location = new Point(424, 77), BackColor = Theme.Current.Surface, IconColor = Theme.Current.Muted, Radius = Space.Radius };
+        _refresh.Click += (_, _) => Populate();
+        Controls.Add(_refresh);
+        _error = new Label { Text = "", AutoSize = false, ForeColor = Theme.Current.Danger, Font = Ui.Small, BackColor = Color.Transparent, Location = new Point(24, 116), Size = new Size(432, 18), Tag = "error" };
         Controls.Add(_error);
 
+        _listCard = new Card { Location = new Point(24, 142), Size = new Size(432, 194), BackColor = Theme.Current.Surface };
+        Controls.Add(_listCard);
         _list = new ListBox
         {
-            Location = new Point(24, 168),
-            Size = new Size(432, 172),
+            Location = new Point(5, 4),
+            Size = new Size(422, 186),
             BorderStyle = BorderStyle.None,
-            BackColor = Theme.Current.Surface2,
+            BackColor = Theme.Current.Surface,
             ForeColor = Theme.Current.Text,
             Font = Ui.Small,
             IntegralHeight = false,
             DrawMode = DrawMode.OwnerDrawFixed,
-            ItemHeight = 30,
+            ItemHeight = 28,
         };
         _list.DrawItem += DrawListItem;
         _list.SelectedIndexChanged += (_, _) =>
@@ -460,13 +599,19 @@ public sealed class LinkAppDialog : ThemedDialog
             if (_list.SelectedItem is string app) { _box.Value = app; _error.Text = ""; }
         };
         _list.DoubleClick += (_, _) => OnAccept();
-        Controls.Add(_list);
-        IconButton refresh = new() { Icon = IconKind.Refresh, Size = new Size(32, 32), Location = new Point(432, 128), BackColor = Theme.Current.Surface, IconColor = Theme.Current.Muted, Pill = true };
-        refresh.Click += (_, _) => Populate();
-        Controls.Add(refresh);
+        _listCard.Controls.Add(_list);
 
-        AddButtons(L.T("profiles.link"), L.T("common.cancel"), cancelWidth: 96);
-        Shown += (_, _) => { Populate(); _box.SelectAll(); foreach (Control c in _box.Controls) if (c is TextBox tb) tb.Focus(); };
+        AddButtons(L.T("profiles.link"), L.T("common.cancel"));
+        Shown += (_, _) => { Populate(); _box.SelectAll(); _box.FocusInput(); };
+    }
+
+    protected override void RecolorControls()
+    {
+        base.RecolorControls();
+        var pal = Theme.Current;
+        if (_hint != null) _hint.ForeColor = pal.Muted;
+        if (_listCard != null) _listCard.BackColor = pal.Surface;
+        if (_refresh != null) _refresh.BackColor = pal.Surface;
     }
 
     private void DrawListItem(object? sender, DrawItemEventArgs e)
@@ -474,10 +619,13 @@ public sealed class LinkAppDialog : ThemedDialog
         if (e.Index < 0) return;
         var pal = Theme.Current;
         var g = e.Graphics;
+        Ui.Prepare(g);
         var selected = (e.State & DrawItemState.Selected) != 0;
-        using (var bg = new SolidBrush(selected ? pal.PrimarySoft : pal.Surface2)) g.FillRectangle(bg, e.Bounds);
+        var row = new RectangleF(e.Bounds.X, e.Bounds.Y, e.Bounds.Width, e.Bounds.Height);
+        using (var bg = new SolidBrush(selected ? pal.Surface2 : pal.Surface)) g.FillRectangle(bg, e.Bounds);
+        if (selected) Ui.FillRound(g, pal.Primary, new RectangleF(row.X + 4, row.Y + (row.Height - 14) / 2f, 2.5f, 14), 1.25f);
         var text = _list.Items[e.Index]?.ToString() ?? "";
-        Ui.Text(g, text, selected ? Ui.SmallSemi : Ui.Small, selected ? pal.Text : pal.Muted, new Rectangle(e.Bounds.X + 12, e.Bounds.Y, e.Bounds.Width - 24, e.Bounds.Height), TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding | TextFormatFlags.EndEllipsis);
+        Ui.Text(g, text, selected ? Ui.SmallSemi : Ui.Small, selected ? pal.Text : pal.Muted, new Rectangle(e.Bounds.X + 14, e.Bounds.Y, e.Bounds.Width - 26, e.Bounds.Height), TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding | TextFormatFlags.EndEllipsis);
     }
 
     private void Populate()
@@ -526,6 +674,8 @@ public sealed class LinkAppDialog : ThemedDialog
 public sealed class ChoiceDialog : ThemedDialog
 {
     private readonly List<(string Text, string? Sub)> _items;
+    private readonly Label _hint;
+    private readonly Card _listCard;
     private readonly ListBox _list;
     public int SelectedIndex { get; private set; }
 
@@ -535,13 +685,16 @@ public sealed class ChoiceDialog : ThemedDialog
         _items = items.ToList();
         SelectedIndex = Math.Clamp(selectedIndex, 0, Math.Max(0, _items.Count - 1));
         SubText = "";
-        Controls.Add(new Label { Text = hint, AutoSize = false, ForeColor = Theme.Current.Muted, Font = Ui.Small, BackColor = Color.Transparent, Location = new Point(24, 52), Size = new Size(412, 36) });
+        _hint = new Label { Text = hint, AutoSize = false, ForeColor = Theme.Current.Muted, Font = Ui.Small, BackColor = Color.Transparent, Location = new Point(24, 52), Size = new Size(412, 34) };
+        Controls.Add(_hint);
+        _listCard = new Card { Location = new Point(24, 92), Size = new Size(412, 224), BackColor = Theme.Current.Surface };
+        Controls.Add(_listCard);
         _list = new ListBox
         {
-            Location = new Point(24, 96),
-            Size = new Size(412, 232),
+            Location = new Point(5, 4),
+            Size = new Size(402, 216),
             BorderStyle = BorderStyle.None,
-            BackColor = Theme.Current.Surface2,
+            BackColor = Theme.Current.Surface,
             ForeColor = Theme.Current.Text,
             Font = Ui.Small,
             IntegralHeight = false,
@@ -552,9 +705,17 @@ public sealed class ChoiceDialog : ThemedDialog
         _list.DoubleClick += (_, _) => OnAccept();
         foreach (var it in _items) _list.Items.Add(it.Text);
         if (_list.Items.Count > 0) _list.SelectedIndex = SelectedIndex;
-        Controls.Add(_list);
-        AddButtons(L.T("common.select"), L.T("common.cancel"), cancelWidth: 96);
+        _listCard.Controls.Add(_list);
+        AddButtons(L.T("common.select"), L.T("common.cancel"));
         Shown += (_, _) => _list.Focus();
+    }
+
+    protected override void RecolorControls()
+    {
+        base.RecolorControls();
+        var pal = Theme.Current;
+        if (_hint != null) _hint.ForeColor = pal.Muted;
+        if (_listCard != null) _listCard.BackColor = pal.Surface;
     }
 
     private void DrawItem(object? sender, DrawItemEventArgs e)
@@ -562,13 +723,14 @@ public sealed class ChoiceDialog : ThemedDialog
         if (e.Index < 0) return;
         var pal = Theme.Current;
         var g = e.Graphics;
-        var selected = (e.State & DrawItemState.Selected) != 0;
-        using (var bg = new SolidBrush(selected ? pal.PrimarySoft : pal.Surface2)) g.FillRectangle(bg, e.Bounds);
         Ui.Prepare(g);
+        var selected = (e.State & DrawItemState.Selected) != 0;
+        using (var bg = new SolidBrush(selected ? pal.Surface2 : pal.Surface)) g.FillRectangle(bg, e.Bounds);
+        if (selected) Ui.FillRound(g, pal.Primary, new RectangleF(e.Bounds.X + 4, e.Bounds.Y + (e.Bounds.Height - 14) / 2f, 2.5f, 14), 1.25f);
         var item = _items[e.Index];
-        Ui.Text(g, item.Text, selected ? Ui.SmallSemi : Ui.Small, selected ? pal.Text : pal.Muted, new Rectangle(e.Bounds.X + 12, e.Bounds.Y + (item.Sub != null ? 4 : 0), e.Bounds.Width - 24, item.Sub != null ? 18 : e.Bounds.Height), TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding | TextFormatFlags.EndEllipsis);
+        Ui.Text(g, item.Text, selected ? Ui.SmallSemi : Ui.Small, selected ? pal.Text : (item.Sub != null ? pal.Text : pal.Muted), new Rectangle(e.Bounds.X + 14, e.Bounds.Y + (item.Sub != null ? 4 : 0), e.Bounds.Width - 26, item.Sub != null ? 18 : e.Bounds.Height), TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding | TextFormatFlags.EndEllipsis);
         if (item.Sub != null)
-            Ui.Text(g, item.Sub, Ui.Caption, pal.Muted, new Rectangle(e.Bounds.X + 12, e.Bounds.Y + 21, e.Bounds.Width - 24, 16), TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding | TextFormatFlags.EndEllipsis);
+            Ui.Text(g, item.Sub, Ui.Caption, pal.Muted, new Rectangle(e.Bounds.X + 14, e.Bounds.Y + 21, e.Bounds.Width - 26, 15), TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding | TextFormatFlags.EndEllipsis);
     }
 
     protected override void OnAccept()

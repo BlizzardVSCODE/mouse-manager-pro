@@ -13,9 +13,15 @@ public sealed class TrayService : IDisposable
     public TrayService(AppController controller, Icon icon)
     {
         _controller = controller;
-        _menu = new ContextMenuStrip { ShowImageMargin = false, ShowCheckMargin = true };
-        _menu.Opening += (_, _) => BuildMenu();
-        _menu.Opening += (_, _) => ApplyMenuTheme();
+        _menu = new ContextMenuStrip
+        {
+            ShowImageMargin = false,
+            ShowCheckMargin = true,
+            Font = Ui.Small,
+            Padding = new Padding(4, 4, 4, 4),
+            ImageScalingSize = new Size(16, 16),
+        };
+        _menu.Opening += (_, _) => { BuildMenu(); ApplyMenuTheme(); };
 
         _icon = new NotifyIcon
         {
@@ -33,7 +39,7 @@ public sealed class TrayService : IDisposable
         var pal = Theme.Current;
         _menu.BackColor = pal.Surface;
         _menu.ForeColor = pal.Text;
-        _menu.Renderer = new ToolStripProfessionalRenderer(new TrayColorTable(pal)) { RoundedEdges = false };
+        _menu.Renderer = new TrayRenderer(new TrayColorTable(pal));
         foreach (ToolStripItem item in _menu.Items) ApplyItemTheme(item, pal);
     }
 
@@ -45,14 +51,21 @@ public sealed class TrayService : IDisposable
         {
             mi.DropDown.BackColor = pal.Surface;
             mi.DropDown.ForeColor = pal.Text;
-            mi.DropDown.Renderer = new ToolStripProfessionalRenderer(new TrayColorTable(pal)) { RoundedEdges = false };
+            mi.DropDown.Font = Ui.Small;
+            mi.DropDown.Padding = new Padding(4, 4, 4, 4);
+            mi.DropDown.Renderer = new TrayRenderer(new TrayColorTable(pal));
             foreach (ToolStripItem sub in mi.DropDownItems) ApplyItemTheme(sub, pal);
         }
     }
 
     private ToolStripMenuItem Item(string text, Action onClick, bool checkable = false, bool @checked = false, bool bold = false)
     {
-        var item = new ToolStripMenuItem(text) { Checked = checkable && @checked, Font = bold ? new Font(_menu.Font, FontStyle.Bold) : _menu.Font };
+        var item = new ToolStripMenuItem(text)
+        {
+            Checked = checkable && @checked,
+            Font = bold ? Ui.SmallSemi : Ui.Small,
+            ForeColor = Theme.Current.Text,
+        };
         if (checkable) item.CheckOnClick = false;
         item.Click += (_, _) => onClick();
         return item;
@@ -75,7 +88,7 @@ public sealed class TrayService : IDisposable
         _menu.Items.Add(new ToolStripSeparator());
 
         // Profiles submenu.
-        var profilesMenu = new ToolStripMenuItem(L.T("tray.profiles"));
+        var profilesMenu = new ToolStripMenuItem(L.T("tray.profiles")) { ForeColor = Theme.Current.Text };
         var effective = c.EffectiveProfile;
         if (c.Config.AutoMode)
         {
@@ -105,7 +118,7 @@ public sealed class TrayService : IDisposable
         var c = _controller;
         var status = !c.Config.Enabled ? L.T("status.off") : c.IsPaused ? L.T("status.paused") : L.T("status.active");
         var name = c.EffectiveProfile?.Name ?? "";
-        var text = $"{L.T("app.name")} · {status}" + (name.Length > 0 && c.Config.Enabled ? $" · {name}" : "");
+        var text = $"{L.T("app.name")} - {status}" + (name.Length > 0 && c.Config.Enabled ? $" - {name}" : "");
         if (text.Length > 62) text = text[..62];
         try { _icon.Text = text; } catch { /* ignore */ }
     }
@@ -127,17 +140,46 @@ public sealed class TrayService : IDisposable
         try { _menu.Dispose(); } catch { }
     }
 
+    /// <summary>Flat menu renderer: surface background, hairline separators, Surface2 hover row.</summary>
+    private sealed class TrayRenderer : ToolStripProfessionalRenderer
+    {
+        public TrayRenderer(TrayColorTable table) : base(table) { RoundedEdges = false; }
+
+        protected override void OnRenderMenuItemBackground(ToolStripItemRenderEventArgs e)
+        {
+            var pal = Theme.Current;
+            var rect = new RectangleF(3, 0, e.Item.Width - 6, e.Item.Height);
+            if (e.Item.Selected && e.Item.Enabled)
+            {
+                Ui.Prepare(e.Graphics);
+                Ui.FillRound(e.Graphics, pal.Surface2, rect, 4);
+            }
+            else if (e.Item.Pressed)
+            {
+                Ui.Prepare(e.Graphics);
+                Ui.FillRound(e.Graphics, pal.Hover, rect, 4);
+            }
+        }
+
+        protected override void OnRenderSeparator(ToolStripSeparatorRenderEventArgs e)
+        {
+            var y = e.Item.Height / 2;
+            using var pen = new Pen(Theme.Current.Border, 1f);
+            e.Graphics.DrawLine(pen, 8, y, e.Item.Width - 8, y);
+        }
+    }
+
     private sealed class TrayColorTable : ProfessionalColorTable
     {
         private readonly Palette _p;
         public TrayColorTable(Palette p) { _p = p; UseSystemColors = false; }
-        public override Color MenuItemSelected => _p.PrimarySoft;
-        public override Color MenuItemSelectedGradientBegin => _p.PrimarySoft;
-        public override Color MenuItemSelectedGradientEnd => _p.PrimarySoft;
-        public override Color MenuItemBorder => _p.PrimarySoft;
+        public override Color MenuItemSelected => _p.Surface2;
+        public override Color MenuItemSelectedGradientBegin => _p.Surface2;
+        public override Color MenuItemSelectedGradientEnd => _p.Surface2;
+        public override Color MenuItemBorder => _p.Surface2;
         public override Color MenuBorder => _p.Border;
-        public override Color MenuItemPressedGradientBegin => _p.Surface2;
-        public override Color MenuItemPressedGradientEnd => _p.Surface2;
+        public override Color MenuItemPressedGradientBegin => _p.Hover;
+        public override Color MenuItemPressedGradientEnd => _p.Hover;
         public override Color ToolStripDropDownBackground => _p.Surface;
         public override Color ImageMarginGradientBegin => _p.Surface;
         public override Color ImageMarginGradientMiddle => _p.Surface;
@@ -147,5 +189,6 @@ public sealed class TrayService : IDisposable
         public override Color CheckBackground => _p.PrimarySoft;
         public override Color CheckSelectedBackground => _p.PrimarySoft;
         public override Color CheckPressedBackground => _p.PrimarySoft;
+        public override Color ToolStripBorder => _p.Border;
     }
 }
