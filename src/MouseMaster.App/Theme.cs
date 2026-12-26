@@ -146,6 +146,9 @@ public static class Ui
     public static readonly string UiFamily = Pick("Segoe UI Variable Display", "Segoe UI", "Arial");
     public static readonly string MonoFamily = Pick("Cascadia Mono", "Cascadia Code", "Consolas", "Courier New");
 
+    /// <summary>True while the user moves through controls with the keyboard; shows focus rings.</summary>
+    public static bool KeyboardNav;
+
     private static readonly Dictionary<(string, float, FontStyle), Font> Cache = new();
 
     private static string Pick(params string[] names)

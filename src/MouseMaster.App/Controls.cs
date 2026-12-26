@@ -138,7 +138,7 @@ public sealed class MMButton : ThemedControl
 
         Ui.FillRound(g, fill, rect, Radius);
         if (border != Color.Transparent && border.A > 0) Ui.StrokeRound(g, border, 1f, rect, Radius);
-        if (Focused && Enabled) Ui.FocusRing(g, new RectangleF(0, 0, Width, Height), Radius);
+        if (Focused && Enabled && Ui.KeyboardNav) Ui.FocusRing(g, new RectangleF(0, 0, Width, Height), Radius);
 
         var font = Font;
         var text = Text ?? "";
@@ -199,7 +199,7 @@ public sealed class IconButton : ThemedControl
         Ui.Prepare(g);
         var pal = Theme.Current;
         var rect = new RectangleF(0, 0, Width, Height);
-        if (_hover || _press || Focused)
+        if (_hover || _press || (Focused && Ui.KeyboardNav))
         {
             var bg = HoverBackground ?? pal.Surface2;
             var alpha = HoverBackground is Color hb && hb.R > 150 && hb.G < 100 ? (_press ? 255 : (_hover ? 255 : 180)) : (_press ? 255 : (_hover ? 255 : 0));
@@ -211,7 +211,7 @@ public sealed class IconButton : ThemedControl
         if (!Enabled) color = Theme.Alpha(color, 80);
         var s = GlyphSize;
         IconPainter.Draw(g, Icon, new RectangleF((Width - s) / 2f, (Height - s) / 2f, s, s), color, 1.5f);
-        if (Focused) Ui.FocusRing(g, new RectangleF(0, 0, Width, Height), Pill ? Height / 2f : Radius);
+        if (Focused && Ui.KeyboardNav) Ui.FocusRing(g, new RectangleF(0, 0, Width, Height), Pill ? Height / 2f : Radius);
     }
 }
 
@@ -265,7 +265,7 @@ public sealed class NavButton : ThemedControl
         {
             Ui.FillRound(g, Theme.Alpha(pal.Surface2, 150), rect, Space.Radius);
         }
-        if (Focused) Ui.FocusRing(g, rect, Space.Radius);
+        if (Focused && Ui.KeyboardNav) Ui.FocusRing(g, rect, Space.Radius);
 
         var iconColor = Selected ? pal.Primary : Theme.Blend(pal.Muted, pal.Text, _hover ? 0.45f : 0f);
         IconPainter.Draw(g, Icon, new RectangleF(12, (Height - 16) / 2f, 16, 16), iconColor, 1.6f);
@@ -359,7 +359,7 @@ public sealed class ToggleSwitch : ThemedControl
         if (!Enabled) knobColor = Theme.Alpha(knobColor, 110);
         var knobX = track.X + 3 + (track.Width - 6 - 14) * _knob;
         Ui.FillRound(g, knobColor, new RectangleF(knobX, track.Y + 3f, 14, 14), 7f);
-        if (Focused) Ui.FocusRing(g, new RectangleF(0, 0, Width, Height), 10f);
+        if (Focused && Ui.KeyboardNav) Ui.FocusRing(g, new RectangleF(0, 0, Width, Height), 10f);
     }
 }
 
@@ -447,7 +447,7 @@ public sealed class SegmentedControl : ThemedControl
         var outer = new RectangleF(0.5f, 0.5f, Width - 1f, Height - 1f);
         Ui.FillRound(g, pal.Surface2, outer, Space.Radius);
         Ui.StrokeRound(g, pal.Border, 1f, outer, Space.Radius);
-        if (_options.Length == 0) { if (Focused) Ui.FocusRing(g, new RectangleF(0, 0, Width, Height), Space.Radius); return; }
+        if (_options.Length == 0) { if (Focused && Ui.KeyboardNav) Ui.FocusRing(g, new RectangleF(0, 0, Width, Height), Space.Radius); return; }
         var pad = 2f;
         var w = (Width - pad * 2) / _options.Length;
         var sel = new RectangleF(pad + _selected * w, pad, w, Height - pad * 2);
@@ -460,7 +460,7 @@ public sealed class SegmentedControl : ThemedControl
             var color = selected ? pal.OnPrimary : (_hoverIndex == i ? pal.Text : pal.Muted);
             Ui.Text(g, _options[i], selected ? Ui.SmallSemi : Ui.Small, color, new Rectangle((int)item.X, (int)item.Y, (int)item.Width, (int)item.Height), TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding | TextFormatFlags.EndEllipsis);
         }
-        if (Focused) Ui.FocusRing(g, new RectangleF(0, 0, Width, Height), Space.Radius);
+        if (Focused && Ui.KeyboardNav) Ui.FocusRing(g, new RectangleF(0, 0, Width, Height), Space.Radius);
     }
 }
 
