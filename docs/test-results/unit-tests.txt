@@ -1,0 +1,4 @@
+Suite: MouseMaster.Tests (xUnit, net8.0-windows)
+Command: dotnet test tests/MouseMaster.Tests/MouseMaster.Tests.csproj --nologo -v q
+Last run: 2026-12-26
+Result: Passed! - Failed: 0, Passed: 100, Skipped: 0, Total: 100

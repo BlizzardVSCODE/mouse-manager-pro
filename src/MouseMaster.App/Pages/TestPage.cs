@@ -89,16 +89,11 @@ public sealed class TestPage : PageBase
             var handled = info.Handled;
             if (paused)
             {
+                // Nothing is swallowed or sent while paused/off. Show only what the profile would do.
                 var expected = Controller.EffectiveProfile?.ActionFor(info.Button) ?? ButtonAction.None();
                 handled = expected.Kind != ActionKind.None;
-                keys = expected.Kind switch
-                {
-                    ActionKind.None => "",
-                    ActionKind.Disabled => L.T("test.handled.yes"),
-                    _ => expected.Summarize(),
-                };
-                result = expected.Kind == ActionKind.None ? L.T("test.handled.no") : L.T("test.handled.yes");
-                if (expected.Kind != ActionKind.None) keys = (expected.Kind == ActionKind.Disabled ? L.T("summary.disabled") : expected.Summarize()) + " (" + L.T("status.paused") + ")";
+                keys = "";
+                result = handled ? L.T("test.handled.yes") + " · " + L.T("status.paused") : L.T("test.handled.no");
             }
             else
             {

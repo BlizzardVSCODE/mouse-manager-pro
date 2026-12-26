@@ -156,6 +156,10 @@ public sealed class MainForm : Form
         {
             ConfirmDialog.Info(_c, L.T("error.title"), L.F("error.hookFailed", _c.HookError) + "\n\n" + L.T("error.hookFailedHint"));
         }
+        if (!string.IsNullOrEmpty(_c.LoadWarning))
+        {
+            ConfirmDialog.Info(_c, L.T("error.configResetTitle"), L.T("error.configReset") + "\n\n" + _c.LoadWarning);
+        }
     }
 
     // ------------------------------------------------------------------ navigation

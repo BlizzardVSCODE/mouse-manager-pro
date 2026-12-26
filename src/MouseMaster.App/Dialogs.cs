@@ -188,6 +188,7 @@ public sealed class ComboCaptureDialog : ThemedDialog
     private readonly List<int> _pressedOrder = new();
     private readonly HashSet<int> _down = new();
     private readonly bool _allowClear;
+    private readonly string _hint;
     private readonly Label _status;
     private bool _anythingPressed;
     private string _preview = "";
@@ -199,6 +200,7 @@ public sealed class ComboCaptureDialog : ThemedDialog
     {
         SubText = "";
         _allowClear = allowClear;
+        _hint = hint;
         _status = new Label { Text = L.T("capture.waiting"), AutoSize = false, ForeColor = Theme.Current.Muted, Font = Ui.Small, BackColor = Color.Transparent, Location = new Point(24, 176), Size = new Size(300, 22) };
         Controls.Add(_status);
         AddButtons(L.T("common.save"), L.T("common.cancel"));
@@ -304,7 +306,7 @@ public sealed class ComboCaptureDialog : ThemedDialog
         base.OnPaint(e);
         var g = e.Graphics;
         var pal = Theme.Current;
-        Ui.Text(g, L.T("capture.hint"), Ui.Small, pal.Muted, new Rectangle(24, 52, ClientSize.Width - 48, 40), TextFormatFlags.Left | TextFormatFlags.Top | TextFormatFlags.WordBreak | TextFormatFlags.NoPadding);
+        Ui.Text(g, _hint, Ui.Small, pal.Muted, new Rectangle(24, 52, ClientSize.Width - 48, 40), TextFormatFlags.Left | TextFormatFlags.Top | TextFormatFlags.WordBreak | TextFormatFlags.NoPadding);
 
         var box = new RectangleF(24, 96, ClientSize.Width - 48, 68);
         Ui.FillRound(g, pal.Surface2, box, 14);
@@ -373,6 +375,9 @@ public sealed class MacroRecordDialog : ThemedDialog
     private void OnKey(int vk, bool isDown)
     {
         if (IsDisposed) return;
+        // Esc cancels the recording, F12 stops and keeps what was recorded. Neither key becomes a step.
+        if (vk == 0x1B) { if (isDown && IsHandleCreated) BeginInvoke(new Action(OnCancel)); return; }
+        if (vk == 0x7B) { if (isDown && IsHandleCreated) BeginInvoke(new Action(OnAccept)); return; }
         var ms = _watch.Elapsed.TotalMilliseconds;
         _recorder.KeyEvent(vk, isDown, ms);
         if (IsHandleCreated) BeginInvoke(new Action(UpdateStatus));
@@ -380,8 +385,7 @@ public sealed class MacroRecordDialog : ThemedDialog
 
     private void UpdateStatus()
     {
-        var steps = _recorder.Steps.Count;
-        _status.Text = $"{steps} {(steps == 1 ? "step" : "steps")} · {_watch.Elapsed.TotalSeconds:0.0}s · Ctrl+C, H, Enter…";
+        _status.Text = L.F("mapping.recordStatus", _recorder.Steps.Count, _watch.Elapsed.TotalSeconds);
         Invalidate();
     }
 
@@ -513,6 +517,64 @@ public sealed class LinkAppDialog : ThemedDialog
             return;
         }
         Result = clean;
+        DialogResult = DialogResult.OK;
+        Close();
+    }
+}
+
+/// <summary>Lets the user pick one entry from a short list (used to choose the profile to edit).</summary>
+public sealed class ChoiceDialog : ThemedDialog
+{
+    private readonly List<(string Text, string? Sub)> _items;
+    private readonly ListBox _list;
+    public int SelectedIndex { get; private set; }
+
+    public ChoiceDialog(AppController controller, string heading, string hint, IReadOnlyList<(string Text, string? Sub)> items, int selectedIndex)
+        : base(controller, heading, 460, 400)
+    {
+        _items = items.ToList();
+        SelectedIndex = Math.Clamp(selectedIndex, 0, Math.Max(0, _items.Count - 1));
+        SubText = "";
+        Controls.Add(new Label { Text = hint, AutoSize = false, ForeColor = Theme.Current.Muted, Font = Ui.Small, BackColor = Color.Transparent, Location = new Point(24, 52), Size = new Size(412, 36) });
+        _list = new ListBox
+        {
+            Location = new Point(24, 96),
+            Size = new Size(412, 232),
+            BorderStyle = BorderStyle.None,
+            BackColor = Theme.Current.Surface2,
+            ForeColor = Theme.Current.Text,
+            Font = Ui.Small,
+            IntegralHeight = false,
+            DrawMode = DrawMode.OwnerDrawFixed,
+            ItemHeight = 40,
+        };
+        _list.DrawItem += DrawItem;
+        _list.DoubleClick += (_, _) => OnAccept();
+        foreach (var it in _items) _list.Items.Add(it.Text);
+        if (_list.Items.Count > 0) _list.SelectedIndex = SelectedIndex;
+        Controls.Add(_list);
+        AddButtons(L.T("common.select"), L.T("common.cancel"), cancelWidth: 96);
+        Shown += (_, _) => _list.Focus();
+    }
+
+    private void DrawItem(object? sender, DrawItemEventArgs e)
+    {
+        if (e.Index < 0) return;
+        var pal = Theme.Current;
+        var g = e.Graphics;
+        var selected = (e.State & DrawItemState.Selected) != 0;
+        using (var bg = new SolidBrush(selected ? pal.PrimarySoft : pal.Surface2)) g.FillRectangle(bg, e.Bounds);
+        Ui.Prepare(g);
+        var item = _items[e.Index];
+        Ui.Text(g, item.Text, selected ? Ui.SmallSemi : Ui.Small, selected ? pal.Text : pal.Muted, new Rectangle(e.Bounds.X + 12, e.Bounds.Y + (item.Sub != null ? 4 : 0), e.Bounds.Width - 24, item.Sub != null ? 18 : e.Bounds.Height), TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding | TextFormatFlags.EndEllipsis);
+        if (item.Sub != null)
+            Ui.Text(g, item.Sub, Ui.Caption, pal.Muted, new Rectangle(e.Bounds.X + 12, e.Bounds.Y + 21, e.Bounds.Width - 24, 16), TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding | TextFormatFlags.EndEllipsis);
+    }
+
+    protected override void OnAccept()
+    {
+        if (_list.SelectedIndex < 0) return;
+        SelectedIndex = _list.SelectedIndex;
         DialogResult = DialogResult.OK;
         Close();
     }
