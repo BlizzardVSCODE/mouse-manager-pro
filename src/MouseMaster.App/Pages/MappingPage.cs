@@ -14,6 +14,13 @@ public sealed class MappingPage : PageBase
     private const int HeaderH = 26;
     private const int SectionGap = 10;
     private const int ListTop = 96;
+    private const int EdPad = 20;
+    private const int EditorHeaderH = 46;
+    private const int ModeY = 58;
+    private const int ContentY = 100;
+    private const int ComboBlockH = 140;
+    private const int StepsBlockExtra = 78;
+    private const int ActionBarH = 57;
 
     private static readonly (string TitleKey, int[] Buttons)[] Sections =
     {
@@ -47,6 +54,10 @@ public sealed class MappingPage : PageBase
     private readonly Label _stepsHint;
     private readonly Label _errorLabel;
     private readonly Label _noProfileLabel;
+    private readonly EditorHeader _editorHeader;
+    private readonly ActionHint _hintChip;
+    private bool _emptyState;
+    private RectangleF _emptyRect;
     private int _listScroll;
     private int _hoverRow = -1;
     private string? _editProfileId;
@@ -144,6 +155,11 @@ public sealed class MappingPage : PageBase
 
         _noProfileLabel = new Label { Text = L.T("mapping.noProfile"), ForeColor = Theme.Current.Muted, Font = Ui.Small, BackColor = Theme.Current.Bg, AutoSize = false, Visible = false };
         Controls.Add(_noProfileLabel);
+
+        _editorHeader = new EditorHeader { BackColor = Color.Transparent };
+        _editor.Controls.Add(_editorHeader);
+        _hintChip = new ActionHint { BackColor = Color.Transparent };
+        _editor.Controls.Add(_hintChip);
 
         Controller.StatusChanged += OnStatusChanged;
         BuildRows();
@@ -246,6 +262,11 @@ public sealed class MappingPage : PageBase
         _recordMacroBtn.Visible = true;
 
         _errorLabel.Text = _error ?? "";
+        _errorLabel.Visible = !string.IsNullOrEmpty(_error);
+        _editorHeader.Title = ButtonTitle(_selected);
+        _editorHeader.IdText = ButtonIdText(_selected);
+        _editorHeader.Invalidate();
+        _hintChip.Invalidate();
         RefreshColors();
         LayoutAll();
         Invalidate();
@@ -272,6 +293,8 @@ public sealed class MappingPage : PageBase
         _stepList.BackColor = pal.Surface;
         _shortcutPanel.BackColor = pal.Surface;
         _stepsPanel.BackColor = pal.Surface;
+        _editorHeader.Invalidate();
+        _hintChip.Invalidate();
         _comboHint.ForeColor = pal.Muted;
         _stepsHint.ForeColor = pal.Muted;
         _errorLabel.ForeColor = pal.Danger;
@@ -442,39 +465,85 @@ public sealed class MappingPage : PageBase
         if (_editor == null) return;
         var w = ContentW;
         var top = ListTop;
+        var availH = Math.Max(360, ClientSize.Height - top - 24);
         var editorX = ListX + ListW + 16;
-        var editorW = Math.Max(360, w - ListW - 16);
-        var editorH = Math.Max(420, ClientSize.Height - top - 24);
-        _editor.SetBounds(editorX, top, editorW, editorH);
-        _noProfileLabel.SetBounds(editorX + 20, top + editorH - 82, editorW - 40, 22);
+        // Wide screens: the editor takes the extra room but never grows past 760 px.
+        var editorW = Math.Clamp(w - ListW - 16, 380, 760);
+        var innerW = editorW - EdPad * 2;
 
-        var innerW = editorW - 40;
-        var x = 20;
-        var y = 64;
-        _modeSeg.SetBounds(x, y, innerW, 30);
+        var showEmpty = EditingProfile == null || !_rows.Any(r => r.Button == _selected);
+        _emptyState = showEmpty;
+        _editor.Visible = !showEmpty;
+        _noProfileLabel.Visible = false;
+        _emptyRect = new RectangleF(editorX, top, editorW, 168);
+        if (showEmpty) return;
 
-        // Shortcut section
-        _shortcutPanel.SetBounds(x, y + 46, innerW, 162);
+        // Content height depends on the action kind; the panel sizes to it.
+        var stepsListH = 0;
+        int contentBottom;
+        if (_draft.Kind is ActionKind.Sequence or ActionKind.Macro)
+        {
+            var natural = _draft.Steps.Count == 0 ? 76 : _draft.Steps.Count * 36;
+            var maxList = Math.Max(76, availH - ContentY - StepsBlockExtra - ActionBarH);
+            stepsListH = Math.Min(natural, maxList);
+            contentBottom = ContentY + stepsListH + StepsBlockExtra;
+        }
+        else if (_draft.Kind == ActionKind.Disabled)
+        {
+            contentBottom = ContentY + 12;
+        }
+        else
+        {
+            contentBottom = ContentY + ComboBlockH;
+        }
+
+        var panelH = contentBottom + ActionBarH;
+        if (panelH > availH)
+        {
+            // Long step lists: fill the page, keep the action bar, let the list scroll.
+            panelH = availH;
+            if (_draft.Kind is ActionKind.Sequence or ActionKind.Macro)
+            {
+                stepsListH = Math.Max(76, panelH - ActionBarH - ContentY - StepsBlockExtra);
+            }
+        }
+        _editor.SetBounds(editorX, top, editorW, panelH);
+
+        _editorHeader.SetBounds(0, 0, editorW, EditorHeaderH);
+        _modeSeg.SetBounds(EdPad, ModeY, innerW, 30);
+
+        // Shortcut mode content
+        _shortcutPanel.SetBounds(EdPad, ContentY, innerW, ComboBlockH);
         _comboPreview.SetBounds(0, 0, innerW, 56);
-        _recordBtn.SetBounds(0, 70, 160, 30);
-        _holdSeg.SetBounds(innerW - 180, 70, 180, 30);
-        _comboHint.SetBounds(0, 108, innerW, 34);
+        _recordBtn.SetBounds(0, 66, 150, 30);
+        _holdSeg.SetBounds(innerW - 170, 66, 170, 30);
+        _comboHint.SetBounds(0, 104, innerW, 34);
 
-        // Steps section
-        _stepsPanel.SetBounds(x, y + 46, innerW, Math.Max(200, editorH - (y + 46) - 100));
-        var spH = _stepsPanel.Height;
-        _recordMacroBtn.SetBounds(0, spH - 70, 140, 30);
-        _addKeyBtn.SetBounds(148, spH - 70, 100, 30);
-        _addDelayBtn.SetBounds(256, spH - 70, 110, 30);
-        _repeatMinus.SetBounds(0, spH - 32, 26, 26);
-        _repeatLabel.SetBounds(26, spH - 32, 46, 26);
-        _repeatPlus.SetBounds(72, spH - 32, 26, 26);
-        _stepsHint.SetBounds(108, spH - 46, Math.Max(80, innerW - 108), 40);
-        _stepList.SetBounds(0, 0, innerW, Math.Max(60, spH - 78));
+        // Sequence / macro content: list, then the add buttons, then repeat
+        _stepsPanel.SetBounds(EdPad, ContentY, innerW, stepsListH + StepsBlockExtra);
+        _stepList.SetBounds(0, 0, innerW, stepsListH);
+        var row1 = stepsListH + 10;
+        _recordMacroBtn.SetBounds(0, row1, 132, 30);
+        _addKeyBtn.SetBounds(140, row1, 92, 30);
+        _addDelayBtn.SetBounds(240, row1, 96, 30);
+        var row2 = row1 + 38;
+        _repeatMinus.SetBounds(0, row2, 26, 26);
+        _repeatLabel.SetBounds(26, row2, 46, 26);
+        _repeatPlus.SetBounds(72, row2, 26, 26);
+        _stepsHint.SetBounds(108, row2 - 2, Math.Max(80, innerW - 108), 30);
 
-        _errorLabel.SetBounds(x, editorH - 82, innerW - 230, 22);
-        _resetBtn.SetBounds(x, editorH - 46, 170, 32);
-        _applyBtn.SetBounds(editorW - 20 - 104, editorH - 46, 104, 32);
+        // Sticky action bar at the bottom of the panel: Reset left, key hint and Apply right.
+        var buttonsY = panelH - 12 - 32;
+        var hairY = buttonsY - 12;
+        _resetBtn.SetBounds(EdPad, buttonsY, 170, 32);
+        _applyBtn.SetBounds(editorW - EdPad - 104, buttonsY, 104, 32);
+        var hintW = Ui.KeyCapsWidth("Ctrl+Enter") + 6 + Ui.Measure(L.T("mapping.apply"), Ui.Small).Width;
+        _hintChip.SetBounds(_applyBtn.Left - 16 - hintW, buttonsY + 1, hintW, 30);
+        _hintChip.Visible = true;
+
+        // Error line sits just above the hairline.
+        _errorLabel.SetBounds(EdPad, hairY - 26, innerW - 16, 22);
+        _errorLabel.Visible = !string.IsNullOrEmpty(_error);
     }
 
     /// <summary>Ctrl+Enter applies the draft from anywhere on this page.</summary>
@@ -669,21 +738,24 @@ public sealed class MappingPage : PageBase
             Ui.FillRound(g, pal.Hover, new RectangleF(ListX + ListW + 4, barY, 3, barH), 1.5f);
         }
 
-        // Editor panel header: button name on the left, id in mono on the right, hairline below.
-        var ed = _editor.Bounds;
-        Ui.Text(g, ButtonTitle(_selected), Ui.H3, pal.Text, ed.X + 20, ed.Y + 14, ed.Width - 150, 22, TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding | TextFormatFlags.EndEllipsis);
-        Ui.Text(g, ButtonIdText(_selected), Ui.Mono, pal.Muted, new Rectangle(ed.Right - 140, ed.Y + 14, 120, 22), TextFormatFlags.Right | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
-        using (var pen = new Pen(pal.Border, 1f)) g.DrawLine(pen, ed.X + 20, ed.Y + 46, ed.Right - 20, ed.Y + 46);
-
-        // Footer key hint: Ctrl+Enter applies.
-        var applyLeft = _applyBtn.Left + ed.X;
-        var hintText = L.T("mapping.apply");
-        var hintKeysW = Ui.KeyCapsWidth("Ctrl+Enter");
-        var hintTextW = Ui.Measure(hintText, Ui.Small).Width;
-        var hx = applyLeft - 16 - hintKeysW - 6 - hintTextW;
-        var hy = ed.Y + _applyBtn.Top + 6;
-        Ui.DrawKeyCaps(g, "Ctrl+Enter", hx, hy, pal.Muted);
-        Ui.Text(g, hintText, Ui.Small, pal.Muted, new Rectangle(hx + hintKeysW + 6, hy, hintTextW + 4, 20), TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
+        // Editor: a real empty state when there is no profile or no button to edit.
+        if (_emptyState)
+        {
+            var r = _emptyRect;
+            Ui.FillRound(g, pal.Surface, r, Space.RadiusPanel);
+            Ui.StrokeRound(g, pal.Border, 1f, r, Space.RadiusPanel);
+            var noProfile = EditingProfile == null;
+            IconPainter.Draw(g, IconKind.Mouse, new RectangleF(r.X + r.Width / 2f - 14, r.Y + 36, 28, 28), pal.Muted, 1.6f);
+            if (noProfile)
+            {
+                Ui.Text(g, L.T("mapping.noProfile"), Ui.H3, pal.Text, new Rectangle((int)r.X + 24, (int)r.Y + 82, (int)r.Width - 48, 24), TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding | TextFormatFlags.EndEllipsis);
+                Ui.Text(g, L.T("mapping.subtitle"), Ui.Small, pal.Muted, new Rectangle((int)r.X + 24, (int)r.Y + 110, (int)r.Width - 48, 22), TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding | TextFormatFlags.EndEllipsis);
+            }
+            else
+            {
+                Ui.Text(g, L.T("mapping.subtitle"), Ui.Small, pal.Muted, new Rectangle((int)r.X + 24, (int)r.Y + 90, (int)r.Width - 48, 22), TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding | TextFormatFlags.EndEllipsis);
+            }
+        }
     }
 
     private string ButtonIdText(int button) => button switch
@@ -756,6 +828,58 @@ public sealed class MappingPage : PageBase
     }
 
     // ------------------------------------------------------------------ inner controls
+
+    /// <summary>Panel header: button name on the left, button id in mono on the right, hairline below.</summary>
+    private sealed class EditorHeader : Control
+    {
+        public string Title = "";
+        public string IdText = "";
+
+        public EditorHeader()
+        {
+            SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw | ControlStyles.SupportsTransparentBackColor, true);
+        }
+
+        protected override void OnPaintBackground(PaintEventArgs e)
+        {
+            // The Card behind already paints the surface and the rounded hairline.
+        }
+
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            var g = e.Graphics;
+            Ui.Prepare(g);
+            var pal = Theme.Current;
+            Ui.Text(g, Title, Ui.H3, pal.Text, 20, 12, Width - 160, 22, TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding | TextFormatFlags.EndEllipsis);
+            Ui.Text(g, IdText, Ui.Mono, pal.Muted, new Rectangle(Width - 140, 12, 120, 22), TextFormatFlags.Right | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
+            using var pen = new Pen(pal.Border, 1f);
+            g.DrawLine(pen, 20, Height - 1, Width - 20, Height - 1);
+        }
+    }
+
+    /// <summary>Keycap chip with the Apply label, shown left of the Apply button.</summary>
+    private sealed class ActionHint : Control
+    {
+        public ActionHint()
+        {
+            SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw | ControlStyles.SupportsTransparentBackColor, true);
+        }
+
+        protected override void OnPaintBackground(PaintEventArgs e)
+        {
+            // Transparent over the Card surface.
+        }
+
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            var g = e.Graphics;
+            Ui.Prepare(g);
+            var pal = Theme.Current;
+            var keysW = Ui.KeyCapsWidth("Ctrl+Enter");
+            Ui.DrawKeyCaps(g, "Ctrl+Enter", 0, 5, pal.Muted);
+            Ui.Text(g, L.T("mapping.apply"), Ui.Small, pal.Muted, new Rectangle(keysW + 6, 0, Math.Max(10, Width - keysW - 6), Height), TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
+        }
+    }
 
     /// <summary>Paints the recorded shortcut as key chips.</summary>
     private sealed class ComboPreview : Control

@@ -67,7 +67,7 @@ public sealed class ProfilesPage : PageBase
         if (IsDisposed) return;
         var effectiveId = Controller.EffectiveProfile?.Id;
         if (string.IsNullOrEmpty(_selectedId) || Controller.Config.FindProfile(_selectedId) == null)
-            _selectedId = effectiveId ?? Controller.Config.Profiles[0].Id;
+            _selectedId = effectiveId ?? (Controller.Config.Profiles.Count > 0 ? Controller.Config.Profiles[0].Id : "");
         Reload();
     }
 
@@ -79,7 +79,7 @@ public sealed class ProfilesPage : PageBase
         _loading = true;
         var profiles = Controller.Config.Profiles;
         if (string.IsNullOrEmpty(_selectedId) || Controller.Config.FindProfile(_selectedId) == null)
-            _selectedId = Controller.EffectiveProfile?.Id ?? profiles[0].Id;
+            _selectedId = Controller.EffectiveProfile?.Id ?? (profiles.Count > 0 ? profiles[0].Id : "");
         _autoSwitch.SetCheckedSilent(Controller.Config.AutoMode);
         _loading = false;
         LayoutControls();
@@ -246,10 +246,32 @@ public sealed class ProfilesPage : PageBase
 
     // ------------------------------------------------------------------ layout
 
+    private const int FooterH = 56;
+    private const int ColMax = 760;
+
     private int DetailX => ListX + ListW + DetailGap;
     private int DetailW => Math.Max(380, ContentW - ListW - DetailGap);
-    private int DetailH => Math.Max(420, ClientSize.Height - BodyTop - 24);
+    private int MaxDetailH => Math.Max(280, ClientSize.Height - BodyTop - 24);
+    private int ColX => DetailX + PanelPad;
+    private int ColW => Math.Min(DetailW - PanelPad * 2, ColMax);
+    private bool OverrideActive => Controller.Source == ProfileSource.ManualOverride && Controller.EffectiveProfile != null;
+
+    /// <summary>Height the detail panel needs for its content: header, linked apps and the footer row.</summary>
+    private int NaturalDetailH
+    {
+        get
+        {
+            var p = Selected;
+            if (p == null) return 280;
+            var appsH = p.Apps.Count == 0 ? 48 : p.Apps.Count * (AppRowH + AppRowGap) + 4;
+            return 232 + appsH + 12 + FooterH + 2;
+        }
+    }
+
+    private int DetailH => Math.Min(MaxDetailH, Math.Max(280, NaturalDetailH));
     private Rectangle DetailRect => new(DetailX, BodyTop, DetailW, DetailH);
+    private int FooterTop => DetailRect.Bottom - FooterH;
+    private int AppsLimit => FooterTop - (OverrideActive ? 54 : 10);
 
     protected override void OnResize(EventArgs e)
     {
@@ -257,7 +279,7 @@ public sealed class ProfilesPage : PageBase
         LayoutControls();
     }
 
-    private int ListPanelH => Math.Max(1, Controller.Config.Profiles.Count * RowH + 1);
+    private int ListPanelH => Math.Max(RowH + 1, Controller.Config.Profiles.Count * RowH + 1);
     private int ButtonsY => BodyTop + ListPanelH + 16;
 
     private void LayoutControls()
@@ -274,12 +296,18 @@ public sealed class ProfilesPage : PageBase
         _exportAllBtn.SetBounds(ListX + (w + gap) * 2, y + Space.ControlHSmall + gap, w, Space.ControlHSmall);
 
         var d = DetailRect;
-        var ix = d.X + PanelPad;
-        var iw = d.Width - PanelPad * 2;
+        var showDetail = Selected != null;
+        _setDefaultBtn.Visible = showDetail;
+        _autoSwitch.Visible = showDetail;
+        _linkAppBtn.Visible = showDetail;
+        _exportOneBtn.Visible = showDetail;
+        if (!showDetail) return;
+        var ix = ColX;
+        var iw = ColW;
         _setDefaultBtn.SetBounds(ix + iw - 132, d.Y + 16, 132, Space.ControlHSmall);
         _autoSwitch.Location = new Point(ix + iw - _autoSwitch.Width, d.Y + 111);
         _linkAppBtn.SetBounds(ix + iw - 112, d.Y + 194, 112, Space.ControlHSmall);
-        _exportOneBtn.SetBounds(ix + iw - 126, d.Bottom - 40, 126, Space.ControlHSmall);
+        _exportOneBtn.SetBounds(ix + iw - 126, FooterTop + 13, 126, Space.ControlHSmall);
     }
 
     // ------------------------------------------------------------------ hit testing
@@ -298,15 +326,12 @@ public sealed class ProfilesPage : PageBase
     private List<RectangleF> AppRowRects(Profile profile)
     {
         var result = new List<RectangleF>();
-        var d = DetailRect;
-        var ix = d.X + PanelPad;
-        var iw = d.Width - PanelPad * 2;
-        var limit = d.Bottom - 108;
+        var limit = AppsLimit;
         for (var i = 0; i < profile.Apps.Count; i++)
         {
             var y = AppsTop + i * (AppRowH + AppRowGap);
             if (y + AppRowH > limit) break;
-            result.Add(new RectangleF(ix, y, iw, AppRowH));
+            result.Add(new RectangleF(ColX, y, ColW, AppRowH));
         }
         return result;
     }
@@ -323,8 +348,7 @@ public sealed class ProfilesPage : PageBase
 
     private RectangleF OverrideBannerRect()
     {
-        var d = DetailRect;
-        return new RectangleF(d.X + PanelPad, d.Bottom - 92, d.Width - PanelPad * 2, 40);
+        return new RectangleF(ColX, FooterTop - 48, ColW, 36);
     }
 
     private RectangleF ClearOverrideRect()
@@ -406,6 +430,10 @@ public sealed class ProfilesPage : PageBase
             var row = new RectangleF(list.X + 1, list.Y + i * RowH, list.Width - 2, RowH);
             DrawProfileRow(g, pal, p, row, p.Id == _selectedId, effective != null && effective.Id == p.Id, i == _hoverIndex, i == config.Profiles.Count - 1);
         }
+        if (config.Profiles.Count == 0)
+        {
+            Ui.Text(g, L.T("profiles.list"), Ui.Small, pal.Muted, new Rectangle((int)list.X + 18, (int)list.Y + 16, (int)list.Width - 36, RowH - 32), TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding | TextFormatFlags.EndEllipsis);
+        }
         Ui.StrokeRound(g, pal.Border, 1f, list, Space.RadiusPanel);
 
         // --- confirmation line under the action buttons
@@ -415,16 +443,23 @@ public sealed class ProfilesPage : PageBase
             Ui.Text(g, _banner, Ui.Caption, pal.Accent, new Rectangle(ListX, by, ListW, 36), TextFormatFlags.Left | TextFormatFlags.Top | TextFormatFlags.WordBreak | TextFormatFlags.NoPadding);
         }
 
-        // --- detail panel
+        // --- detail panel: sized to its content, capped at the page height
         var d = DetailRect;
         Ui.FillRound(g, pal.Surface, d, Space.RadiusPanel);
         Ui.StrokeRound(g, pal.Border, 1f, d, Space.RadiusPanel);
 
         var profile = Selected;
-        if (profile == null) return;
-
-        var ix = d.X + PanelPad;
-        var iw = d.Width - PanelPad * 2;
+        var ix = ColX;
+        var iw = ColW;
+        if (profile == null)
+        {
+            // Real empty state: centred icon, title, one plain sentence.
+            var cy = d.Y + d.Height / 2 - 44;
+            IconPainter.Draw(g, IconKind.Layers, new RectangleF(d.X + d.Width / 2f - 14, cy, 28, 28), pal.Muted, 1.5f);
+            Ui.Text(g, L.T("profiles.list"), Ui.H3, pal.Text, new Rectangle((int)d.X + 20, cy + 40, (int)d.Width - 40, 22), TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
+            Ui.Text(g, L.T("profiles.subtitle"), Ui.Small, pal.Muted, new Rectangle((int)d.X + 40, cy + 66, (int)d.Width - 80, 40), TextFormatFlags.HorizontalCenter | TextFormatFlags.Top | TextFormatFlags.WordBreak | TextFormatFlags.NoPadding);
+            return;
+        }
 
         // name + plain text tags
         var nameW = Math.Min(Ui.Measure(profile.Name, Ui.H2).Width, iw - 250);
@@ -475,23 +510,24 @@ public sealed class ProfilesPage : PageBase
             var shown = rects.Count;
             if (shown < profile.Apps.Count)
             {
-                Ui.Text(g, "+" + (profile.Apps.Count - shown), Ui.Caption, pal.Muted, ix, AppsTop + shown * (AppRowH + AppRowGap), iw, 18);
+                Ui.Text(g, "+" + (profile.Apps.Count - shown), Ui.Caption, pal.Muted, new Rectangle(ix, AppsTop + shown * (AppRowH + AppRowGap), iw, 18), TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
             }
         }
 
-        // --- manual override banner: flat, amber bar on the left
-        if (Controller.Source == ProfileSource.ManualOverride && effective != null)
+        // --- manual override banner: flat, amber bar on the left, just above the footer
+        if (OverrideActive && effective != null)
         {
             var banner = OverrideBannerRect();
             Ui.FillRound(g, pal.Surface2, banner, Space.Radius);
-            Ui.FillRound(g, pal.Primary, new RectangleF(banner.X, banner.Y + 8, 3, banner.Height - 16), 1.5f);
+            Ui.FillRound(g, pal.Primary, new RectangleF(banner.X, banner.Y + 8, 3, Math.Max(0, banner.Height - 16)), 1.5f);
             Ui.Text(g, L.F("profiles.overrideActive", effective.Name), Ui.Small, pal.Text, new Rectangle((int)banner.X + 14, (int)banner.Y, (int)banner.Width - 96, (int)banner.Height), TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding | TextFormatFlags.EndEllipsis);
             var cr = ClearOverrideRect();
             Ui.Text(g, L.T("profiles.clearOverride"), Ui.SmallSemi, _hoverClearOverride == 1 ? pal.Text : pal.Primary, new Rectangle((int)cr.X, (int)cr.Y, (int)cr.Width, (int)cr.Height), TextFormatFlags.Right | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
         }
 
-        // --- footer hint
-        Ui.Text(g, L.T("profiles.tip"), Ui.Small, pal.Muted, new Rectangle(ix, d.Bottom - 64, iw - 140, 40), TextFormatFlags.Left | TextFormatFlags.Bottom | TextFormatFlags.WordBreak | TextFormatFlags.NoPadding | TextFormatFlags.EndEllipsis);
+        // --- sticky footer row: hairline, plain tip on the left, Export button on the right
+        using (var fp = new Pen(pal.Border, 1f)) g.DrawLine(fp, ix, FooterTop, ix + iw, FooterTop);
+        Ui.Text(g, L.T("profiles.tip"), Ui.Small, pal.Muted, new Rectangle(ix, FooterTop + 14, iw - 140, 36), TextFormatFlags.Left | TextFormatFlags.Top | TextFormatFlags.WordBreak | TextFormatFlags.NoPadding | TextFormatFlags.EndEllipsis);
     }
 
     private void DrawProfileRow(Graphics g, Palette pal, Profile p, RectangleF rect, bool selected, bool inUse, bool hover, bool last)
