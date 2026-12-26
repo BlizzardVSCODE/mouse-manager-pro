@@ -1,9 +1,17 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
-    <TargetFramework>net8.0-windows</TargetFramework>
+    <!-- Windows 11 only: the TFM pins the app to Windows 11 (build 22000) and newer. -->
+    <TargetFramework>net8.0-windows10.0.22000.0</TargetFramework>
+    <SupportedOSPlatformVersion>10.0.22000.0</SupportedOSPlatformVersion>
     <RootNamespace>MouseMaster.App</RootNamespace>
-    <AssemblyName>MouseMaster</AssemblyName>
+    <AssemblyName>MouseManagerPro</AssemblyName>
+    <Product>Mouse Manager Pro</Product>
+    <AssemblyTitle>Mouse Manager Pro</AssemblyTitle>
+    <Description>Free, open-source mouse button remapper for Windows 11</Description>
+    <Version>1.0.0</Version>
+    <FileVersion>1.0.0.0</FileVersion>
+    <Company>MouseManagerPro</Company>
     <UseWindowsForms>true</UseWindowsForms>
     <ApplicationHighDpiMode>SystemAware</ApplicationHighDpiMode>
     <ApplicationVisualStyles>true</ApplicationVisualStyles>
