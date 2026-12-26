@@ -1,32 +1,34 @@
 {
     "project":  "MouseMaster",
     "tagline":  "Free, open-source mouse button remapper for Windows 10 and 11",
-    "generatedAt":  "2026-12-26T20:28:17Z",
+    "generatedAt":  "2026-12-26T20:47:21Z",
     "repo":  {
                  "branch":  "main",
                  "defaultBranch":  "main",
                  "branches":  [
                                   "feature/app-ui",
                                   "feature/core-engine",
+                                  "feature/docs-dashboard",
+                                  "feature/gauntlet-fixes",
                                   "feature/integration-tests",
                                   "main"
                               ],
                  "remote":  "none (local only, gh not logged in)",
                  "exePath":  "dist\\MouseMaster.exe",
-                 "exeBytes":  66040018,
+                 "exeBytes":  66042109,
                  "exeMB":  63,
-                 "csLines":  8488
+                 "csLines":  8613
              },
     "commits":  {
-                    "total":  16,
+                    "total":  25,
                     "byType":  {
-                                   "feat":  10,
-                                   "fix":  0,
-                                   "test":  2,
-                                   "docs":  0,
-                                   "chore":  2,
+                                   "feat":  11,
+                                   "fix":  2,
+                                   "test":  3,
+                                   "docs":  2,
+                                   "chore":  3,
                                    "refactor":  0,
-                                   "merge":  2,
+                                   "merge":  4,
                                    "other":  0
                                },
                     "activity":  [
@@ -84,10 +86,55 @@
                                      },
                                      {
                                          "date":  "2026-12-26",
-                                         "count":  16
+                                         "count":  25
                                      }
                                  ],
                     "recent":  [
+                                   {
+                                       "hash":  "e708e76",
+                                       "date":  "2026-12-26",
+                                       "subject":  "Merge PR #5: docs, README, SVG stats, loop logs and dashboard"
+                                   },
+                                   {
+                                       "hash":  "cf532a9",
+                                       "date":  "2026-12-26",
+                                       "subject":  "feat(dashboard): add static project dashboard with generator and Vercel config"
+                                   },
+                                   {
+                                       "hash":  "8412458",
+                                       "date":  "2026-12-26",
+                                       "subject":  "docs: add README with SVG banner, stats, architecture and roadmap plus docs and GitHub texts"
+                                   },
+                                   {
+                                       "hash":  "a291638",
+                                       "date":  "2026-12-26",
+                                       "subject":  "docs(loops): add Ralph and Gauntlet round logs with findings, fixes and test results"
+                                   },
+                                   {
+                                       "hash":  "15c47e5",
+                                       "date":  "2026-12-26",
+                                       "subject":  "Merge PR #4: Gauntlet round fixes (profile picker, override, recorder, tests)"
+                                   },
+                                   {
+                                       "hash":  "875c0d8",
+                                       "date":  "2026-12-26",
+                                       "subject":  "chore: add MIT license"
+                                   },
+                                   {
+                                       "hash":  "ff220a4",
+                                       "date":  "2026-12-26",
+                                       "subject":  "test(integration): ignore real keyboard input in the key recorder, record 9/9 pass"
+                                   },
+                                   {
+                                       "hash":  "3dfd851",
+                                       "date":  "2026-12-26",
+                                       "subject":  "fix(ui): add profile picker on the Buttons page and fix recorder, hint, reset and paused test text"
+                                   },
+                                   {
+                                       "hash":  "c08754b",
+                                       "date":  "2026-12-26",
+                                       "subject":  "fix(core): keep manual override across own window and keep an explicit empty hotkey"
+                                   },
                                    {
                                        "hash":  "f431465",
                                        "date":  "2026-12-26",
@@ -117,66 +164,21 @@
                                        "hash":  "de6544d",
                                        "date":  "2026-12-26",
                                        "subject":  "feat(ui): add dark/light theme kit, custom controls, dialogs and app icon"
-                                   },
-                                   {
-                                       "hash":  "3bc39ad",
-                                       "date":  "2026-12-26",
-                                       "subject":  "Merge PR #2: integration tests for hook and send path"
-                                   },
-                                   {
-                                       "hash":  "8e2daf4",
-                                       "date":  "2026-12-26",
-                                       "subject":  "test(integration): add real hook + SendInput runner, 9/9 passing"
-                                   },
-                                   {
-                                       "hash":  "2a2a3c5",
-                                       "date":  "2026-12-26",
-                                       "subject":  "chore: add solution skeleton, build props and project files"
-                                   },
-                                   {
-                                       "hash":  "a071d55",
-                                       "date":  "2026-12-26",
-                                       "subject":  "chore: checkpoint core library"
-                                   },
-                                   {
-                                       "hash":  "2d97a99",
-                                       "date":  "2026-12-26",
-                                       "subject":  "test: add 98 unit tests for keys, actions, profiles, app matching, storage, macros and engine"
-                                   },
-                                   {
-                                       "hash":  "13f4536",
-                                       "date":  "2026-12-26",
-                                       "subject":  "feat(engine): add mapping engine, low-level mouse hook host, raw input parser and key capture hook"
-                                   },
-                                   {
-                                       "hash":  "c240a0f",
-                                       "date":  "2026-12-26",
-                                       "subject":  "feat(core): add app matching, profile resolver, JSON storage, import/export and macro recorder"
-                                   },
-                                   {
-                                       "hash":  "624c683",
-                                       "date":  "2026-12-26",
-                                       "subject":  "feat(core): add Win32 interop, foreground app watcher and en/de translations"
-                                   },
-                                   {
-                                       "hash":  "9eb1697",
-                                       "date":  "2026-12-26",
-                                       "subject":  "feat(keys): add key-combo parser, key catalog and SendInput key sender"
                                    }
                                ]
                 },
     "tests":  {
                   "unit":  {
                                "suite":  "MouseMaster.Tests",
-                               "passed":  98,
+                               "passed":  100,
                                "failed":  0,
                                "skipped":  0,
-                               "total":  98,
-                               "source":  "baseline run (no unit-tests.txt yet)"
+                               "total":  100,
+                               "source":  "docs/test-results/unit-tests.txt"
                            },
                   "integration":  {
                                       "suite":  "MouseMaster.IntegrationTests",
-                                      "timestampUtc":  "2026-12-26T19:29:02Z",
+                                      "timestampUtc":  "2026-12-26T20:40:50Z",
                                       "os":  "Microsoft Windows NT 10.0.26300.0",
                                       "hookHost":  "WH_MOUSE_LL + Raw Input",
                                       "sender":  "SendInput",
@@ -317,11 +319,79 @@
                         },
     "loops":  {
                   "ralph":  [
-
+                                {
+                                    "round":  1,
+                                    "title":  "— build the core and the engine (feature/core-engine)",
+                                    "gap":  "no code existed yet. The original Mouse Manager source and the paid app\u0027s",
+                                    "fix":  "implemented the Core library: button catalog (3, 4, 5, 6..20 raw,",
+                                    "commit":  "core skeleton, models, keys/input sender, interop/localization, app",
+                                    "tests":  "build succeeded; behaviour covered by unit tests added in round 2.",
+                                    "status":  "",
+                                    "body":  "README had to be studied first to learn the real behaviour (hold-down/up mapping with timers, \"Disabled\" meaning swallow and send nothing, auto-repeat and keyboard-delay settings, no per-app switching in the free version). 30..33 wheel/tilt), action model (none, disabled, combo hold/tap, sequence, macro with delays and repeat), key-combo parser with media keys, SendInput key sender, foreground app watcher, app matcher and profile resolver, JSON config store and profile import/export bundle, macro recorder, low-level mouse hook host on a dedicated STA thread with WH_MOUSE_LL + Raw Input HID buttons, and the mouse engine with stuck-key protection and injected-input filtering. matching/storage/macro, engine/hook host (feature/core-engine)."
+                                },
+                                {
+                                    "round":  2,
+                                    "title":  "— tests and the real hook path",
+                                    "gap":  "the core had no automated proof, and the hook + SendInput path was never",
+                                    "fix":  "added 98 unit tests (keys, actions, profiles, app matching, storage,",
+                                    "commit":  "test(integration): add real hook + SendInput runner, 9/9 passing",
+                                    "tests":  "98/98 unit, 9/9 integration.",
+                                    "status":  "",
+                                    "body":  "executed on Windows. macro recorder, engine, EN/DE key parity) and an integration runner that installs the real WH_MOUSE_LL hook and Raw Input, injects mouse buttons with SendInput under the test-only `processInjected` flag, and records the keys sent with a low-level keyboard hook. 98/98 unit tests and 9/9 integration tests passed on 2026-12-26. (feature/integration-tests), merged as PR #2."
+                                },
+                                {
+                                    "round":  3,
+                                    "title":  "— the app (design artifact, WinForms UI, tray, settings)",
+                                    "gap":  "no user interface existed. The look had to be modern, not default WinForms,",
+                                    "fix":  "designed all screens in Freebuff design first (\"MouseMaster — App Screens\",",
+                                    "commit":  "feature/app-ui (5 commits), merged as PR #3.",
+                                    "tests":  "app build succeeded; all 5 pages rendered; live theme/language switch",
+                                    "status":  "",
+                                    "body":  "with dark and light themes and smooth motion. 6 boards: dark Buttons, Profiles, Test, Settings, About and light Buttons). Implemented the theme kit (tokens from the design artifact), custom-drawn controls, themed dialogs, AppController, TrayService, StartupManager, borderless MainForm with sidebar + live status card + slide transitions, single-instance handling, and the five pages. Built the single-file self-contained exe dist\\MouseMaster.exe and checked every page on screen in dark theme, then switched to light theme and German live; confirmed config.json was written. seen; config persisted. Dialogs were not clicked through by hand (input automation on this PC is unreliable while the user is working)."
+                                },
+                                {
+                                    "round":  4,
+                                    "title":  "— Gauntlet critic round",
+                                    "gap":  "the fresh Gauntlet critic found one big gap and eight smaller ones. The big",
+                                    "fix":  "the ghost-input/override and the test robustness are listed in the Gauntlet",
+                                    "commit":  "fix(gauntlet): profile picker, override survival, hotkey clear, recorder",
+                                    "tests":  "100/100 unit, 9/9 integration.",
+                                    "status":  "",
+                                    "body":  "one: the Buttons page could only edit the effective profile, and opening the MouseMaster window cleared the manual override in auto mode, so a per-app profile (e.g. Browser linked to chrome.exe) could not be edited without changing the default profile. log; all code gaps were fixed before this round closed (see gauntlet-log.md, Round 1 and Round 2). Unit tests went from 98 to 100 and pass; the integration runner was made immune to real keyboard input by the person at the PC and passed 9/9 again. keys and error reporting."
+                                },
+                                {
+                                    "round":  5,
+                                    "title":  "— docs, dashboard and final verification",
+                                    "gap":  "README, docs folder, SVG stats, GitHub issue/PR texts and the dashboard",
+                                    "fix":  "README with banner, badges, feature table, architecture diagram and",
+                                    "commit":  "",
+                                    "tests":  "final build + publish succeeded; exe at dist\\MouseMaster.exe; unit and",
+                                    "status":  "",
+                                    "body":  "were missing, and the dashboard data was stale. roadmap; docs (architecture, parity checklist, manual test checklist, GitHub texts, loop logs); dashboard in dashboard\\ with generator, data and Vercel config (not deployed); refreshed data after the loop rounds and the new commits. integration results recorded in docs/test-results. Completion promise: DONE for everything that can be built and tested on this PC. Not claimed: physical side buttons, raw buttons 6+, tilt wheel, macro recording with real keys, tray menu clicks, start-with-Windows and elevated windows still need the manual checklist with a real mouse."
+                                }
                             ],
                   "gauntlet":  [
-
+                                   {
+                                       "round":  1,
+                                       "title":  "— first critic pass",
+                                       "gap":  "Mapping editor could only edit the effective profile, and in auto mode a",
+                                       "fix":  "",
+                                       "commit":  "fix(gauntlet): profile picker, override survival, hotkey clear, recorder",
+                                       "tests":  "100/100 unit tests pass.",
+                                       "status":  "",
+                                       "body":  "Critic: fresh sub-agent, read the repository only, ran the unit tests (98/98 passed), did not run the integration runner and changed no files. linked profile can never be effective while the MouseMaster window is in front (focusing MouseMaster is a foreground change, so the manual override is dropped before the user can press anything). The only workaround was \"Use as default\", which silently changes another setting. Fix: - Core: `ProfileResolver.OnForegroundChanged` takes `ignoreProcess`; switching to the remapper\u0027s own process never clears the manual override (new unit test `Manual_override_survives_switching_to_the_remapper_own_window`). - UI: the Buttons page header pill now opens a \"Choose a profile to edit\" dialog (`ChoiceDialog`). The page edits the picked profile (or follows the active profile by default); the pill shows which profile is being edited. - AppController passes its own process name to the resolver. Other gaps from the same pass, all fixed: 1. Clearing the master hotkey did not survive a restart (Normalize reset an explicit empty string to Ctrl+Alt+M). Now only a missing value gets the default; new unit test `Explicit_empty_master_hotkey_survives_a_round_trip`. 2. Macro recorder swallowed Esc and had no keyboard stop key. Esc now cancels, F12 stops and keeps the recorded steps; neither key becomes a step. 3. Combo capture dialog ignored its hint argument (master hotkey dialog never showed \"Backspace clears\"). The hint is now painted. 4. \"Reset all settings\" could leave the engine paused. ResetAll clears the pause state. 5. German UI leaked English in the macro recorder status line. Replaced with EN/DE strings (`mapping.recordStatus`). 6. A corrupt config was reset silently. `AppController` stores the load warning and the main window shows it once after starting (`error.configReset`). 7. Test page showed \"PageUp (Paused)\" in the \"Keys sent\" column although nothing was sent. While paused the keys column stays empty and the result column says \"Yes · Paused\". 8. Loop logs and docs/dashboard were uncommitted at review time; handled in Round 2 / Ralph Round 5. keys and error reporting."
+                                   },
+                                   {
+                                       "round":  2,
+                                       "title":  "— second critic pass (verification focus)",
+                                       "gap":  "the real hook path was flaky when the person at the PC typed on the",
+                                       "fix":  "`TestKeyHook` now records only injected key events (what MouseMaster sends",
+                                       "commit":  "",
+                                       "tests":  "100/100 unit tests; 9/9 integration tests pass. App rebuilt and",
+                                       "status":  "",
+                                       "body":  "keyboard during the run: the integration runner\u0027s keyboard recorder counted real (non-injected) key events, so tests 3, 5 and 6 failed with extra events from the user\u0027s typing (e.g. `46v,46^`). The engine itself was not at fault. with SendInput, which is exactly what the tests assert); real keyboard input is ignored. Reran the runner twice: 9/9 passed both times. republished: dist\\MouseMaster.exe (2026-12-26 21:45, 66,042,109 bytes). Verified on screen after the fixes: Buttons page shows the \"Editing profile\" pill with the profile picker affordance; Profiles, Test, Settings and About pages were re-checked in light theme and German. Remaining gaps are hardware-only and are listed in docs/manual-test-checklist.md: physical side buttons mapped end-to-end in a third-party app, raw buttons 6+, tilt wheel, macro recorder with real keys, tray menu clicks, start-with-Windows effect, single-instance re-show, elevated windows and hook-recovery behaviour."
+                                   }
                                ],
-                  "total":  0
+                  "total":  7
               }
 }
