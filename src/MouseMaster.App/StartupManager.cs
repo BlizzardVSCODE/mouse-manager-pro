@@ -6,7 +6,7 @@ namespace MouseMaster.App;
 public static class StartupManager
 {
     private const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
-    private const string ValueName = "MouseMaster";
+    private const string ValueName = "Mouse Manager Pro";
 
     public static bool IsEnabled()
     {

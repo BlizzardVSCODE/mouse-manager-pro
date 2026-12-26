@@ -5,7 +5,7 @@ using MouseMaster.Core.Models;
 
 namespace MouseMaster.Core.Storage;
 
-/// <summary>Loads and saves config.json in %APPDATA%\MouseMaster.</summary>
+/// <summary>Loads and saves config.json in %APPDATA%\Mouse Manager Pro.</summary>
 public static class ConfigStore
 {
     public static readonly JsonSerializerOptions JsonOptions = new()
@@ -21,7 +21,7 @@ public static class ConfigStore
     };
 
     public static string DefaultDirectory
-        => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "MouseMaster");
+        => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Mouse Manager Pro");
 
     public static string DefaultConfigPath => Path.Combine(DefaultDirectory, "config.json");
 

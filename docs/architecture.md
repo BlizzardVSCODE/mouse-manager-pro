@@ -1,6 +1,6 @@
-# MouseMaster architecture
+# Mouse Manager Pro architecture
 
-MouseMaster is a .NET 8 WinForms application split into a UI-free core library and a custom-drawn desktop app. The core is unit tested; the app is a thin shell over the controller.
+Mouse Manager Pro is a .NET 8 WinForms application split into a UI-free core library and a custom-drawn desktop app. The core is unit tested; the app is a thin shell over the controller.
 
 ```
 src/MouseMaster.Core   — models, keys, interop, app matching, storage, macros, engine, localization
@@ -79,11 +79,11 @@ The engine snapshots the action at press time. Editing a profile while a button 
 - **Graceful hook limits:** if `SetWindowsHookEx` fails (for example Windows hook limits), `HookHost.LastError` is set, `AppController.HookError` is exposed, the app shows a message with a hint and keeps running; the hook is retried when the window is shown from the tray or when the user resumes.
 - **No admin needed:** the manifest requests `asInvoker`. A non-elevated hook cannot send input into an elevated window; that is a Windows rule, not a bug.
 - **Untrusted import:** import rejects files over 5 MB, tolerates malformed JSON, drops invalid button actions with warnings, assigns new ids and unique names, and never overwrites existing profiles.
-- **Errors:** unexpected UI-thread and domain exceptions are written to `%APPDATA%\MouseMaster\error.log` by `AppLog`.
+- **Errors:** unexpected UI-thread and domain exceptions are written to `%APPDATA%\Mouse Manager Pro\error.log` by `AppLog`.
 
 ## Storage
 
-`ConfigStore` saves `%APPDATA%\MouseMaster\config.json` with camelCase JSON: `enabled`, `autoMode`, `activeProfileId`, `manualOverrideProfileId`, `masterHotkey`, `startWithWindows`, `repeatWhileHeld`, `theme`, `language`, `showNotifications`, `profiles[]`. Each profile holds `id`, `name`, `buttons` (number → action), `apps[]`. Writes are best effort and never crash the app.
+`ConfigStore` saves `%APPDATA%\Mouse Manager Pro\config.json` with camelCase JSON: `enabled`, `autoMode`, `activeProfileId`, `manualOverrideProfileId`, `masterHotkey`, `startWithWindows`, `repeatWhileHeld`, `theme`, `language`, `showNotifications`, `profiles[]`. Each profile holds `id`, `name`, `buttons` (number → action), `apps[]`. Writes are best effort and never crash the app.
 
 Export produces a bundle:
 
@@ -92,7 +92,7 @@ Export produces a bundle:
   "format": "MouseMaster.Profiles",
   "version": 1,
   "exportedAt": "2026-12-26T20:00:00Z",
-  "app": "MouseMaster",
+  "app": "Mouse Manager Pro",
   "profiles": [ { "id": "...", "name": "...", "buttons": { ... }, "apps": [] } ]
 }
 ```

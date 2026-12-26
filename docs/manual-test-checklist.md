@@ -1,13 +1,13 @@
 # Manual test checklist (real mouse)
 
-Use this list on a Windows 10 or 11 PC with a mouse that has side buttons, and if possible a tilt wheel and a gaming mouse with extra buttons.
+Use this list on a Windows 11 PC with a mouse that has side buttons, and if possible a tilt wheel and a gaming mouse with extra buttons.
 
 **Before you start**
 
-- Run `dist\MouseMaster.exe` (no admin rights needed).
+- Run `dist\MouseManagerPro.exe` (no admin rights needed).
 - Keep a text editor (Notepad) open in a second window to see the keys that arrive.
 - On the **Test** page, the live tiles show each press and the recent events list shows whether it was handled and which keys were sent.
-- Config is stored in `%APPDATA%\MouseMaster\config.json`. Unexpected errors are written to `%APPDATA%\MouseMaster\error.log`.
+- Config is stored in `%APPDATA%\Mouse Manager Pro\config.json`. Unexpected errors are written to `%APPDATA%\Mouse Manager Pro\error.log`.
 - To start from a clean state: tray icon → **Exit**, then delete or rename `config.json`.
 - To check a hotkey or a macro without side effects, use keys that are safe in Notepad (for example `F13`–`F16` if your keyboard has them, or plain letters).
 
@@ -92,13 +92,13 @@ Tick each box only when the "Expected" result happens.
 
 ## 7. Tray, startup, enable, hotkey
 
-- [ ] **7.1 Tray menu.** Right-click the MouseMaster tray icon.
-  - **Expected:** menu shows Pause/Resume, profiles (radio), Open MouseMaster, Start with Windows?, Exit; current profile is ticked.
+- [ ] **7.1 Tray menu.** Right-click the Mouse Manager Pro tray icon.
+  - **Expected:** menu shows Pause/Resume, profiles (radio), Open Mouse Manager Pro, Start with Windows?, Exit; current profile is ticked.
 - [ ] **7.2 Switch from tray.** Pick another profile from the tray menu.
   - **Expected:** active profile changes (see 6.4 for auto-mode override behaviour).
 - [ ] **7.3 Close to tray.** Click the window ×.
-  - **Expected:** window hides, app keeps running, a tray notification appears (if notifications are on). Tray → **Open MouseMaster** or double-click the tray icon brings it back.
-- [ ] **7.4 Single instance.** Start `dist\MouseMaster.exe` a second time while the app runs.
+  - **Expected:** window hides, app keeps running, a tray notification appears (if notifications are on). Tray → **Open Mouse Manager Pro** or double-click the tray icon brings it back.
+- [ ] **7.4 Single instance.** Start `dist\MouseManagerPro.exe` a second time while the app runs.
   - **Expected:** no second process stays running; the first window is shown in front.
 - [ ] **7.5 Enable toggle.** Turn **Enabled** off in the sidebar (or tray → Disable).
   - **Expected:** mapped buttons act normally (pass through), sidebar shows "Off"; turn back on → mappings return.
@@ -109,7 +109,7 @@ Tick each box only when the "Expected" result happens.
 - [ ] **7.8 Change and clear hotkey.** Settings → **Change** → press `Ctrl+Alt+Shift+P`; test it; then **Clear**; press the old and new hotkeys.
   - **Expected:** new hotkey works, old one stops; after Clear there is no hotkey and the label says so; re-assigning the default works. A conflicting combo shows an error and keeps the old hotkey.
 - [ ] **7.9 Start with Windows.** Turn **Start with Windows** on, open Task Manager → Startup apps (or `regedit` → `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`), then sign out and back in.
-  - **Expected:** `MouseMaster` with `--minimized` appears in the Run key; after sign-in the app runs silently in the tray, window hidden. Turn the toggle off → entry is removed.
+  - **Expected:** `Mouse Manager Pro` with `--minimized` appears in the Run key; after sign-in the app runs silently in the tray, window hidden. Turn the toggle off → entry is removed.
 
 ## 8. Theme, language, settings, about
 
@@ -120,7 +120,7 @@ Tick each box only when the "Expected" result happens.
 - [ ] **8.3 Persistence.** Change theme, language, a profile; quit from the tray and start again.
   - **Expected:** all changes are kept (`config.json` updated).
 - [ ] **8.4 Open folder.** Settings → **Open folder**.
-  - **Expected:** Explorer opens `%APPDATA%\MouseMaster`.
+  - **Expected:** Explorer opens `%APPDATA%\Mouse Manager Pro`.
 - [ ] **8.5 Reset all settings.** Settings → **Reset all settings** → confirm.
   - **Expected:** defaults return (Default + Browser profiles, dark/system theme, English, `Ctrl+Alt+M`).
 - [ ] **8.6 About page.** Open About.
@@ -141,7 +141,7 @@ Tick each box only when the "Expected" result happens.
   - **Expected:** the keys are released immediately; the PC keyboard is not stuck (type in Notepad to confirm).
 - [ ] **10.2 No stuck keys on disable.** Hold the button, then disable via tray/sidebar.
   - **Expected:** keys released.
-- [ ] **10.3 No double-firing.** With the app running, inject a synthetic click with another tool (for example AutoHotkey `Click`), or click normally inside MouseMaster's own window.
+- [ ] **10.3 No double-firing.** With the app running, inject a synthetic click with another tool (for example AutoHotkey `Click`), or click normally inside Mouse Manager Pro's own window.
   - **Expected:** left-click is never remapped; injected mouse button events are ignored by the engine (Test page does not show them as handled).
 - [ ] **10.4 Exit releases keys.** Hold the mapped button, then tray → Exit (confirm).
   - **Expected:** keys released, process exits, buttons work normally after exit.
@@ -152,11 +152,11 @@ Tick each box only when the "Expected" result happens.
 
 ## 11. Packaging
 
-- [ ] **11.1 Fresh PC / no .NET.** Copy only `dist\MouseMaster.exe` to a Windows 10 or 11 machine without .NET 8 installed and run it.
+- [ ] **11.1 Fresh PC / no .NET.** Copy only `dist\MouseManagerPro.exe` to a Windows 11 machine without .NET 8 installed and run it.
   - **Expected:** the app starts. File size is about 66 MB.
 - [ ] **11.2 No admin.** Run it as a standard user.
   - **Expected:** everything above works except sending keys into elevated windows (10.5).
-- [ ] **11.3 Error log.** (Optional) If something goes wrong, check `%APPDATA%\MouseMaster\error.log`; it should be absent or contain only real errors.
+- [ ] **11.3 Error log.** (Optional) If something goes wrong, check `%APPDATA%\Mouse Manager Pro\error.log`; it should be absent or contain only real errors.
 
 ## Result record
 

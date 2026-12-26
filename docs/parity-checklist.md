@@ -1,10 +1,10 @@
-# Parity checklist — Mouse Manager, Advanced Mouse Manager, MouseMaster
+# Parity checklist — Mouse Manager, Advanced Mouse Manager, Mouse Manager Pro
 
 Sources studied:
 
 - **Mouse Manager** (free, v2.2, Unlicense): full VB.NET source in `references/mouse-manager-original/` (gitignored study copy). Studied for behaviour only.
 - **Advanced Mouse Manager** (paid, v3.0, proprietary): only `README.md` and `LICENSE` are public in `references/advanced-mouse-manager-original/`; no source exists publicly. Its feature list below comes from the public README and the project brief. **No code from the paid app was copied.**
-- **MouseMaster**: this repository.
+- **Mouse Manager Pro**: this repository.
 
 Status legend:
 
@@ -16,7 +16,7 @@ Status legend:
 
 ## Side-by-side
 
-| Feature | Mouse Manager (free 2.2) | Advanced Mouse Manager (paid 3.0) | MouseMaster | Status |
+| Feature | Mouse Manager (free 2.2) | Advanced Mouse Manager (paid 3.0) | Mouse Manager Pro | Status |
 | --- | --- | --- | --- | --- |
 | Map 4th and 5th mouse buttons to keys | Yes — text fields for button 4 and 5, key names such as `PageUp`, `Disabled`, `Mouse_XButton2` | Yes | Yes — Buttons page, shortcut recorder, hold or tap | ✅ Verified (UI + unit tests); physical X1/X2 press end-to-end: 🖱 |
 | Map the wheel click (3rd button) | No | Yes | Yes — button 3, any action | ✅ UI + engine unit tests; physical press: 🖱 |
@@ -47,13 +47,13 @@ Status legend:
 | Single self-contained exe, no admin | .NET Framework 4.0, Authenticode signature check in the original | .NET Framework 4.0 | 🎁 .NET 8, self-contained `win-x64` single file, `asInvoker`, no signature requirement | ✅ Built and launched |
 | Robust input handling | `keybd_event` + timers | Unknown | 🎁 `SendInput`, injected input ignored (`LLMHF_INJECTED`), `ReleaseAll` on pause/disable, hook retry, error log | ✅ Integration tests 1–9 |
 | Settings and about pages | Options dialog with tabs | Options dialog | 🎁 Settings (theme, language, startup, notifications, repeat, hotkey, data folder) and About page | ✅ UI verified |
-| Uninstall / config location | Registry / AppData | AppData | 🎁 Plain JSON at `%APPDATA%\MouseMaster\config.json`, delete the exe to remove | ✅ File inspected |
+| Uninstall / config location | Registry / AppData | AppData | 🎁 Plain JSON at `%APPDATA%\Mouse Manager Pro\config.json`, delete the exe to remove | ✅ File inspected |
 
 ## Notes on the originals (from the study copy)
 
 - Free Mouse Manager stores button 4/5 strings and treats the literal value `Disabled` as "do nothing"; its profile list is a set of button-pair presets, **not** per-application switching.
-- Free Mouse Manager holds keys with `keybd_event` while the button is down and uses timers based on the system keyboard delay to repeat; it also runs an Authenticode `WinVerifyTrust` check at startup. MouseMaster does none of that: it uses `SendInput`, ignores injected input, and has no signature requirement.
-- Free Mouse Manager's README lists `WinVerifyTrust`, `SetWindowsHookEx`, `CallNextHookEx`, `UnhookWindowsHookEx` and `keybd_event` as its API calls. MouseMaster uses `SetWindowsHookEx` (only for `WH_MOUSE_LL`, the mouse hook the feature needs), `CallNextHookEx`, `UnhookWindowsHookEx`, `RegisterRawInputDevices` / `GetRawInputData` / `HidP_GetUsages`, and `SendInput`.
+- Free Mouse Manager holds keys with `keybd_event` while the button is down and uses timers based on the system keyboard delay to repeat; it also runs an Authenticode `WinVerifyTrust` check at startup. Mouse Manager Pro does none of that: it uses `SendInput`, ignores injected input, and has no signature requirement.
+- Free Mouse Manager's README lists `WinVerifyTrust`, `SetWindowsHookEx`, `CallNextHookEx`, `UnhookWindowsHookEx` and `keybd_event` as its API calls. Mouse Manager Pro uses `SetWindowsHookEx` (only for `WH_MOUSE_LL`, the mouse hook the feature needs), `CallNextHookEx`, `UnhookWindowsHookEx`, `RegisterRawInputDevices` / `GetRawInputData` / `HidP_GetUsages`, and `SendInput`.
 
 ## Gaps and open items
 

@@ -12,8 +12,8 @@ Critic: fresh sub-agent, read the repository only, ran the unit tests (98/98
 passed), did not run the integration runner and changed no files.
 
 Gap: Mapping editor could only edit the effective profile, and in auto mode a
-linked profile can never be effective while the MouseMaster window is in front
-(focusing MouseMaster is a foreground change, so the manual override is dropped
+linked profile can never be effective while the Mouse Manager Pro window is in front
+(focusing Mouse Manager Pro is a foreground change, so the manual override is dropped
 before the user can press anything). The only workaround was "Use as default",
 which silently changes another setting.
 
@@ -58,12 +58,12 @@ keyboard during the run: the integration runner's keyboard recorder counted
 real (non-injected) key events, so tests 3, 5 and 6 failed with extra events
 from the user's typing (e.g. `46v,46^`). The engine itself was not at fault.
 
-Fix: `TestKeyHook` now records only injected key events (what MouseMaster sends
+Fix: `TestKeyHook` now records only injected key events (what Mouse Manager Pro sends
 with SendInput, which is exactly what the tests assert); real keyboard input is
 ignored. Reran the runner twice: 9/9 passed both times.
 
 Tests: 100/100 unit tests; 9/9 integration tests pass. App rebuilt and
-republished: dist\MouseMaster.exe (2026-12-26 21:45, 66,042,109 bytes).
+republished: dist\MouseManagerPro.exe (2026-12-26 21:45, 66,042,109 bytes).
 Verified on screen after the fixes: Buttons page shows the "Editing profile"
 pill with the profile picker affordance; Profiles, Test, Settings and About
 pages were re-checked in light theme and German.
