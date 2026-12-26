@@ -18,7 +18,7 @@ public enum PageId
 /// <summary>Borderless main window with a custom sidebar, custom title strip and animated page changes.</summary>
 public sealed class MainForm : Form
 {
-    private const int SidebarWidth = 232;
+    private const int SidebarWidth = 240;
     private const int TitleHeight = 44;
     private const int ResizeEdge = 6;
 
@@ -45,7 +45,7 @@ public sealed class MainForm : Form
         _startMinimized = startMinimized;
         _appIcon = LoadAppIcon();
 
-        Text = "MouseMaster";
+        Text = "Mouse Manager Pro";
         Icon = _appIcon;
         FormBorderStyle = FormBorderStyle.None;
         StartPosition = FormStartPosition.CenterScreen;
@@ -605,7 +605,7 @@ public sealed class SidebarPanel : Panel
         Ui.FillRound(g, Color.FromArgb(0x06, 0x12, 0x2B), new RectangleF(20 + 12.5f, 26 + 7f, 15f, 26f), 7.5f);
         Ui.FillRound(g, pal.Accent, new RectangleF(20 + 18f, 26 + 11f, 4f, 8.5f), 2f);
 
-        Ui.Text(g, L.T("app.name"), Ui.Font(17.5f, FontStyle.Bold), pal.Text, 70, 27, Width - 78, 22);
+        Ui.Text(g, L.T("app.name"), Ui.Font(16.5f, FontStyle.Bold), pal.Text, 70, 27, Width - 76, 22, TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding | TextFormatFlags.EndEllipsis);
         Ui.Text(g, L.T("app.tagline"), Ui.Caption, pal.Muted, 70, 49, Width - 78, 16);
 
         // status card

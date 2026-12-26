@@ -3,7 +3,7 @@ namespace MouseMaster.App;
 /// <summary>Writes unexpected errors to a small log file. Never throws.</summary>
 public static class AppLog
 {
-    private static string Folder => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "MouseMaster");
+    private static string Folder => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Mouse Manager Pro");
 
     public static string FilePath => Path.Combine(Folder, "error.log");
 

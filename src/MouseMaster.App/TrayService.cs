@@ -22,7 +22,7 @@ public sealed class TrayService : IDisposable
             Icon = icon,
             Visible = true,
             ContextMenuStrip = _menu,
-            Text = "MouseMaster",
+            Text = L.T("app.name"),
         };
         _icon.DoubleClick += (_, _) => _controller.RequestShow();
         _icon.MouseClick += (_, e) => { if (e.Button == MouseButtons.Left) _controller.RequestShow(); };
@@ -105,7 +105,7 @@ public sealed class TrayService : IDisposable
         var c = _controller;
         var status = !c.Config.Enabled ? L.T("status.off") : c.IsPaused ? L.T("status.paused") : L.T("status.active");
         var name = c.EffectiveProfile?.Name ?? "";
-        var text = $"MouseMaster · {status}" + (name.Length > 0 && c.Config.Enabled ? $" · {name}" : "");
+        var text = $"{L.T("app.name")} · {status}" + (name.Length > 0 && c.Config.Enabled ? $" · {name}" : "");
         if (text.Length > 62) text = text[..62];
         try { _icon.Text = text; } catch { /* ignore */ }
     }
@@ -114,7 +114,7 @@ public sealed class TrayService : IDisposable
     {
         try
         {
-            _icon.BalloonTipTitle = "MouseMaster";
+            _icon.BalloonTipTitle = L.T("app.name");
             _icon.BalloonTipText = text;
             _icon.ShowBalloonTip(2200);
         }
