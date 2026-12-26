@@ -1,0 +1,26 @@
+# Build output
+bin/
+obj/
+dist/
+*.user
+*.suo
+.vs/
+
+# References: third-party study material (not part of MouseMaster)
+references/
+
+# Skill clones (installed locally on demand)
+.agents/skills/
+
+# Test / tool artifacts
+TestResults/
+*.trx
+coverage/
+tools/IconGen/bin/
+tools/IconGen/obj/
+temp/
+*.log
+
+# OS
+Thumbs.db
+.DS_Store
