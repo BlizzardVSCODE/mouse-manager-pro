@@ -34,12 +34,16 @@ public static class ProfileResolver
 
     /// <summary>
     /// Call when the foreground process changes. Clears the manual override so auto mode can take over again.
-    /// Returns true when an override was cleared.
+    /// Returns true when an override was cleared. Changes to <paramref name="ignoreProcess"/> (the remapper's own
+    /// process, e.g. while the user is editing its window) never clear the override.
     /// </summary>
-    public static bool OnForegroundChanged(AppConfig config, string? oldProcess, string? newProcess)
+    public static bool OnForegroundChanged(AppConfig config, string? oldProcess, string? newProcess, string? ignoreProcess = null)
     {
         if (config == null) return false;
-        if (string.Equals(AppMatcher.Normalize(oldProcess), AppMatcher.Normalize(newProcess), StringComparison.Ordinal))
+        var next = AppMatcher.Normalize(newProcess);
+        if (string.Equals(AppMatcher.Normalize(oldProcess), next, StringComparison.Ordinal))
+            return false;
+        if (!string.IsNullOrEmpty(ignoreProcess) && string.Equals(next, AppMatcher.Normalize(ignoreProcess), StringComparison.Ordinal))
             return false;
         if (config.ManualOverrideProfileId == null) return false;
         config.ManualOverrideProfileId = null;

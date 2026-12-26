@@ -32,6 +32,7 @@ public sealed class AppController : IDisposable
     public string DataDirectory { get; }
     public bool IsPaused { get; private set; }
     public string? HookError { get; private set; }
+    public string? LoadWarning { get; private set; }
     public bool HookRunning => _host?.IsRunning == true;
     public bool RawInputRegistered => _host?.RawInputRegistered == true;
     public int RawDeviceCount => _host?.RawDeviceCount ?? 0;
@@ -58,7 +59,8 @@ public sealed class AppController : IDisposable
     {
         _window = windowHandle;
         _ui = SynchronizationContext.Current;
-        Config = ConfigStore.Load(ConfigPath, out _);
+        Config = ConfigStore.Load(ConfigPath, out var loadWarning);
+        LoadWarning = loadWarning;
         Config.Normalize();
         Config.StartWithWindows = StartupManager.IsEnabled();
         Config.ManualOverrideProfileId = null;
@@ -107,7 +109,7 @@ public sealed class AppController : IDisposable
         {
             var overrideCleared = false;
             if (!initial && !string.Equals(AppMatcher.Normalize(_foreground), AppMatcher.Normalize(fg), StringComparison.Ordinal))
-                overrideCleared = ProfileResolver.OnForegroundChanged(Config, _foreground, fg);
+                overrideCleared = ProfileResolver.OnForegroundChanged(Config, _foreground, fg, OwnProcessName);
 
             _foreground = fg;
             _effectiveProfile = ProfileResolver.Resolve(Config, fg);
@@ -336,8 +338,11 @@ public sealed class AppController : IDisposable
         RaiseConfigChanged();
     }
 
+    private static readonly string OwnProcessName = System.Diagnostics.Process.GetCurrentProcess().ProcessName;
+
     public void ResetAll()
     {
+        IsPaused = false;
         _engine.ReleaseAll();
         var startWithWindows = StartupManager.IsEnabled();
         var fresh = AppConfig.CreateDefault();

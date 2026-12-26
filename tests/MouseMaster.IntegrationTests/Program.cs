@@ -261,7 +261,10 @@ internal static class Program
     }
 }
 
-/// <summary>Low-level keyboard hook that records every key event, injected ones included.</summary>
+/// <summary>
+/// Low-level keyboard hook that records injected key events (what MouseMaster sends with SendInput).
+/// Real keyboard input by the person at the PC is ignored so it cannot disturb the test.
+/// </summary>
 internal sealed class TestKeyHook : IDisposable
 {
     public readonly record struct KeyEvent(int Vk, bool IsDown, bool Injected);
@@ -313,6 +316,7 @@ internal sealed class TestKeyHook : IDisposable
             var data = Marshal.PtrToStructure<NativeMethods.KBDLLHOOKSTRUCT>(lParam);
             var msg = wParam.ToInt32();
             var injected = (data.flags & NativeMethods.LLKHF_INJECTED) != 0;
+            if (!injected) return NativeMethods.CallNextHookEx(_hook, nCode, wParam, lParam);
             if (msg is NativeMethods.WM_KEYDOWN or NativeMethods.WM_SYSKEYDOWN)
                 _events.Enqueue(new KeyEvent((int)data.vkCode, true, injected));
             else if (msg is NativeMethods.WM_KEYUP or NativeMethods.WM_SYSKEYUP)

@@ -150,4 +150,25 @@ public class StorageTests : IDisposable
         Assert.Equal("Ctrl+C", result.Added[0].ActionFor(4).Keys);
         Assert.Equal(ActionKind.None, result.Added[0].ActionFor(5).Kind);
     }
+
+    [Fact]
+    public void Explicit_empty_master_hotkey_survives_a_round_trip()
+    {
+        var cfg = AppConfig.CreateDefault();
+        cfg.MasterHotkey = "";
+        cfg.Normalize();
+        Assert.Equal("", cfg.MasterHotkey);
+
+        var path = Path.Combine(_dir, "config.json");
+        ConfigStore.Save(path, cfg);
+        var loaded = ConfigStore.Load(path, out var warning);
+        Assert.Null(warning);
+        Assert.Equal("", loaded.MasterHotkey);
+
+        // A missing value still falls back to the default.
+        var missing = new AppConfig();
+        missing.MasterHotkey = null!;
+        missing.Normalize();
+        Assert.Equal("Ctrl+Alt+M", missing.MasterHotkey);
+    }
 }

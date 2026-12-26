@@ -290,6 +290,14 @@ public static class L
         ["error.title"] = "MouseMaster",
         ["error.hookFailed"] = "MouseMaster could not install the mouse hook: {0}",
         ["error.hookFailedHint"] = "Another app may use too many hooks, or the desktop is locked. Click Resume to retry.",
+        ["error.configResetTitle"] = "Settings were reset",
+        ["error.configReset"] = "MouseMaster could not read the config file. The file was backed up and the app started with default settings.",
+        ["mapping.editProfile"] = "Editing profile",
+        ["mapping.chooseProfile"] = "Choose a profile to edit",
+        ["mapping.chooseProfileHint"] = "Changes on this page are saved to the selected profile. Linked apps still switch profiles automatically.",
+        ["mapping.activeTag"] = "active",
+        ["mapping.recordStatus"] = "{0} steps · {1:0.0}s · F12 stops and keeps, Esc cancels",
+        ["common.select"] = "Select",
         ["error.unexpected"] = "Something went wrong: {0}",
     };
 
@@ -564,6 +572,14 @@ public static class L
         ["error.title"] = "MouseMaster",
         ["error.hookFailed"] = "MouseMaster konnte den Maus-Hook nicht installieren: {0}",
         ["error.hookFailedHint"] = "Vielleicht nutzt eine andere App zu viele Hooks, oder der Desktop ist gesperrt. Klicke auf Fortsetzen, um es erneut zu versuchen.",
+        ["error.configResetTitle"] = "Einstellungen zurückgesetzt",
+        ["error.configReset"] = "MouseMaster konnte die Konfigurationsdatei nicht lesen. Die Datei wurde gesichert und die App mit Standardwerten gestartet.",
+        ["mapping.editProfile"] = "Profil bearbeiten",
+        ["mapping.chooseProfile"] = "Profil zum Bearbeiten wählen",
+        ["mapping.chooseProfileHint"] = "Änderungen auf dieser Seite werden im gewählten Profil gespeichert. Verknüpfte Apps wechseln das Profil weiterhin automatisch.",
+        ["mapping.activeTag"] = "aktiv",
+        ["mapping.recordStatus"] = "{0} Schritte · {1:0.0}s · F12 stoppt und übernimmt, Esc bricht ab",
+        ["common.select"] = "Auswählen",
         ["error.unexpected"] = "Etwas ist schiefgelaufen: {0}",
     };
 

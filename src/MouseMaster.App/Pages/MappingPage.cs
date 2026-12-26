@@ -47,6 +47,12 @@ public sealed class MappingPage : PageBase
     private readonly Label _noProfileLabel;
     private int _listScroll;
     private int _hoverRow = -1;
+    private string? _editProfileId;
+    private bool _pillHover;
+    private RectangleF _pillRect;
+
+    /// <summary>The profile this page edits: the one picked in the header, or the active profile.</summary>
+    private Profile? EditingProfile => Controller.Config.FindProfile(_editProfileId) ?? Controller.EffectiveProfile;
 
     public MappingPage(AppController controller) : base(controller)
     {
@@ -146,6 +152,12 @@ public sealed class MappingPage : PageBase
     private void OnStatusChanged()
     {
         if (IsDisposed) return;
+        if (_editProfileId != null)
+        {
+            if (Controller.Config.FindProfile(_editProfileId) == null) { _editProfileId = null; Reload(); }
+            else UpdateEnabledState();
+            return;
+        }
         var effective = Controller.EffectiveProfile;
         var key = effective?.Id + "|" + effective?.Buttons.Count;
         if (key != _loadedProfileKey) Reload();
@@ -157,9 +169,10 @@ public sealed class MappingPage : PageBase
     public override void Reload()
     {
         if (IsDisposed) return;
+        if (_editProfileId != null && Controller.Config.FindProfile(_editProfileId) == null) _editProfileId = null;
         var effective = Controller.EffectiveProfile;
-        _loadedProfileKey = effective?.Id + "|" + effective?.Buttons.Count;
-        if (effective != null && effective.ActionFor(_selected).Kind == ActionKind.None && !_rows.Any(r => r.Button == _selected))
+        _loadedProfileKey = (EditingProfile?.Id) + "|" + (EditingProfile?.Buttons.Count);
+        if (effective == null && EditingProfile == null && !_rows.Any(r => r.Button == _selected))
         {
             _selected = ButtonCatalog.X1;
         }
@@ -193,7 +206,7 @@ public sealed class MappingPage : PageBase
 
     private void LoadDraft()
     {
-        var profile = Controller.EffectiveProfile;
+        var profile = EditingProfile;
         _draft = profile?.ActionFor(_selected).Clone() ?? ButtonAction.None();
         _error = null;
     }
@@ -201,7 +214,7 @@ public sealed class MappingPage : PageBase
     private void RefreshDraftUi()
     {
         var pal = Theme.Current;
-        var enabled = Controller.EffectiveProfile != null;
+        var enabled = EditingProfile != null;
 
         // Mode segmented
         var modeIndex = _draft.Kind switch
@@ -384,7 +397,7 @@ public sealed class MappingPage : PageBase
 
     private void ApplyDraft()
     {
-        var profile = Controller.EffectiveProfile;
+        var profile = EditingProfile;
         if (profile == null) return;
         if (_draft.Kind == ActionKind.Combo && string.IsNullOrWhiteSpace(_draft.Keys))
         {
@@ -400,6 +413,7 @@ public sealed class MappingPage : PageBase
             return;
         }
         profile.SetAction(_selected, _draft.Kind == ActionKind.None ? ButtonAction.None() : _draft.Clone());
+        _loadedProfileKey = profile.Id + "|" + profile.Buttons.Count;
         _error = null;
         Controller.ProfileEdited();
         Controller.Notify(L.T("mapping.applied"));
@@ -407,7 +421,7 @@ public sealed class MappingPage : PageBase
 
     private void UpdateEnabledState()
     {
-        var enabled = Controller.EffectiveProfile != null;
+        var enabled = EditingProfile != null;
         _noProfileLabel.Visible = !enabled;
         _editor.Enabled = enabled;
         foreach (Control c in _editor.Controls) c.Enabled = enabled;
@@ -530,14 +544,16 @@ public sealed class MappingPage : PageBase
     {
         base.OnMouseMove(e);
         var row = HitTestRow(e.Location);
-        if (row != _hoverRow) { _hoverRow = row; Invalidate(); }
-        Cursor = row >= 0 ? Cursors.Hand : Cursors.Default;
+        var pill = _pillRect.Contains(e.Location);
+        if (row != _hoverRow || pill != _pillHover) { _hoverRow = row; _pillHover = pill; Invalidate(); }
+        Cursor = row >= 0 || pill ? Cursors.Hand : Cursors.Default;
     }
 
     protected override void OnMouseLeave(EventArgs e)
     {
         base.OnMouseLeave(e);
         _hoverRow = -1;
+        _pillHover = false;
         Invalidate();
     }
 
@@ -557,6 +573,7 @@ public sealed class MappingPage : PageBase
     {
         base.OnMouseDown(e);
         if (e.Button != MouseButtons.Left) return;
+        if (_pillRect.Contains(e.Location)) { PickProfile(); return; }
         var button = HitTestRow(e.Location);
         if (button >= 0 && button != _selected)
         {
@@ -567,6 +584,24 @@ public sealed class MappingPage : PageBase
             EnsureSelectedVisible();
             Invalidate();
         }
+    }
+
+    private void PickProfile()
+    {
+        var profiles = Controller.Config.Profiles;
+        var effectiveId = Controller.EffectiveProfile?.Id;
+        var items = profiles.Select(p => (p.Name, (string?)(p.Id == effectiveId ? L.T("mapping.activeTag") + " · " + p.Summary(3) : p.Summary(3)))).ToList();
+        var current = EditingProfile;
+        var sel = current == null ? 0 : Math.Max(0, profiles.IndexOf(current));
+        using var dlg = new ChoiceDialog(Controller, L.T("mapping.chooseProfile"), L.T("mapping.chooseProfileHint"), items, sel);
+        if (dlg.ShowDialog(Controller.FindOwner()) != DialogResult.OK) return;
+        if (dlg.SelectedIndex < 0 || dlg.SelectedIndex >= profiles.Count) return;
+        var chosen = profiles[dlg.SelectedIndex];
+        _editProfileId = chosen.Id == effectiveId ? null : chosen.Id;
+        LoadDraft();
+        _error = null;
+        RefreshDraftUi();
+        Invalidate();
     }
 
     private void EnsureSelectedVisible()
@@ -590,14 +625,17 @@ public sealed class MappingPage : PageBase
         var top = PaintHeader(g, L.T("mapping.title"), L.T("mapping.subtitle"));
 
         // Profile pill on the right of the header
-        var profile = Controller.EffectiveProfile;
-        var pillText = L.T("mapping.activeProfile") + ": " + (profile?.Name ?? "—");
-        var pillW = Math.Max(120, Ui.Measure(pillText, Ui.SmallSemi).Width + 46);
+        var profile = EditingProfile;
+        var active = Controller.EffectiveProfile;
+        var pillText = L.T("mapping.editProfile") + ": " + (profile?.Name ?? "—");
+        var pillW = Math.Min(ContentW - 300, Math.Max(140, Ui.Measure(pillText, Ui.SmallSemi).Width + 64));
         var pill = new RectangleF(ListX + ContentW - pillW, 38, pillW, 32);
-        Ui.FillRound(g, pal.Surface2, pill, 16);
-        Ui.StrokeRound(g, pal.Border, 1f, pill, 16);
-        using (var dot = new SolidBrush(profile != null ? pal.Primary : pal.Muted)) g.FillEllipse(dot, pill.X + 13, pill.Y + 12, 8, 8);
-        Ui.Text(g, pillText, Ui.SmallSemi, pal.Text, new Rectangle((int)pill.X + 27, (int)pill.Y, (int)pill.Width - 34, (int)pill.Height), TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding | TextFormatFlags.EndEllipsis);
+        _pillRect = pill;
+        Ui.FillRound(g, _pillHover ? Theme.Blend(pal.Surface2, pal.Hover, 0.5f) : pal.Surface2, pill, 16);
+        Ui.StrokeRound(g, _pillHover ? Theme.Alpha(pal.Primary, 140) : pal.Border, 1f, pill, 16);
+        using (var dot = new SolidBrush(profile != null ? (profile == active ? pal.Primary : pal.Muted) : pal.Muted)) g.FillEllipse(dot, pill.X + 13, pill.Y + 12, 8, 8);
+        Ui.Text(g, pillText, Ui.SmallSemi, pal.Text, new Rectangle((int)pill.X + 27, (int)pill.Y, (int)pill.Width - 58, (int)pill.Height), TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding | TextFormatFlags.EndEllipsis);
+        IconPainter.Draw(g, IconKind.ArrowDown, new RectangleF(pill.Right - 26, pill.Y + 11, 10, 10), _pillHover ? pal.Text : pal.Muted, 1.7f);
 
         // Left list with clipping
         g.SetClip(new Rectangle(ListX - 6, ListTop, ListW + 12, ListHeight));
@@ -625,7 +663,7 @@ public sealed class MappingPage : PageBase
 
     private void DrawButtonCard(Graphics g, Palette pal, int button, RectangleF rect)
     {
-        var profile = Controller.EffectiveProfile;
+        var profile = EditingProfile;
         var action = profile?.ActionFor(button) ?? ButtonAction.None();
         var selected = button == _selected;
         var hover = button == _hoverRow;
