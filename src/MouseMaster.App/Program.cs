@@ -1,0 +1,72 @@
+using MouseMaster.App;
+
+namespace MouseMaster.App;
+
+internal static class Program
+{
+    private const string MutexName = @"Local\MouseMaster.SingleInstance";
+    private const string ShowEventName = @"Local\MouseMaster.ShowWindow";
+
+    [STAThread]
+    private static void Main(string[] args)
+    {
+        using var mutex = new Mutex(true, MutexName, out var isNew);
+        if (!isNew)
+        {
+            // A second start only asks the running instance to show its window.
+            try
+            {
+                using var ev = EventWaitHandle.OpenExisting(ShowEventName);
+                ev.Set();
+            }
+            catch { /* the first instance is still starting */ }
+            return;
+        }
+
+        using var showEvent = new EventWaitHandle(false, EventResetMode.AutoReset, ShowEventName);
+        Application.SetHighDpiMode(HighDpiMode.SystemAware);
+        Application.EnableVisualStyles();
+        Application.SetCompatibleTextRenderingDefault(false);
+        Application.SetDefaultFont(Ui.Font(14.5f));
+
+        // Never die silently: log unexpected errors next to the config file.
+        Application.ThreadException += (_, e) => AppLog.Write("ThreadException", e.Exception);
+        AppDomain.CurrentDomain.UnhandledException += (_, e) => AppLog.Write("UnhandledException", e.ExceptionObject as Exception);
+
+        var minimized = args.Any(a => a.Equals("--minimized", StringComparison.OrdinalIgnoreCase) || a.Equals("-minimized", StringComparison.OrdinalIgnoreCase));
+        var controller = new AppController();
+        using var form = new MainForm(controller, minimized);
+
+        var showThread = new Thread(() =>
+        {
+            while (true)
+            {
+                try
+                {
+                    if (!showEvent.WaitOne()) continue;
+                }
+                catch
+                {
+                    return;
+                }
+                try
+                {
+                    if (form.IsHandleCreated && !form.IsDisposed)
+                        form.BeginInvoke(new Action(() =>
+                        {
+                            try { form.ShowFromTrayPublic(); }
+                            catch (Exception ex) { AppLog.Write("ShowFromTray", ex); }
+                        }));
+                }
+                catch { /* form is closing */ }
+            }
+        })
+        {
+            IsBackground = true,
+            Name = "MouseMaster.ShowSignal",
+        };
+        showThread.Start();
+
+        Application.Run(form);
+    }
+}
