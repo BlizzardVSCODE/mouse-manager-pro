@@ -61,6 +61,23 @@ public class ProfileResolverTests
     }
 
     [Fact]
+    public void Manual_override_survives_switching_to_the_remapper_own_window()
+    {
+        var cfg = ConfigWithApps();
+        ProfileResolver.SelectManually(cfg, "default");
+
+        // Opening the MouseMaster window must not drop the manual override.
+        Assert.False(ProfileResolver.OnForegroundChanged(cfg, "chrome.exe", "MouseMaster.exe", "mousemaster"));
+        Assert.Equal("default", cfg.ManualOverrideProfileId);
+        Assert.False(ProfileResolver.OnForegroundChanged(cfg, "MouseMaster.exe", "MouseMaster", "mousemaster"));
+        Assert.Equal("default", cfg.ManualOverrideProfileId);
+
+        // Switching to any other app still clears it.
+        Assert.True(ProfileResolver.OnForegroundChanged(cfg, "MouseMaster.exe", "notepad.exe", "mousemaster"));
+        Assert.Null(cfg.ManualOverrideProfileId);
+    }
+
+    [Fact]
     public void Manual_mode_ignores_app_links()
     {
         var cfg = ConfigWithApps();

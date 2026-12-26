@@ -94,7 +94,8 @@ public sealed class AppConfig
         if (!string.IsNullOrWhiteSpace(ManualOverrideProfileId) && Profiles.All(p => !string.Equals(p.Id, ManualOverrideProfileId, StringComparison.OrdinalIgnoreCase)))
             ManualOverrideProfileId = null;
 
-        if (string.IsNullOrWhiteSpace(MasterHotkey)) MasterHotkey = "Ctrl+Alt+M";
+        // Only a missing (null) value falls back to the default. An explicit empty string means "no hotkey".
+        MasterHotkey = MasterHotkey == null ? "Ctrl+Alt+M" : MasterHotkey.Trim();
         if (Theme is not ("system" or "dark" or "light")) Theme = "system";
         if (Language is not ("en" or "de")) Language = "en";
     }
