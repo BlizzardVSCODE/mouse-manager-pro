@@ -196,18 +196,18 @@ if ($unitTotalForRate -gt 0) { $passRate = [math]::Round(100.0 * $passedForRate 
 
 $nr = 'needs-real-mouse'
 $features = @(
-    [ordered]@{ id = 'engine'; name = 'Robust WH_MOUSE_LL hook + SendInput engine'; status = 'verified'; note = 'Integration run: hook install, swallow, held keys, release-all, restart. Ignores injected input.' },
-    [ordered]@{ id = 'mapping'; name = 'Map any button to a key, combo, media key or sequence'; status = $nr; note = 'Combo and sequence verified with injected mouse input (F9-F16). Physical side buttons need a real mouse.' },
-    [ordered]@{ id = 'disable'; name = 'Disable a button (swallow, send nothing)'; status = 'verified'; note = 'Integration test 3: button swallowed, no keys sent.' },
-    [ordered]@{ id = 'profiles'; name = 'Profiles: add, rename, duplicate, delete, import/export JSON'; status = 'verified'; note = 'Profile logic and JSON transfer covered by unit tests; page renders in the app.' },
-    [ordered]@{ id = 'per-app'; name = 'Per-app profiles with auto mode and manual override'; status = $nr; note = 'Matcher and resolver unit tested. Real foreground app switching and override need a real check.' },
-    [ordered]@{ id = 'tray'; name = 'Tray icon, tray menu, start with Windows, enable toggle'; status = $nr; note = 'Tray icon created on launch. Menu clicks, startup toggle and enable switch were not exercised automatically.' },
-    [ordered]@{ id = 'hotkey'; name = 'Master hotkey and pause'; status = $nr; note = 'Ctrl+Alt+M registered at startup. Pressing it in a real session is a manual check.' },
-    [ordered]@{ id = 'macro'; name = 'Macro editor: keys, combos, delays, repeat, record from keyboard'; status = $nr; note = 'Editor and recorder dialog implemented. Recording real keystrokes is a manual check.' },
-    [ordered]@{ id = 'wheel'; name = 'Scroll wheel and tilt actions'; status = $nr; note = 'Wheel notch sequence verified with injected input. Tilt wheel needs a real mouse.' },
-    [ordered]@{ id = 'i18n'; name = 'English and German, settings page, about page'; status = 'verified'; note = 'Seen live: EN and DE switch at runtime, light and dark theme switch at runtime, config saved.' },
-    [ordered]@{ id = 'test-page'; name = 'Live test page (buttons pressed and keys sent)'; status = 'verified'; note = 'Seen live: wheel events listed with pass-through result and click counters.' },
-    [ordered]@{ id = 'build'; name = 'Single self-contained .NET 8 exe in dist + automated tests'; status = 'verified'; note = 'dist\MouseManagerPro.exe published (win-x64, single file). 100 unit tests + 9 integration tests pass.' }
+    [ordered]@{ id = 'engine'; name = 'Mouse hook (WH_MOUSE_LL) and key sender (SendInput)'; status = 'verified'; note = 'Integration run covers hook install, swallow, held keys, release-all and restart. Injected input is ignored.' },
+    [ordered]@{ id = 'mapping'; name = 'Map a button to a key, combo, media key or sequence'; status = $nr; note = 'Combos and sequences pass with injected mouse input (F9 to F16). Side buttons still need a real mouse.' },
+    [ordered]@{ id = 'disable'; name = 'Disable a button (swallow it, send nothing)'; status = 'verified'; note = 'Integration test 3: the button is swallowed and no keys are sent.' },
+    [ordered]@{ id = 'profiles'; name = 'Profiles: add, rename, duplicate, delete, import and export JSON'; status = 'verified'; note = 'Profile logic and JSON transfer are covered by unit tests. The page renders in the app.' },
+    [ordered]@{ id = 'per-app'; name = 'Per-app profiles with auto mode and manual override'; status = $nr; note = 'Matcher and resolver are unit tested. Switching real apps and the override still need a real check.' },
+    [ordered]@{ id = 'tray'; name = 'Tray icon and menu, start with Windows, enable switch'; status = $nr; note = 'The tray icon is created on launch. Menu clicks, startup toggle and the enable switch were not exercised by a test.' },
+    [ordered]@{ id = 'hotkey'; name = 'Master hotkey and pause'; status = $nr; note = 'Ctrl+Alt+M is registered at startup. Pressing it in a real session is a manual check.' },
+    [ordered]@{ id = 'macro'; name = 'Macro editor: keys, combos, delays, repeat, record from keyboard'; status = $nr; note = 'Editor and recorder dialog are in place. Recording real keystrokes is a manual check.' },
+    [ordered]@{ id = 'wheel'; name = 'Scroll wheel and tilt actions'; status = $nr; note = 'The wheel notch sequence passes with injected input. The tilt wheel needs a real mouse.' },
+    [ordered]@{ id = 'i18n'; name = 'English and German, settings page, about page'; status = 'verified'; note = 'Checked live: EN and DE switch at runtime, light and dark theme switch at runtime, config is saved.' },
+    [ordered]@{ id = 'test-page'; name = 'Test page with live buttons and keys sent'; status = 'verified'; note = 'Checked live: wheel events are listed with the pass-through result and click counters.' },
+    [ordered]@{ id = 'build'; name = 'Single self-contained .NET 8 exe in dist, plus automated tests'; status = 'verified'; note = 'dist\MouseManagerPro.exe published (win-x64, single file). 100 unit tests and 9 integration tests pass.' }
 )
 
 $featuresDone = 0; $featuresVerified = 0; $featuresRealMouse = 0; $featuresInProgress = 0
@@ -279,13 +279,13 @@ $gauntlet = @(Read-LoopLog -FileName 'gauntlet-log.md' -Previous $prevGauntlet)
 
 $data = [ordered]@{
     project     = 'Mouse Manager Pro'
-    tagline     = 'Free, open-source mouse button remapper for Windows 11'
+    tagline     = 'Mouse button remapper for Windows 11'
     generatedAt = (Get-Date).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ssZ')
     repo        = [ordered]@{
         branch        = $currentBranch
         defaultBranch = 'main'
         branches      = $branches
-        remote        = 'none (local only, gh not logged in)'
+        remote        = 'not pushed (no GitHub sign-in on this PC)'
         exePath       = $exeRel
         exeBytes      = $exeBytes
         exeMB         = $exeMB
