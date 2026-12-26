@@ -38,6 +38,11 @@ internal static class Program
         using var form = new MainForm(controller, minimized);
 
         var shotDir = Environment.GetEnvironmentVariable("MM_SHOT_DIR");
+        var shotTheme = Environment.GetEnvironmentVariable("MM_SHOT_THEME");
+        if (!string.IsNullOrEmpty(shotDir) && (shotTheme == "dark" || shotTheme == "light"))
+        {
+            controller.Config.Theme = shotTheme;
+        }
         if (!string.IsNullOrEmpty(shotDir))
         {
             form.Shown += async (_, _) =>
@@ -51,7 +56,7 @@ internal static class Program
                     Application.DoEvents();
                     using var bmp = new Bitmap(form.Width, form.Height);
                     form.DrawToBitmap(bmp, new Rectangle(0, 0, form.Width, form.Height));
-                    bmp.Save(Path.Combine(shotDir, page.ToString().ToLowerInvariant() + ".png"));
+                    bmp.Save(Path.Combine(shotDir, (string.IsNullOrEmpty(shotTheme) ? "" : shotTheme + "-") + page.ToString().ToLowerInvariant() + ".png"));
                 }
                 Environment.Exit(0);
             };
