@@ -297,7 +297,7 @@ public sealed class ProfilesPage : PageBase
 
         var d = DetailRect;
         var showDetail = Selected != null;
-        _setDefaultBtn.Visible = showDetail;
+        _setDefaultBtn.Visible = showDetail && Controller.Config.ActiveProfileId != Selected!.Id;
         _autoSwitch.Visible = showDetail;
         _linkAppBtn.Visible = showDetail;
         _exportOneBtn.Visible = showDetail;
