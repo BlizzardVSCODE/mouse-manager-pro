@@ -3,17 +3,17 @@
 Mouse Manager Pro is a .NET 8 WinForms application split into a UI-free core library and a custom-drawn desktop app. The core is unit tested; the app is a thin shell over the controller.
 
 ```
-src/MouseMaster.Core   — models, keys, interop, app matching, storage, macros, engine, localization
-src/MouseMaster.App    — theme kit, controls, dialogs, pages, shell, tray, controller
-tests/MouseMaster.Tests            — 100 unit tests against the core
-tests/MouseMaster.IntegrationTests — real hook + SendInput runner
+src/MouseMaster.Core   - models, keys, interop, app matching, storage, macros, engine, localization
+src/MouseMaster.App    - theme kit, controls, dialogs, pages, shell, tray, controller
+tests/MouseMaster.Tests            - 100 unit tests against the core
+tests/MouseMaster.IntegrationTests - real hook + SendInput runner
 ```
 
 ## Component map
 
 | Area | Files | Responsibility |
 | --- | --- | --- |
-| Models | `src/MouseMaster.Core/Models/ButtonCatalog.cs`, `Actions.cs`, `Profile.cs`, `AppConfig.cs` | Button numbers (3, 4, 5, 6–20, 30–33), action kinds (`None`, `Disabled`, `Combo`, `Sequence`, `Macro`), validation (`ActionValidator`), profiles, app config, normalization and defaults |
+| Models | `src/MouseMaster.Core/Models/ButtonCatalog.cs`, `Actions.cs`, `Profile.cs`, `AppConfig.cs` | Button numbers (3, 4, 5, 6-20, 30-33), action kinds (`None`, `Disabled`, `Combo`, `Sequence`, `Macro`), validation (`ActionValidator`), profiles, app config, normalization and defaults |
 | Keys | `Keys/KeyCombo.cs`, `Keys/InputSender.cs` | Parse and format shortcuts (`Ctrl+Shift+T`, `MediaPlayPause`, `VK_xx`), key catalog and aliases, `IInputSender` with `SendInputKeySender` (real `SendInput`) and `RecordingInputSender` (tests) |
 | Interop | `Interop/NativeMethods.cs`, `Interop/ForegroundApp.cs` | Win32 P/Invoke, foreground process name, `ForegroundWatcher` (250 ms timer) |
 | App matching | `AppMatching/AppMatcher.cs`, `AppMatching/ProfileResolver.cs` | Normalize process names (`chrome.exe`), match profile app lists, resolve the effective profile and its source |
@@ -32,7 +32,7 @@ tests/MouseMaster.IntegrationTests — real hook + SendInput runner
 2. The low-level hook sees `WM_XBUTTONDOWN/UP` (buttons 4 and 5), `WM_MBUTTONDOWN/UP` (3), `WM_MOUSEWHEEL` (30/31) and `WM_MOUSEHWHEEL` (32/33).
 3. **Injected input is ignored:** if `MSLLHOOKSTRUCT.flags` contains `LLMHF_INJECTED` or `LLMHF_LOWER_IL_INJECTED`, the event is passed straight to Windows. The integration runner opts in with the `processInjected` constructor flag; the app never sets it.
 4. For each button event, `HookHost` calls **`IMouseEventSink.ProcessButton(button, isDown, source, isWheel)`** on **`MouseMasterEngine`** and uses the returned boolean to decide whether to return `1` (swallow) or call `CallNextHookEx` (pass through).
-5. Raw Input reports are parsed in `HandleRawInput`: button usages from `HidP_GetUsages` (usage page `HID_USAGE_PAGE_BUTTON`) are mapped to button numbers 6–20. Raw buttons are **observed, not swallowed** — they are always passed through, and the engine records them for the Test page and mappings.
+5. Raw Input reports are parsed in `HandleRawInput`: button usages from `HidP_GetUsages` (usage page `HID_USAGE_PAGE_BUTTON`) are mapped to button numbers 6-20. Raw buttons are **observed, not swallowed** - they are always passed through, and the engine records them for the Test page and mappings.
 6. **`MouseMasterEngine`** looks up the current profile (through a `Func<Profile?>` provider owned by `AppController`), reads the action for the button and acts:
 
 | Action | On press | On release |
@@ -99,7 +99,7 @@ Export produces a bundle:
 
 ## Localization
 
-All UI text goes through `L.T("key")` or `L.F("key", args)`; `L.cs` holds an English and a German dictionary. `LocalizationTests` asserts that both dictionaries have exactly the same keys and the same placeholder counts, so no string can exist in only one language. Switching language in Settings calls `L.SetLanguage`, rebuilds the pages and repaints the shell — no restart, no satellite assemblies.
+All UI text goes through `L.T("key")` or `L.F("key", args)`; `L.cs` holds an English and a German dictionary. `LocalizationTests` asserts that both dictionaries have exactly the same keys and the same placeholder counts, so no string can exist in only one language. Switching language in Settings calls `L.SetLanguage`, rebuilds the pages and repaints the shell - no restart, no satellite assemblies.
 
 ## UI architecture
 

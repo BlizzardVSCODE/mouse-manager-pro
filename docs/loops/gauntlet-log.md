@@ -6,7 +6,7 @@ real Mouse Manager and Advanced Mouse Manager feature list plus the user's
 quality bar), names the single biggest gap, and the builder fixes it. Repeat
 until every feature passes.
 
-## Round 1 — first critic pass
+## Round 1 - first critic pass
 
 Critic: fresh sub-agent, read the repository only, ran the unit tests (98/98
 passed), did not run the integration runner and changed no files.
@@ -51,7 +51,7 @@ Tests: 100/100 unit tests pass.
 Commit: fix(gauntlet): profile picker, override survival, hotkey clear, recorder
 keys and error reporting.
 
-## Round 2 — second critic pass (verification focus)
+## Round 2 - second critic pass (verification focus)
 
 Gap: the real hook path was flaky when the person at the PC typed on the
 keyboard during the run: the integration runner's keyboard recorder counted

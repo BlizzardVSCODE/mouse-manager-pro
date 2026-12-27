@@ -22,13 +22,13 @@ Double-click **1-Push-to-GitHub.bat** in the project folder. Sign in to GitHub i
 Double-click **2-Deploy-Dashboard.bat** in the project folder. The first time, a browser opens for a Vercel sign-in. The link is printed when it finishes.
 
 ## What each file in the root is for
-- `1-Push-to-GitHub.bat` — uploads all branches to GitHub (browser sign-in).
-- `2-Deploy-Dashboard.bat` — deploys `dashboard/` to Vercel (browser sign-in).
-- `QUICKSTART.md` — the app in 3 steps.
-- `README.md` — what the app does and how it is built.
-- `DESIGN.md` — colours, type, spacing, states of the interface.
-- `MouseMaster.slnx` — the Visual Studio solution. Source is in `src\`, tests in `tests\`.
-- `dist\MouseManagerPro.exe` — the built single-file app.
-- `docs\` — architecture, tests, design, GitHub texts, checklists.
-- `dashboard\` — project dashboard page and its README.
-- `assets\` — README pictures.
+- `1-Push-to-GitHub.bat` - uploads all branches to GitHub (browser sign-in).
+- `2-Deploy-Dashboard.bat` - deploys `dashboard/` to Vercel (browser sign-in).
+- `QUICKSTART.md` - the app in 3 steps.
+- `README.md` - what the app does and how it is built.
+- `DESIGN.md` - colours, type, spacing, states of the interface.
+- `MouseMaster.slnx` - the Visual Studio solution. Source is in `src\`, tests in `tests\`.
+- `dist\MouseManagerPro.exe` - the built single-file app.
+- `docs\` - architecture, tests, design, GitHub texts, checklists.
+- `dashboard\` - project dashboard page and its README.
+- `assets\` - README pictures.

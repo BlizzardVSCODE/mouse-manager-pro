@@ -333,7 +333,7 @@ window.MM_DATA = {
                   "ralph":  [
                                 {
                                     "round":  1,
-                                    "title":  "— build the core and the engine (feature/core-engine)",
+                                    "title":  "- build the core and the engine (feature/core-engine)",
                                     "gap":  "no code existed yet. The original Mouse Manager source and the paid app\u0027s",
                                     "fix":  "implemented the Core library: button catalog (3, 4, 5, 6..20 raw,",
                                     "commit":  "core skeleton, models, keys/input sender, interop/localization, app",
@@ -343,7 +343,7 @@ window.MM_DATA = {
                                 },
                                 {
                                     "round":  2,
-                                    "title":  "— tests and the real hook path",
+                                    "title":  "- tests and the real hook path",
                                     "gap":  "the core had no automated proof, and the hook + SendInput path was never",
                                     "fix":  "added 98 unit tests (keys, actions, profiles, app matching, storage,",
                                     "commit":  "test(integration): add real hook + SendInput runner, 9/9 passing",
@@ -353,9 +353,9 @@ window.MM_DATA = {
                                 },
                                 {
                                     "round":  3,
-                                    "title":  "— the app (design artifact, WinForms UI, tray, settings)",
+                                    "title":  "- the app (design artifact, WinForms UI, tray, settings)",
                                     "gap":  "no user interface existed. The look had to be modern, not default WinForms,",
-                                    "fix":  "designed all screens in Freebuff design first (\"Mouse Manager Pro — App Screens\",",
+                                    "fix":  "designed all screens in Freebuff design first (\"Mouse Manager Pro - App Screens\",",
                                     "commit":  "feature/app-ui (5 commits), merged as PR #3.",
                                     "tests":  "app build succeeded; all 5 pages rendered; live theme/language switch",
                                     "status":  "",
@@ -363,7 +363,7 @@ window.MM_DATA = {
                                 },
                                 {
                                     "round":  4,
-                                    "title":  "— Gauntlet critic round",
+                                    "title":  "- Gauntlet critic round",
                                     "gap":  "the fresh Gauntlet critic found one big gap and eight smaller ones. The big",
                                     "fix":  "the ghost-input/override and the test robustness are listed in the Gauntlet",
                                     "commit":  "fix(gauntlet): profile picker, override survival, hotkey clear, recorder",
@@ -373,7 +373,7 @@ window.MM_DATA = {
                                 },
                                 {
                                     "round":  5,
-                                    "title":  "— docs, dashboard and final verification",
+                                    "title":  "- docs, dashboard and final verification",
                                     "gap":  "README, docs folder, SVG stats, GitHub issue/PR texts and the dashboard",
                                     "fix":  "README with banner, badges, feature table, architecture diagram and",
                                     "commit":  "",
@@ -385,7 +385,7 @@ window.MM_DATA = {
                   "gauntlet":  [
                                    {
                                        "round":  1,
-                                       "title":  "— first critic pass",
+                                       "title":  "- first critic pass",
                                        "gap":  "Mapping editor could only edit the effective profile, and in auto mode a",
                                        "fix":  "",
                                        "commit":  "fix(gauntlet): profile picker, override survival, hotkey clear, recorder",
@@ -395,7 +395,7 @@ window.MM_DATA = {
                                    },
                                    {
                                        "round":  2,
-                                       "title":  "— second critic pass (verification focus)",
+                                       "title":  "- second critic pass (verification focus)",
                                        "gap":  "the real hook path was flaky when the person at the PC typed on the",
                                        "fix":  "`TestKeyHook` now records only injected key events (what Mouse Manager Pro sends",
                                        "commit":  "",

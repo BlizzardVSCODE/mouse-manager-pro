@@ -25,7 +25,7 @@ Every PR was merged locally on `main` with a merge commit (`--no-ff`, message `M
 
 ---
 
-## PR #1 — Core library, mapping engine and unit tests
+## PR #1 - Core library, mapping engine and unit tests
 
 **Branch:** `feature/core-engine` → `main`
 
@@ -49,12 +49,12 @@ Adds the complete UI-free core: button catalog, actions and validation, profiles
 
 ---
 
-## PR #2 — Integration runner for the real hook and send path
+## PR #2 - Integration runner for the real hook and send path
 
 **Branch:** `feature/integration-tests` → `main` (merge `3bc39ad`)
 
 **Summary**
-Adds `tests/MouseMaster.IntegrationTests`, a console runner that installs a real `WH_MOUSE_LL` hook plus Raw Input, injects mouse input with the `processInjected` test flag and checks what the engine sends using F13–F16 keys. Results are written to `docs/test-results/integration-results.json`.
+Adds `tests/MouseMaster.IntegrationTests`, a console runner that installs a real `WH_MOUSE_LL` hook plus Raw Input, injects mouse input with the `processInjected` test flag and checks what the engine sends using F13-F16 keys. Results are written to `docs/test-results/integration-results.json`.
 
 **Checks**
 1. Hook host installs `WH_MOUSE_LL` and registers Raw Input (1 HID device)
@@ -76,7 +76,7 @@ Adds `tests/MouseMaster.IntegrationTests`, a console runner that installs a real
 
 ---
 
-## PR #3 — App UI: theme kit, pages, shell, tray and controller
+## PR #3 - App UI: theme kit, pages, shell, tray and controller
 
 **Branch:** `feature/app-ui` → `main` (merge `f431465`)
 
@@ -94,15 +94,15 @@ Implements the WinForms app in the Bench design: dark and light palette, custom-
 - [x] `dotnet build src/MouseMaster.App/MouseMaster.App.csproj` → succeeds
 - [x] `dotnet publish ... -o dist` → `dist\MouseManagerPro.exe` (~69 MB, self-contained)
 - [x] Launch app: window opens, all five pages render in dark theme
-- [x] Switch to light theme live (Settings) — full repaint
-- [x] Switch to German live (Settings) — all pages, sidebar and buttons translated
+- [x] Switch to light theme live (Settings) - full repaint
+- [x] Switch to German live (Settings) - all pages, sidebar and buttons translated
 - [x] Settings persisted to `%APPDATA%\Mouse Manager Pro\config.json`
 - [x] Test page shows real wheel-up/down events as "Passed through" while unmapped
 - [ ] Real-mouse checks listed in `docs/manual-test-checklist.md` (physical side buttons, raw buttons, tilt, tray menu, hotkey in another app, start with Windows, elevated windows)
 
 ---
 
-## PR #4 — Gauntlet round fixes
+## PR #4 - Gauntlet round fixes
 
 **Branch:** `feature/gauntlet-fixes` → `main` (merge commit `15c47e5`)
 
@@ -115,7 +115,7 @@ Fixes from the fresh Gauntlet critic: the Buttons page gets a profile picker and
 
 ---
 
-## PR #5 — Documentation, README assets and project dashboard
+## PR #5 - Documentation, README assets and project dashboard
 
 **Branch:** `feature/docs-dashboard` → `main` (merge commit `e708e76`)
 
@@ -131,7 +131,7 @@ Adds the README with banner, badges, feature table, architecture diagram and roa
 
 ---
 
-## PR #6 — Rename to Mouse Manager Pro, Windows 11 only, quickstart and rebuild
+## PR #6 - Rename to Mouse Manager Pro, Windows 11 only, quickstart and rebuild
 
 **Branch:** `feature/rename-and-win11` → `main`
 
@@ -150,7 +150,7 @@ Adds the README with banner, badges, feature table, architecture diagram and roa
 
 ---
 
-## PRs #7 to #16 — Design workstreams (open, not merged)
+## PRs #7 to #16 - Design workstreams (open, not merged)
 
 These branches are based on `design-system` and stay unmerged so they can be reviewed as pull requests. Each branch holds one workstream:
 
@@ -169,7 +169,7 @@ No feature was removed and no test was changed. Unit tests stay at 100/100 and t
 
 ---
 
-## PR #20 — Mica UI: WinUI 3 overhaul (branch `feat/mica-ui` → `main`)
+## PR #20 - Mica UI: WinUI 3 overhaul (branch `feat/mica-ui` → `main`)
 
 **Summary**
 - Replaced the WinForms UI with WinUI 3 (Windows App SDK 1.7): Mica backdrop with acrylic fallback, standard title bar, NavigationView with Fluent icons, five pages, ContentDialog prompts and the Ctrl+K / "/" action palette.

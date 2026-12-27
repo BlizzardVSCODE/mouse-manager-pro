@@ -1,6 +1,6 @@
-# Design record — Mica UI (2.0) and Bench (1.0)
+# Design record - Mica UI (2.0) and Bench (1.0)
 
-## 2.0 — Mica UI (WinUI 3)
+## 2.0 - Mica UI (WinUI 3)
 
 Version 2.0 replaces the custom-drawn WinForms Bench identity with the official Windows App SDK / WinUI 3 stack and the real Windows 11 Mica material. The full record (stack, window, navigation, theme, pages, dialogs, text) is in [DESIGN.md](../../DESIGN.md). The Bench sections below describe version 1.0 and are kept as history.
 
@@ -84,10 +84,10 @@ Text contrast: body and muted text pass 4.5:1 on background, surface, surface2 a
 
 ## Screenshots
 
-Before: `docs/design/before/` — `buttons.png`, `profiles.png`, `test.png`, `settings.png`, `about.png` (old look, taken from `main` before the redesign).
-After: `docs/design/after/` — the same five pages plus the action palette, in dark and light, rendered by the app's `MM_SHOT_DIR` capture hook. Round 4 re-shot all twelve files after the colour retune. The hook also accepts `MM_SHOT_THEME` and `MM_SHOT_LANG` so dark/light and English/German can be captured without saving the config.
+Before: `docs/design/before/` - `buttons.png`, `profiles.png`, `test.png`, `settings.png`, `about.png` (old look, taken from `main` before the redesign).
+After: `docs/design/after/` - the same five pages plus the action palette, in dark and light, rendered by the app's `MM_SHOT_DIR` capture hook. Round 4 re-shot all twelve files after the colour retune. The hook also accepts `MM_SHOT_THEME` and `MM_SHOT_LANG` so dark/light and English/German can be captured without saving the config.
 
-Design artifact (Freebuff): **Mouse Manager Pro — Bench identity** — three boards (Buttons dark, Test dark, Settings light) with the tokens above.
+Design artifact (Freebuff): **Mouse Manager Pro - Bench identity** - three boards (Buttons dark, Test dark, Settings light) with the tokens above.
 
 ## What guided it
 

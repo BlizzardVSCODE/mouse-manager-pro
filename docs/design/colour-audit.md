@@ -1,6 +1,6 @@
-# Colour audit and retune — Bench, round 4
+# Colour audit and retune - Bench, round 4
 
-Date: 27 Dec 2026. Branch: `ui/colour-pass`. Scope: colour only — no layout or feature changes.
+Date: 27 Dec 2026. Branch: `ui/colour-pass`. Scope: colour only - no layout or feature changes.
 
 Srijan's note: the colours contrast too hard and read as "AI contrast", and the amber is too loud. The goal is a calm, cohesive, human palette curated like an agency would: low steps between surfaces, one soft accent used sparingly, quiet secondary text and hairlines, no pure black or white, and real accessibility kept.
 
@@ -10,10 +10,10 @@ Tools: 8 read-only audit agents (one slice each), the `ui-ux-pro-max` skill sear
 
 ### (a) Dark tokens
 - Base `#121314` was near-black with a cool blue-grey cast; it fought the warm off-white text. Surface -> surface2 spread was 1.17:1, and surface -> hover 1.20:1, so hover jumped.
-- Text `#ECEAE5` on `#18191B` was 14.63:1 — the harsh pair in the complaint.
+- Text `#ECEAE5` on `#18191B` was 14.63:1 - the harsh pair in the complaint.
 - Muted `#9B9EA3` was cool and bright (6.92:1 on bg), competing with primary text.
 - Border `#2C2F33` was 1.31:1 on surface and StrongBorder `#3E4247` only 1.74:1, so no control edge reached 3:1.
-- Primary `#F0A030` was H35 S86% L56% — a lamp amber at 8.19:1 on surface. Warn `#E5A93C` was only 1.03:1 from it, and Accent `#5CC487` was 8.13:1 — two equally loud colours in one window.
+- Primary `#F0A030` was H35 S86% L56% - a lamp amber at 8.19:1 on surface. Warn `#E5A93C` was only 1.03:1 from it, and Accent `#5CC487` was 8.13:1 - two equally loud colours in one window.
 
 ### (b) Light tokens
 - Surface was pure `#FFFFFF`; bg `#F1F1EE` vs surface was a hard 1.13:1 step. Surface2 `#F7F7F5` sat only 1.07:1 above surface, so inputs and selected rows barely separated.
@@ -22,7 +22,7 @@ Tools: 8 read-only audit agents (one slice each), the `ui-ux-pro-max` skill sear
 
 ### (c) Text and secondary text
 - Muted text drawn at reduced alpha failed 4.5:1 in both themes: sidebar hint numbers (alpha 130/200, 2.66/4.19 dark, 2.25/3.75 light), title-strip shortcut hint (alpha 190, 4.37/3.37), Test page waiting hint (4.21/3.60), empty "Keys sent" value (3.10/2.62), "last sent" mono (3.70/3.19), and the button-row chevron (2.66/2.25 dark, 2.25 light).
-- Inactive Test tile labels were blended 55% toward Text (9.5/11.0) — too close to active text.
+- Inactive Test tile labels were blended 55% toward Text (9.5/11.0) - too close to active text.
 
 ### (d) Accent use
 - Amber was a fill, not a signal: on the Buttons screen it was visible in 5 solid fills (mode segment, Hold segment, Record shortcut, Record macro, Apply), 4 line marks (nav bar, selected row bar, id badge, chevron, key chip outline) and text. Two "primary" buttons sat on the same panel.
@@ -30,7 +30,7 @@ Tools: 8 read-only audit agents (one slice each), the `ui-ux-pro-max` skill sear
 
 ### (e) Surfaces, hover/press, hairlines, keycaps
 - Hover and press steps were uneven; border was used for both decorative hairlines and control edges, so controls failed 3:1 everywhere.
-- Keycap chips used Surface2 fill + Border and vanished on the selected palette row (chip fill = row fill, 1.00:1; only a 1.19–1.45:1 border).
+- Keycap chips used Surface2 fill + Border and vanished on the selected palette row (chip fill = row fill, 1.00:1; only a 1.19-1.45:1 border).
 - Danger button border (alpha 120) was 2.40/2.36; macro record box (alpha 140) 2.96/2.89; dialog frame 1.38/1.28; palette frame 1.38/1.28.
 
 ### (f) Buttons page and action palette
@@ -44,7 +44,7 @@ Tools: 8 read-only audit agents (one slice each), the `ui-ux-pro-max` skill sear
 - About brand tile was full-chroma amber at 56 px; body paragraph in Muted weakened hierarchy.
 
 ### (h) Dialogs and tray
-- Close button hover was hardcoded `#C42B1C` with a grey glyph (1.99:1 in light) — the only saturated red block in the title strip.
+- Close button hover was hardcoded `#C42B1C` with a grey glyph (1.99:1 in light) - the only saturated red block in the title strip.
 - Tray selected row and window-button hover were barely visible in light (1.07). Tray check glyph colour comes from the system renderer.
 - Palette search text box has no focus indicator (not changed in this round; recorded as a known gap).
 
@@ -106,7 +106,7 @@ No pure black or pure white remains. One accent hue only; ok/warn/danger are qui
 | surface2 / surface | 1.07 (old 1.10) | 1.06 (old 1.07) |
 | hover / surface2 | 1.08 (old 1.09) | 1.10 (old 1.13) |
 
-Every body and small text pair is >= 4.5:1. Every interactive edge, dialog/palette frame and the 2px focus ring is >= 3:1 in both themes. Body contrast dropped from ~15:1 to ~13–14:1, and surface steps narrowed — calmer without going muddy.
+Every body and small text pair is >= 4.5:1. Every interactive edge, dialog/palette frame and the 2px focus ring is >= 3:1 in both themes. Body contrast dropped from ~15:1 to ~13-14:1, and surface steps narrowed - calmer without going muddy.
 
 ### Accent saturation
 
@@ -139,7 +139,7 @@ All screens still read the same tokens. These edits remove the remaining hardcod
 
 ## Critic iteration
 
-Two blind critics compared the old shots and the new shots. Both chose the new set (8.5 / 10 against 6 and 6.5) and both said the old set looked closer to an AI template. Both named the same real issue: light-theme keycap and secondary-button outlines were a little heavy. One iteration later, light `StrongBorder` moved from `#858077` to `#8D887F` — softer on paper while every edge stays >= 3:1 on bg, surface and surface2. The dark edge and all other tokens were left unchanged.
+Two blind critics compared the old shots and the new shots. Both chose the new set (8.5 / 10 against 6 and 6.5) and both said the old set looked closer to an AI template. Both named the same real issue: light-theme keycap and secondary-button outlines were a little heavy. One iteration later, light `StrongBorder` moved from `#858077` to `#8D887F` - softer on paper while every edge stays >= 3:1 on bg, surface and surface2. The dark edge and all other tokens were left unchanged.
 
 ## Verification
 

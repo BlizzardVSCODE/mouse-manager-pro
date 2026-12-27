@@ -11,9 +11,9 @@ Two fresh blind critics with no part in the build saw the previous shots (`mm_pr
 | Critic 1 | 6.5 / 10 | 8.5 / 10 | New set is calmer and more premium. Old set came closest to an AI template: saturated amber fills repeated on Settings segments, toggles, nav bar and palette bar over pure-white cards. New set does not look AI-generated; warm neutral + muted copper is consistent, if slightly safe. |
 | Critic 2 | 6 / 10 | 8.5 / 10 | New set reads as one family: surfaces step softly, text is warm off-white, copper sits inside the palette. Old set looked like two skins (near-black + pure white + lamp amber). |
 
-Both critics named the same real problem in the new set: in the light theme the keycap chips and secondary-button outlines were a little heavy. One iteration later, light `StrongBorder` moved from `#858077` to `#8D887F` (bg 3.01, surface 3.29, surface2 3.09 — still >= 3:1), which softens the chips on paper. No other token changed. Critics also noted the light Profiles selected row fill is close to the panel and the copper bar carries the state; the row also keeps Semibold title and a soft badge, so selection is not colour-only.
+Both critics named the same real problem in the new set: in the light theme the keycap chips and secondary-button outlines were a little heavy. One iteration later, light `StrongBorder` moved from `#858077` to `#8D887F` (bg 3.01, surface 3.29, surface2 3.09 - still >= 3:1), which softens the chips on paper. No other token changed. Critics also noted the light Profiles selected row fill is close to the panel and the copper bar carries the state; the row also keeps Semibold title and a soft badge, so selection is not colour-only.
 
-Scores before the iteration: old 6–6.5, new 8.5. No critic found a contrast failure, muddiness or a second accent in the new set.
+Scores before the iteration: old 6-6.5, new 8.5. No critic found a contrast failure, muddiness or a second accent in the new set.
 
 ## Round 3 (final, 26 Dec 2026, after the layout fix)
 
@@ -43,7 +43,7 @@ Verdict: ours wins or ties everywhere; the gap to Linear and Windows 11 Settings
 - Round 1: 7-7.5 / 10. Named gaps: dead space in tall panels, Settings segmented control clipped "Follow Windows", Pause button showed a focus ring at rest, copy issues in docs. All fixed.
 - Round 2: 7-8.5 / 10. Named gap: oversized fixed-height panels (Buttons editor, Profiles detail). Fixed in the layout commit.
 
-## Round 5 — Mica UI (WinUI 3, v2.0.0)
+## Round 5 - Mica UI (WinUI 3, v2.0.0)
 
 Two blind critics reviewed the WinUI 3 build (light and dark, English and German, tall and narrow windows) against one question: "Does this look like an official, first-party Microsoft Store Windows 11 app?"
 

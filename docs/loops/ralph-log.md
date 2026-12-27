@@ -5,11 +5,11 @@ by reading the files and git history left by the previous round, checks the
 goal list (all 12 features plus quality bars), fixes what is missing, and
 commits. The loop ends only when the completion promise is truly met.
 
-Completion promise: `DONE` — every feature is implemented, automated tests pass,
+Completion promise: `DONE` - every feature is implemented, automated tests pass,
 the single exe is built, docs and dashboard exist, and the remaining items are
 only those that need a physical mouse on the real PC.
 
-## Round 1 — build the core and the engine (feature/core-engine)
+## Round 1 - build the core and the engine (feature/core-engine)
 
 Gap: no code existed yet. The original Mouse Manager source and the paid app's
 README had to be studied first to learn the real behaviour (hold-down/up
@@ -29,7 +29,7 @@ Tests: build succeeded; behaviour covered by unit tests added in round 2.
 Commit: core skeleton, models, keys/input sender, interop/localization, app
 matching/storage/macro, engine/hook host (feature/core-engine).
 
-## Round 2 — tests and the real hook path
+## Round 2 - tests and the real hook path
 
 Gap: the core had no automated proof, and the hook + SendInput path was never
 executed on Windows.
@@ -46,12 +46,12 @@ Tests: 98/98 unit, 9/9 integration.
 Commit: test(integration): add real hook + SendInput runner, 9/9 passing
 (feature/integration-tests), merged as PR #2.
 
-## Round 3 — the app (design artifact, WinForms UI, tray, settings)
+## Round 3 - the app (design artifact, WinForms UI, tray, settings)
 
 Gap: no user interface existed. The look had to be modern, not default WinForms,
 with dark and light themes and smooth motion.
 
-Fix: designed all screens in Freebuff design first ("Mouse Manager Pro — App Screens",
+Fix: designed all screens in Freebuff design first ("Mouse Manager Pro - App Screens",
 6 boards: dark Buttons, Profiles, Test, Settings, About and light Buttons).
 Implemented the theme kit (tokens from the design artifact), custom-drawn
 controls, themed dialogs, AppController, TrayService, StartupManager, borderless
@@ -66,7 +66,7 @@ automation on this PC is unreliable while the user is working).
 
 Commit: feature/app-ui (5 commits), merged as PR #3.
 
-## Round 4 — Gauntlet critic round
+## Round 4 - Gauntlet critic round
 
 Gap: the fresh Gauntlet critic found one big gap and eight smaller ones. The big
 one: the Buttons page could only edit the effective profile, and opening the
@@ -85,7 +85,7 @@ Tests: 100/100 unit, 9/9 integration.
 Commit: fix(gauntlet): profile picker, override survival, hotkey clear, recorder
 keys and error reporting.
 
-## Round 5 — docs, dashboard and final verification
+## Round 5 - docs, dashboard and final verification
 
 Gap: README, docs folder, SVG stats, GitHub issue/PR texts and the dashboard
 were missing, and the dashboard data was stale.

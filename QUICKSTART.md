@@ -1,4 +1,4 @@
-# Quickstart — Mouse Manager Pro
+# Quickstart - Mouse Manager Pro
 
 Three steps. No setup, no admin rights, no .NET install.
 
