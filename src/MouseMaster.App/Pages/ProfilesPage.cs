@@ -5,14 +5,17 @@ using MouseMaster.Core.Models;
 
 namespace MouseMaster.App.Pages;
 
-/// <summary>Profiles page: list, edit, link apps, import and export.</summary>
+/// <summary>Profiles page: compact profile list, detail panel, app links, import and export.</summary>
 public sealed class ProfilesPage : PageBase
 {
-    private const int ListX = 40;
-    private const int ListW = 400;
-    private const int CardH = 78;
-    private const int CardGap = 10;
-    private const int BodyTop = 126;
+    private const int ListX = Space.PageX;
+    private const int ListW = 340;
+    private const int RowH = 56;
+    private const int BodyTop = Space.PageTop + 72;
+    private const int DetailGap = 16;
+    private const int PanelPad = 20;
+    private const int AppRowH = 34;
+    private const int AppRowGap = 4;
 
     private readonly MMButton _newBtn, _renameBtn, _dupBtn, _deleteBtn, _importBtn, _exportAllBtn;
     private readonly MMButton _setDefaultBtn, _linkAppBtn, _exportOneBtn;
@@ -21,7 +24,7 @@ public sealed class ProfilesPage : PageBase
 
     private string _selectedId = "";
     private int _hoverIndex = -1;
-    private int _hoverChip = -1;
+    private int _hoverApp = -1;
     private int _hoverClearOverride = -1;
     private bool _loading;
     private string? _banner;
@@ -29,20 +32,20 @@ public sealed class ProfilesPage : PageBase
     public ProfilesPage(AppController controller) : base(controller)
     {
         AutoScroll = false;
-        _newBtn = AddButton(L.T("profiles.add"), ButtonKind.Primary, IconKind.Plus, () => AddProfile());
-        _renameBtn = AddButton(L.T("profiles.rename"), ButtonKind.Secondary, IconKind.Edit, () => RenameProfile());
-        _dupBtn = AddButton(L.T("profiles.duplicate"), ButtonKind.Secondary, IconKind.Copy, () => DuplicateProfile());
-        _deleteBtn = AddButton(L.T("profiles.delete"), ButtonKind.Danger, IconKind.Trash, () => DeleteProfile());
-        _importBtn = AddButton(L.T("profiles.import"), ButtonKind.Ghost, IconKind.Upload, () => ImportProfiles());
-        _exportAllBtn = AddButton(L.T("profiles.exportAll"), ButtonKind.Ghost, IconKind.Download, () => ExportAll());
+        _newBtn = AddButton(L.T("profiles.add"), ButtonKind.Primary, IconKind.None, () => AddProfile());
+        _renameBtn = AddButton(L.T("profiles.rename"), ButtonKind.Secondary, IconKind.None, () => RenameProfile());
+        _dupBtn = AddButton(L.T("profiles.duplicate"), ButtonKind.Secondary, IconKind.None, () => DuplicateProfile());
+        _deleteBtn = AddButton(L.T("profiles.delete"), ButtonKind.Danger, IconKind.None, () => DeleteProfile());
+        _importBtn = AddButton(L.T("profiles.import"), ButtonKind.Secondary, IconKind.None, () => ImportProfiles());
+        _exportAllBtn = AddButton(L.T("profiles.exportAll"), ButtonKind.Secondary, IconKind.None, () => ExportAll());
         foreach (var b in new[] { _newBtn, _renameBtn, _dupBtn, _deleteBtn, _importBtn, _exportAllBtn }) { b.SetSmall(true); Controls.Add(b); }
 
         _setDefaultBtn = AddButton(L.T("profiles.setDefault"), ButtonKind.Secondary, IconKind.Check, () => SetDefault());
         _linkAppBtn = AddButton(L.T("profiles.addApp"), ButtonKind.Secondary, IconKind.Plus, () => LinkApp());
-        _exportOneBtn = AddButton(L.T("profiles.exportOne"), ButtonKind.Ghost, IconKind.Download, () => ExportOne());
-        foreach (var b in new[] { _setDefaultBtn, _linkAppBtn, _exportOneBtn }) Controls.Add(b);
+        _exportOneBtn = AddButton(L.T("profiles.exportOne"), ButtonKind.Secondary, IconKind.Download, () => ExportOne());
+        foreach (var b in new[] { _setDefaultBtn, _linkAppBtn, _exportOneBtn }) { b.SetSmall(true); Controls.Add(b); }
 
-        _autoSwitch = new ToggleSwitch { BackColor = Theme.Current.Bg };
+        _autoSwitch = new ToggleSwitch { BackColor = Theme.Current.Bg, AccessibleName = L.T("profiles.autoMode") };
         _autoSwitch.CheckedChanged += (_, _) => { if (!_loading) Controller.SetAutoMode(_autoSwitch.Checked); };
         Controls.Add(_autoSwitch);
 
@@ -64,7 +67,7 @@ public sealed class ProfilesPage : PageBase
         if (IsDisposed) return;
         var effectiveId = Controller.EffectiveProfile?.Id;
         if (string.IsNullOrEmpty(_selectedId) || Controller.Config.FindProfile(_selectedId) == null)
-            _selectedId = effectiveId ?? Controller.Config.Profiles[0].Id;
+            _selectedId = effectiveId ?? (Controller.Config.Profiles.Count > 0 ? Controller.Config.Profiles[0].Id : "");
         Reload();
     }
 
@@ -76,7 +79,7 @@ public sealed class ProfilesPage : PageBase
         _loading = true;
         var profiles = Controller.Config.Profiles;
         if (string.IsNullOrEmpty(_selectedId) || Controller.Config.FindProfile(_selectedId) == null)
-            _selectedId = Controller.EffectiveProfile?.Id ?? profiles[0].Id;
+            _selectedId = Controller.EffectiveProfile?.Id ?? (profiles.Count > 0 ? profiles[0].Id : "");
         _autoSwitch.SetCheckedSilent(Controller.Config.AutoMode);
         _loading = false;
         LayoutControls();
@@ -243,11 +246,32 @@ public sealed class ProfilesPage : PageBase
 
     // ------------------------------------------------------------------ layout
 
-    private int DetailX => ListX + ListW + 24;
-    private int DetailW => Math.Max(380, ContentW - ListW - 24);
-    private int DetailH => Math.Max(420, ClientSize.Height - BodyTop - 24);
+    private const int FooterH = 56;
+    private const int ColMax = 760;
 
+    private int DetailX => ListX + ListW + DetailGap;
+    private int DetailW => Math.Max(380, ContentW - ListW - DetailGap);
+    private int MaxDetailH => Math.Max(280, ClientSize.Height - BodyTop - 24);
+    private int ColX => DetailX + PanelPad;
+    private int ColW => Math.Min(DetailW - PanelPad * 2, ColMax);
+    private bool OverrideActive => Controller.Source == ProfileSource.ManualOverride && Controller.EffectiveProfile != null;
+
+    /// <summary>Height the detail panel needs for its content: header, linked apps and the footer row.</summary>
+    private int NaturalDetailH
+    {
+        get
+        {
+            var p = Selected;
+            if (p == null) return 280;
+            var appsH = p.Apps.Count == 0 ? 48 : p.Apps.Count * (AppRowH + AppRowGap) + 4;
+            return 232 + appsH + 12 + FooterH + 2;
+        }
+    }
+
+    private int DetailH => Math.Min(MaxDetailH, Math.Max(280, NaturalDetailH));
     private Rectangle DetailRect => new(DetailX, BodyTop, DetailW, DetailH);
+    private int FooterTop => DetailRect.Bottom - FooterH;
+    private int AppsLimit => FooterTop - (OverrideActive ? 54 : 10);
 
     protected override void OnResize(EventArgs e)
     {
@@ -255,87 +279,96 @@ public sealed class ProfilesPage : PageBase
         LayoutControls();
     }
 
+    private int ListPanelH => Math.Max(RowH + 1, Controller.Config.Profiles.Count * RowH + 1);
+    private int ButtonsY => BodyTop + ListPanelH + 16;
+
     private void LayoutControls()
     {
         if (_newBtn == null) return;
-        var y = BodyTop + Math.Max(3, Controller.Config.Profiles.Count) * (CardH + CardGap) + 8;
-        var h = 32;
-        _newBtn.SetBounds(ListX, y, 118, h);
-        _renameBtn.SetBounds(ListX + 126, y, 112, h);
-        _dupBtn.SetBounds(ListX + 246, y, 116, h);
-        _deleteBtn.SetBounds(ListX, y + 40, 96, h);
-        _importBtn.SetBounds(ListX + 104, y + 40, 122, h);
-        _exportAllBtn.SetBounds(ListX + 234, y + 40, 144, h);
+        var y = ButtonsY;
+        var gap = 6;
+        var w = (ListW - gap * 2) / 3;
+        _newBtn.SetBounds(ListX, y, w, Space.ControlHSmall);
+        _renameBtn.SetBounds(ListX + w + gap, y, w, Space.ControlHSmall);
+        _dupBtn.SetBounds(ListX + (w + gap) * 2, y, w, Space.ControlHSmall);
+        _deleteBtn.SetBounds(ListX, y + Space.ControlHSmall + gap, w, Space.ControlHSmall);
+        _importBtn.SetBounds(ListX + w + gap, y + Space.ControlHSmall + gap, w, Space.ControlHSmall);
+        _exportAllBtn.SetBounds(ListX + (w + gap) * 2, y + Space.ControlHSmall + gap, w, Space.ControlHSmall);
 
         var d = DetailRect;
-        var innerX = d.X + 24;
-        var innerW = d.Width - 48;
-        _setDefaultBtn.SetBounds(innerX + innerW - 150, d.Y + 22, 150, 34);
-        _exportOneBtn.SetBounds(innerX + innerW - 130, d.Y + 158, 116, 32);
-        _autoSwitch.Location = new Point(innerX + innerW - 24 - _autoSwitch.Width, d.Y + 238);
-        _linkAppBtn.SetBounds(innerX + innerW - 130, d.Y + 298, 118, 32);
-        _exportOneBtn.SetBounds(innerX + innerW - 130, d.Y + d.Height - 48, 130, 32);
-        _exportOneBtn.SetSmall(true);
-        _setDefaultBtn.SetSmall(true);
-        _linkAppBtn.SetSmall(true);
+        var showDetail = Selected != null;
+        _setDefaultBtn.Visible = showDetail && Controller.Config.ActiveProfileId != Selected!.Id;
+        _autoSwitch.Visible = showDetail;
+        _linkAppBtn.Visible = showDetail;
+        _exportOneBtn.Visible = showDetail;
+        if (!showDetail) return;
+        var ix = ColX;
+        var iw = ColW;
+        _setDefaultBtn.SetBounds(ix + iw - 132, d.Y + 16, 132, Space.ControlHSmall);
+        _autoSwitch.Location = new Point(ix + iw - _autoSwitch.Width, d.Y + 111);
+        _linkAppBtn.SetBounds(ix + iw - 112, d.Y + 194, 112, Space.ControlHSmall);
+        _exportOneBtn.SetBounds(ix + iw - 126, FooterTop + 13, 126, Space.ControlHSmall);
     }
 
-    // ------------------------------------------------------------------ mouse
+    // ------------------------------------------------------------------ hit testing
+
+    private RectangleF ListRect => new(ListX, BodyTop, ListW, ListPanelH);
 
     private int RowAt(Point p)
     {
-        if (p.X < ListX || p.X > ListX + ListW || p.Y < BodyTop) return -1;
-        var idx = (p.Y - BodyTop) / (CardH + CardGap);
-        if (idx < 0 || idx >= Controller.Config.Profiles.Count) return -1;
-        var top = BodyTop + idx * (CardH + CardGap);
-        return p.Y <= top + CardH ? idx : -1;
+        if (!ListRect.Contains(p)) return -1;
+        var idx = (int)((p.Y - BodyTop) / RowH);
+        return idx >= 0 && idx < Controller.Config.Profiles.Count ? idx : -1;
     }
 
-    private int ChipAt(Point p)
-    {
-        var profile = Selected;
-        if (profile == null) return -1;
-        for (var i = 0; i < profile.Apps.Count; i++)
-            if (ChipRects(profile).Count > i && ChipRects(profile)[i].Contains(p)) return i;
-        return -1;
-    }
+    private int AppsTop => BodyTop + 232;
 
-    private List<RectangleF> ChipRects(Profile profile)
+    private List<RectangleF> AppRowRects(Profile profile)
     {
         var result = new List<RectangleF>();
-        var d = DetailRect;
-        var x = d.X + 24f;
-        var y = d.Y + 344f;
-        var maxX = d.Right - 24 - 130; // leave room for the Link app button
-        foreach (var app in profile.Apps)
+        var limit = AppsLimit;
+        for (var i = 0; i < profile.Apps.Count; i++)
         {
-            var w = Ui.Measure(app, Ui.Mono).Width + 46f;
-            if (x + w > maxX) { x = d.X + 24f; y += 38f; }
-            result.Add(new RectangleF(x, y, w, 32));
-            x += w + 8;
+            var y = AppsTop + i * (AppRowH + AppRowGap);
+            if (y + AppRowH > limit) break;
+            result.Add(new RectangleF(ColX, y, ColW, AppRowH));
         }
         return result;
     }
 
+    private int AppRowAt(Point p)
+    {
+        var profile = Selected;
+        if (profile == null) return -1;
+        var rects = AppRowRects(profile);
+        for (var i = 0; i < rects.Count; i++)
+            if (rects[i].Contains(p)) return i;
+        return -1;
+    }
+
+    private RectangleF OverrideBannerRect()
+    {
+        return new RectangleF(ColX, FooterTop - 48, ColW, 36);
+    }
+
     private RectangleF ClearOverrideRect()
     {
-        var d = DetailRect;
-        var banner = new RectangleF(d.X + 24, d.Y + 398, d.Width - 48, 44);
-        return new RectangleF(banner.Right - 112, banner.Y + 8, 100, 28);
+        var b = OverrideBannerRect();
+        return new RectangleF(b.Right - 74, b.Y + 6, 64, 28);
     }
 
     protected override void OnMouseMove(MouseEventArgs e)
     {
         base.OnMouseMove(e);
         var row = RowAt(e.Location);
-        var chip = ChipAt(e.Location);
-        var clear = ClearOverrideRect().Contains(e.Location) && Controller.Source == ProfileSource.ManualOverride ? 1 : -1;
-        if (row != _hoverIndex || chip != _hoverChip || clear != _hoverClearOverride)
+        var app = AppRowAt(e.Location);
+        var clear = Controller.Source == ProfileSource.ManualOverride && ClearOverrideRect().Contains(e.Location) ? 1 : -1;
+        if (row != _hoverIndex || app != _hoverApp || clear != _hoverClearOverride)
         {
             _hoverIndex = row;
-            _hoverChip = chip;
+            _hoverApp = app;
             _hoverClearOverride = clear;
-            Cursor = row >= 0 || chip >= 0 || clear == 1 ? Cursors.Hand : Cursors.Default;
+            Cursor = row >= 0 || app >= 0 || clear == 1 ? Cursors.Hand : Cursors.Default;
             Invalidate();
         }
     }
@@ -344,7 +377,7 @@ public sealed class ProfilesPage : PageBase
     {
         base.OnMouseLeave(e);
         _hoverIndex = -1;
-        _hoverChip = -1;
+        _hoverApp = -1;
         _hoverClearOverride = -1;
         Invalidate();
     }
@@ -358,7 +391,8 @@ public sealed class ProfilesPage : PageBase
         {
             _selectedId = Controller.Config.Profiles[row].Id;
             _banner = null;
-            Invalidate();
+            _hoverApp = -1;
+            Reload();
             return;
         }
         if (Controller.Source == ProfileSource.ManualOverride && ClearOverrideRect().Contains(e.Location))
@@ -366,11 +400,11 @@ public sealed class ProfilesPage : PageBase
             Controller.ClearOverride();
             return;
         }
-        var chip = ChipAt(e.Location);
-        if (chip >= 0)
+        var app = AppRowAt(e.Location);
+        if (app >= 0)
         {
             var profile = Selected;
-            if (profile != null && chip < profile.Apps.Count) UnlinkApp(profile.Apps[chip]);
+            if (profile != null && app < profile.Apps.Count) UnlinkApp(profile.Apps[app]);
         }
     }
 
@@ -387,117 +421,144 @@ public sealed class ProfilesPage : PageBase
         var config = Controller.Config;
         var effective = Controller.EffectiveProfile;
 
-        // Profile list
+        // --- profile list: one flat panel, hairline separated rows
+        var list = ListRect;
+        Ui.FillRound(g, pal.Surface, list, Space.RadiusPanel);
         for (var i = 0; i < config.Profiles.Count; i++)
         {
             var p = config.Profiles[i];
-            var rect = new RectangleF(ListX, BodyTop + i * (CardH + CardGap), ListW, CardH);
-            DrawProfileCard(g, pal, p, rect, p.Id == _selectedId, effective != null && effective.Id == p.Id, i == _hoverIndex);
+            var row = new RectangleF(list.X + 1, list.Y + i * RowH, list.Width - 2, RowH);
+            DrawProfileRow(g, pal, p, row, p.Id == _selectedId, effective != null && effective.Id == p.Id, i == _hoverIndex, i == config.Profiles.Count - 1);
         }
+        if (config.Profiles.Count == 0)
+        {
+            Ui.Text(g, L.T("profiles.list"), Ui.Small, pal.Muted, new Rectangle((int)list.X + 18, (int)list.Y + 16, (int)list.Width - 36, RowH - 32), TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding | TextFormatFlags.EndEllipsis);
+        }
+        Ui.StrokeRound(g, pal.Border, 1f, list, Space.RadiusPanel);
 
-        // Export banner (small confirmation line under the action buttons)
+        // --- confirmation line under the action buttons
         if (!string.IsNullOrEmpty(_banner))
         {
-            var by = BodyTop + config.Profiles.Count * (CardH + CardGap) + 92;
-            Ui.Text(g, _banner, Ui.Caption, pal.Accent, new Rectangle(ListX, by, ListW, 34), TextFormatFlags.Left | TextFormatFlags.Top | TextFormatFlags.WordBreak | TextFormatFlags.NoPadding);
+            var by = ButtonsY + Space.ControlHSmall * 2 + 6 + 10;
+            Ui.Text(g, _banner, Ui.Caption, pal.Accent, new Rectangle(ListX, by, ListW, 36), TextFormatFlags.Left | TextFormatFlags.Top | TextFormatFlags.WordBreak | TextFormatFlags.NoPadding);
         }
 
-        // Detail card
+        // --- detail panel: sized to its content, capped at the page height
         var d = DetailRect;
-        Ui.FillRound(g, pal.Surface, d, 18);
-        Ui.StrokeRound(g, pal.Border, 1f, d, 18);
+        Ui.FillRound(g, pal.Surface, d, Space.RadiusPanel);
+        Ui.StrokeRound(g, pal.Border, 1f, d, Space.RadiusPanel);
+
         var profile = Selected;
-        if (profile == null) return;
+        var ix = ColX;
+        var iw = ColW;
+        if (profile == null)
+        {
+            // Real empty state: centred icon, title, one plain sentence.
+            var cy = d.Y + d.Height / 2 - 44;
+            IconPainter.Draw(g, IconKind.Layers, new RectangleF(d.X + d.Width / 2f - 14, cy, 28, 28), pal.Muted, 1.5f);
+            Ui.Text(g, L.T("profiles.list"), Ui.H3, pal.Text, new Rectangle((int)d.X + 20, cy + 40, (int)d.Width - 40, 22), TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
+            Ui.Text(g, L.T("profiles.subtitle"), Ui.Small, pal.Muted, new Rectangle((int)d.X + 40, cy + 66, (int)d.Width - 80, 40), TextFormatFlags.HorizontalCenter | TextFormatFlags.Top | TextFormatFlags.WordBreak | TextFormatFlags.NoPadding);
+            return;
+        }
 
-        var ix = d.X + 24;
-        var iw = d.Width - 48;
-        Ui.Text(g, L.T("profiles.detProfile").ToUpperInvariant(), Ui.CaptionSemi, pal.Primary, ix, d.Y + 22, 200, 16);
-        Ui.Text(g, profile.Name, Ui.H2, pal.Text, ix, d.Y + 40, iw - 170, 32);
-        var summary = profile.Summary(6);
-        Ui.Text(g, summary, Ui.Small, pal.Muted, new Rectangle(ix, d.Y + 78, iw - 150, 22), TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding | TextFormatFlags.EndEllipsis);
-        Ui.Text(g, L.F("profiles.mappedCount", profile.MappedCount), Ui.SmallSemi, pal.Text, ix, d.Y + 108, 160, 22);
-        Ui.Text(g, L.T("profiles.exportOneHint"), Ui.Caption, pal.Muted, ix, d.Y + 166, iw - 170, 20);
+        // name + plain text tags
+        var nameW = Math.Min(Ui.Measure(profile.Name, Ui.H2).Width, iw - 250);
+        Ui.Text(g, profile.Name, Ui.H2, pal.Text, new Rectangle(ix, d.Y + 18, (int)nameW + 4, 28), TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding | TextFormatFlags.EndEllipsis);
+        var tx = ix + nameW + 12;
+        if (effective != null && effective.Id == profile.Id)
+        {
+            Ui.Text(g, L.T("profiles.current"), Ui.CaptionSemi, pal.Accent, tx, d.Y + 22, 90, 20);
+            tx += Ui.Measure(L.T("profiles.current"), Ui.CaptionSemi).Width + 10;
+        }
+        if (Controller.Config.ActiveProfileId == profile.Id && !(effective != null && effective.Id == profile.Id))
+        {
+            Ui.Text(g, L.T("profiles.isDefault"), Ui.CaptionSemi, pal.Muted, tx, d.Y + 22, 90, 20);
+        }
 
-        // Auto mode row
-        var autoRow = new RectangleF(ix, d.Y + 212, iw, 78);
-        Ui.FillRound(g, pal.Surface2, autoRow, 12);
-        Ui.StrokeRound(g, pal.Border, 1f, autoRow, 12);
-        Ui.Text(g, L.T("profiles.autoMode"), Ui.SmallSemi, pal.Text, (int)autoRow.X + 16, (int)autoRow.Y + 12, (int)autoRow.Width - 90, 20);
-        Ui.Text(g, L.T("profiles.autoModeHint"), Ui.Caption, pal.Muted, new Rectangle((int)autoRow.X + 16, (int)autoRow.Y + 32, (int)autoRow.Width - 90, 40), TextFormatFlags.Left | TextFormatFlags.Top | TextFormatFlags.WordBreak | TextFormatFlags.NoPadding | TextFormatFlags.EndEllipsis);
+        Ui.Text(g, profile.Summary(6), Ui.Small, pal.Muted, new Rectangle(ix, d.Y + 52, iw, 20), TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding | TextFormatFlags.EndEllipsis);
+        Ui.Text(g, L.F("profiles.mappedCount", profile.MappedCount), Ui.SmallSemi, pal.Text, ix, d.Y + 76, iw, 20);
 
-        // Linked apps
-        Ui.Text(g, L.T("profiles.linkedApps"), Ui.SmallSemi, pal.Text, ix, d.Y + 312, 200, 22);
+        // hairline
+        using (var pen = new Pen(pal.Border, 1f))
+        {
+            g.DrawLine(pen, ix, d.Y + 104, ix + iw, d.Y + 104);
+            g.DrawLine(pen, ix, d.Y + 190, ix + iw, d.Y + 190);
+        }
+
+        // --- auto mode row
+        Ui.Text(g, L.T("profiles.autoMode"), Ui.BodySemi, pal.Text, ix, d.Y + 114, iw - 50, 20);
+        Ui.Text(g, L.T("profiles.autoModeHint"), Ui.Small, pal.Muted, new Rectangle(ix, d.Y + 136, iw - 54, 42), TextFormatFlags.Left | TextFormatFlags.Top | TextFormatFlags.WordBreak | TextFormatFlags.NoPadding | TextFormatFlags.EndEllipsis);
+
+        // --- linked apps
+        Ui.Text(g, L.T("profiles.linkedApps"), Ui.BodySemi, pal.Text, ix, d.Y + 200, iw - 130, 20);
         if (profile.Apps.Count == 0)
         {
-            Ui.Text(g, L.T("profiles.noApps"), Ui.Small, pal.Muted, new Rectangle(ix, d.Y + 340, iw - 140, 44), TextFormatFlags.Left | TextFormatFlags.Top | TextFormatFlags.WordBreak | TextFormatFlags.NoPadding);
+            Ui.Text(g, L.T("profiles.noApps"), Ui.Small, pal.Muted, new Rectangle(ix, AppsTop, iw - 60, 40), TextFormatFlags.Left | TextFormatFlags.Top | TextFormatFlags.WordBreak | TextFormatFlags.NoPadding | TextFormatFlags.EndEllipsis);
         }
         else
         {
-            var rects = ChipRects(profile);
-            for (var i = 0; i < profile.Apps.Count && i < rects.Count; i++)
+            var rects = AppRowRects(profile);
+            for (var i = 0; i < rects.Count; i++)
             {
                 var r = rects[i];
-                var hover = i == _hoverChip;
-                Ui.FillRound(g, hover ? pal.Hover : pal.Surface2, r, 16);
-                Ui.StrokeRound(g, hover ? Theme.Alpha(pal.Danger, 140) : pal.Border, 1f, r, 16);
-                using (var dot = new SolidBrush(pal.Primary)) g.FillEllipse(dot, r.X + 12, r.Y + 12, 8, 8);
-                Ui.Text(g, profile.Apps[i], Ui.Mono, pal.Text, new Rectangle((int)r.X + 26, (int)r.Y, (int)r.Width - 44, (int)r.Height), TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
-                IconPainter.Draw(g, IconKind.Close, new RectangleF(r.Right - 24, r.Y + 10, 12, 12), hover ? pal.Danger : pal.Muted, 1.6f);
+                var hover = i == _hoverApp;
+                Ui.FillRound(g, hover ? pal.Hover : pal.Surface2, r, Space.Radius);
+                Ui.StrokeRound(g, hover ? Theme.Alpha(pal.Danger, 140) : pal.Border, 1f, r, Space.Radius);
+                Ui.Text(g, profile.Apps[i], Ui.Mono, pal.Text, new Rectangle((int)r.X + 10, (int)r.Y, (int)r.Width - 40, (int)r.Height), TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding | TextFormatFlags.EndEllipsis);
+                IconPainter.Draw(g, IconKind.Close, new RectangleF(r.Right - 24, r.Y + (r.Height - 12) / 2f, 12, 12), hover ? pal.Danger : pal.Muted, 1.5f);
+            }
+            var shown = rects.Count;
+            if (shown < profile.Apps.Count)
+            {
+                Ui.Text(g, "+" + (profile.Apps.Count - shown), Ui.Caption, pal.Muted, new Rectangle(ix, AppsTop + shown * (AppRowH + AppRowGap), iw, 18), TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
             }
         }
 
-        // Override banner
-        if (Controller.Source == ProfileSource.ManualOverride && effective != null)
+        // --- manual override banner: flat, amber bar on the left, just above the footer
+        if (OverrideActive && effective != null)
         {
-            var banner = new RectangleF(ix, d.Y + 398, iw, 44);
-            Ui.FillRound(g, Theme.Alpha(pal.Primary, pal.IsDark ? 35 : 28), banner, 10);
-            Ui.StrokeRound(g, Theme.Alpha(pal.Primary, 110), 1f, banner, 10);
-            Ui.Text(g, L.F("profiles.overrideActive", effective.Name), Ui.Small, pal.Text, new Rectangle((int)banner.X + 14, (int)banner.Y, (int)banner.Width - 136, 44), TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding | TextFormatFlags.EndEllipsis);
+            var banner = OverrideBannerRect();
+            Ui.FillRound(g, pal.Surface2, banner, Space.Radius);
+            Ui.FillRound(g, pal.Primary, new RectangleF(banner.X, banner.Y + 8, 3, Math.Max(0, banner.Height - 16)), 1.5f);
+            Ui.Text(g, L.F("profiles.overrideActive", effective.Name), Ui.Small, pal.Text, new Rectangle((int)banner.X + 14, (int)banner.Y, (int)banner.Width - 96, (int)banner.Height), TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding | TextFormatFlags.EndEllipsis);
             var cr = ClearOverrideRect();
-            Ui.Text(g, L.T("profiles.clearOverride"), Ui.CaptionSemi, _hoverClearOverride == 1 ? pal.Text : pal.Primary, new Rectangle((int)cr.X, (int)cr.Y, (int)cr.Width, (int)cr.Height), TextFormatFlags.Right | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
+            Ui.Text(g, L.T("profiles.clearOverride"), Ui.SmallSemi, _hoverClearOverride == 1 ? pal.Text : pal.Primary, new Rectangle((int)cr.X, (int)cr.Y, (int)cr.Width, (int)cr.Height), TextFormatFlags.Right | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
         }
 
-        // Footer hint
-        var hint = L.T("profiles.tip");
-        Ui.Text(g, hint, Ui.Caption, pal.Muted, new Rectangle(ix, (int)(d.Bottom - 104), iw - 150, 52), TextFormatFlags.Left | TextFormatFlags.Bottom | TextFormatFlags.WordBreak | TextFormatFlags.NoPadding | TextFormatFlags.EndEllipsis);
+        // --- sticky footer row: hairline, plain tip on the left, Export button on the right
+        using (var fp = new Pen(pal.Border, 1f)) g.DrawLine(fp, ix, FooterTop, ix + iw, FooterTop);
+        Ui.Text(g, L.T("profiles.tip"), Ui.Small, pal.Muted, new Rectangle(ix, FooterTop + 14, iw - 140, 36), TextFormatFlags.Left | TextFormatFlags.Top | TextFormatFlags.WordBreak | TextFormatFlags.NoPadding | TextFormatFlags.EndEllipsis);
     }
 
-    private void DrawProfileCard(Graphics g, Palette pal, Profile p, RectangleF rect, bool selected, bool inUse, bool hover)
+    private void DrawProfileRow(Graphics g, Palette pal, Profile p, RectangleF rect, bool selected, bool inUse, bool hover, bool last)
     {
-        var fill = selected ? Theme.Blend(pal.Surface, pal.Primary, pal.IsDark ? 0.10f : 0.05f) : hover ? Theme.Blend(pal.Surface, pal.Hover, 0.55f) : pal.Surface;
-        Ui.FillRound(g, fill, rect, 14);
-        Ui.StrokeRound(g, selected ? pal.Primary : pal.Border, selected ? 1.6f : 1f, rect, 14);
+        if (selected)
+        {
+            Ui.FillRound(g, pal.Surface2, new RectangleF(rect.X + 4, rect.Y + 4, rect.Width - 8, rect.Height - 8), Space.Radius);
+            Ui.FillRound(g, pal.Primary, new RectangleF(rect.X + 4, rect.Y + 16, 3, rect.Height - 32), 1.5f);
+        }
+        else if (hover)
+        {
+            Ui.FillRound(g, Theme.Alpha(pal.Surface2, 140), new RectangleF(rect.X + 4, rect.Y + 4, rect.Width - 8, rect.Height - 8), Space.Radius);
+        }
+        if (!last)
+        {
+            using var pen = new Pen(pal.Border, 1f);
+            g.DrawLine(pen, rect.X + 16, rect.Bottom - 1, rect.Right - 16, rect.Bottom - 1);
+        }
 
-        var x = rect.X + 16;
-        var nameW = Ui.Measure(p.Name, Ui.BodySemi).Width;
-        Ui.Text(g, p.Name, Ui.BodySemi, pal.Text, new Rectangle((int)x, (int)rect.Y + 12, (int)Math.Min(nameW + 4, rect.Width - 130), 22), TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding | TextFormatFlags.EndEllipsis);
-        var badgeX = x + Math.Min(nameW, rect.Width - 240) + 10;
-
+        var tx = rect.X + 18;
+        var tw = rect.Width - 36;
+        Ui.Text(g, p.Name, Ui.BodySemi, pal.Text, new Rectangle((int)tx, (int)rect.Y + 9, (int)tw - 64, 20), TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding | TextFormatFlags.EndEllipsis);
         if (inUse)
         {
-            var text = L.T("profiles.current");
-            var w = Ui.Measure(text, Ui.CaptionSemi).Width + 18;
-            var r = new RectangleF(badgeX, rect.Y + 14, w, 20);
-            Ui.FillRound(g, pal.AccentSoft, r, 10);
-            Ui.StrokeRound(g, Theme.Alpha(pal.Accent, 110), 1f, r, 10);
-            Ui.Text(g, text, Ui.CaptionSemi, pal.Accent, new Rectangle((int)r.X, (int)r.Y, (int)r.Width, (int)r.Height), TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
-            badgeX += w + 6;
+            Ui.Text(g, L.T("profiles.current"), Ui.CaptionSemi, pal.Accent, new Rectangle((int)(rect.Right - 18 - 110), (int)rect.Y + 10, 110, 18), TextFormatFlags.Right | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
         }
-        if (Controller.Config.ActiveProfileId == p.Id)
+        else if (Controller.Config.ActiveProfileId == p.Id)
         {
-            var text = L.T("profiles.isDefault");
-            var w = Ui.Measure(text, Ui.CaptionSemi).Width + 18;
-            if (badgeX + w < rect.Right - 86)
-            {
-                var r = new RectangleF(badgeX, rect.Y + 14, w, 20);
-                Ui.FillRound(g, pal.Surface2, r, 10);
-                Ui.StrokeRound(g, pal.Border, 1f, r, 10);
-                Ui.Text(g, text, Ui.CaptionSemi, pal.Muted, new Rectangle((int)r.X, (int)r.Y, (int)r.Width, (int)r.Height), TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
-            }
+            Ui.Text(g, L.T("profiles.isDefault"), Ui.CaptionSemi, pal.Muted, new Rectangle((int)(rect.Right - 18 - 110), (int)rect.Y + 10, 110, 18), TextFormatFlags.Right | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
         }
-
-        Ui.Text(g, p.Summary(3), Ui.Small, pal.Muted, new Rectangle((int)rect.X + 16, (int)rect.Y + 40, (int)rect.Width - 110, 20), TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding | TextFormatFlags.EndEllipsis);
-        Ui.Text(g, L.F("profiles.mappedCount", p.MappedCount), Ui.Caption, pal.Muted, new Rectangle((int)rect.Right - 92, (int)rect.Y + 40, 78, 20), TextFormatFlags.Right | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
+        Ui.Text(g, p.Summary(3), Ui.Small, pal.Muted, new Rectangle((int)tx, (int)rect.Y + 30, (int)tw, 18), TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding | TextFormatFlags.EndEllipsis);
     }
 
     protected override void Dispose(bool disposing)
