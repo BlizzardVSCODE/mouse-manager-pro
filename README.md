@@ -36,16 +36,16 @@ It is an independent reimplementation inspired by [Mouse Manager](https://github
 
 - **Engine:** low-level mouse hook (`WH_MOUSE_LL`) for buttons 3 to 5, wheel and tilt; Raw Input for buttons 6 and up; keys sent with `SendInput`.
 - **Safety:** injected input is ignored, mapped presses are swallowed, and held keys are released on pause, disable and exit.
-- **Interface:** WinForms with custom-drawn controls in the Bench design (`DESIGN.md`). Dark and light themes, English and German, switched without a restart.
+- **Interface:** WinUI 3 (Windows App SDK) in the official Windows 11 Fluent design: real Mica backdrop, NavigationView with Segoe Fluent Icons, Fluent controls and ContentDialogs, Segoe UI Variable, Windows accent colour, light and dark themes, English and German, switched without a restart. See `DESIGN.md`.
 - **Storage:** `%APPDATA%\Mouse Manager Pro\config.json`.
 
 The mapping engine and the app are tested as listed in [Test status](#test-status). Physical side buttons and gaming-mouse buttons still need a check on your own mouse: see the [manual test checklist](docs/manual-test-checklist.md).
 
 ## Interface
 
-The app looks like a bench instrument: graphite and paper surfaces, 1px hairlines, one amber signal colour, compact rows, and key names drawn as keycap chips. Every control has hover, pressed and focus states, and every page shows its keyboard keys. See `DESIGN.md` for tokens and rules.
+The app looks like an official Microsoft Store Windows 11 app: real Mica material behind translucent cards, a standard title bar with caption buttons, a NavigationView left pane (Buttons, Profiles, Test, Settings, About, with Ctrl+1–5 and Alt+Left/Right), Fluent icons, one accent from Windows, keycap chips for shortcuts, and ContentDialogs for prompts. Settings and About stay centred in tall windows. See `DESIGN.md` for the design record.
 
-Screenshots of the real app, captured from the window:
+Screenshots of the app (WinUI 3 Mica UI):
 
 | Page | Screenshot |
 | --- | --- |
@@ -54,8 +54,9 @@ Screenshots of the real app, captured from the window:
 | Test | [docs/design/after/dark-test.png](docs/design/after/dark-test.png) |
 | Settings | [docs/design/after/dark-settings.png](docs/design/after/dark-settings.png) |
 | About | [docs/design/after/dark-about.png](docs/design/after/dark-about.png) |
+| Action palette | [docs/design/after/light-palette.png](docs/design/after/light-palette.png) |
 
-The old screens are in `docs/design/before/` for comparison. The Freebuff design artifact *Mouse Manager Pro — Bench identity* (3 boards and the token set) was made before any code changed.
+Light versions (`light-*.png`), German versions (`de-light-*.png`, `de-dark-*.png`), tall-window shots (`tall-*.png`) and narrow-window shots (`narrow-*.png`) are in `docs/design/after/`. The old WinForms screens are in `docs/design/before/` for comparison.
 
 ## Features
 
@@ -74,7 +75,8 @@ The old screens are in `docs/design/before/` for comparison. The Freebuff design
 | 9 | **English and German, settings, about** | English and German UI with instant switch, a settings page, and an about page with version and engine info. |
 | 10 | **Engine** | `WH_MOUSE_LL` and Raw Input on a dedicated STA thread. Mapped buttons are swallowed and the action is sent with `SendInput`. Injected input is ignored. Held state is tracked and `ReleaseAll()` releases keys and cancels tasks. |
 | 11 | **Test page** | Live view of each mouse button pressed, whether it was handled or passed through, and the keys that were sent. It also works while paused. |
-| 12 | **Build** | .NET 8 C# (WinForms), one self-contained `win-x64` exe at `dist\MouseManagerPro.exe`, no admin. |
+| 12 | **Build** | .NET 8 C# with WinUI 3 (Windows App SDK), one self-contained `win-x64` single-file exe at `dist\MouseManagerPro.exe` (v2.0.0), no admin. |
+| 13 | **Fluent interface** | Real Mica backdrop, standard Windows 11 title bar, NavigationView with Fluent icons, accent colour from Windows, light/dark/system theme, ContentDialog prompts, keycap hints. |
 
 What Mouse Manager Pro adds over the originals: per-app profiles with manual override, macros and a recorder, scroll-wheel and tilt actions, Raw Input buttons 6 and up, dark and light custom UI, English and German, a live test page, JSON import and export, single-instance handling, and an error log.
 
@@ -152,17 +154,17 @@ See [QUICKSTART.md](QUICKSTART.md) for the three-step version.
 Requirements: Windows 11 and the .NET SDK (target framework `net8.0-windows10.0.22000.0`; built with SDK 10.0.401). The test projects set `RollForward=Major`, so they also run on newer runtimes.
 
 ```powershell
-# 1. Build the app
-dotnet build src/MouseMaster.App/MouseMaster.App.csproj
+# 1. Build the app (WinUI 3 needs Platform=x64)
+dotnet build src/MouseMaster.App/MouseMaster.App.csproj -p:Platform=x64
 
-# 2. Unit tests (100 tests)
+# 2. Unit tests (127 tests)
 dotnet test tests/MouseMaster.Tests/MouseMaster.Tests.csproj
 
 # 3. Integration runner: real WH_MOUSE_LL hook and SendInput path (9 checks, injected input, F13-F16 keys)
 dotnet run --project tests/MouseMaster.IntegrationTests/MouseMaster.IntegrationTests.csproj -- --json docs/test-results/integration-results.json
 
 # 4. Publish the single self-contained exe to dist\
-dotnet publish src/MouseMaster.App/MouseMaster.App.csproj -c Release -r win-x64 --self-contained true -o dist
+dotnet publish src/MouseMaster.App/MouseMaster.App.csproj -c Release -p:Platform=x64 -r win-x64 --self-contained true -o dist
 ```
 
 The integration runner needs an interactive desktop session because it installs a real low-level mouse hook and injects test events. It writes its results to `docs/test-results/integration-results.json`. The app icon is generated by `tools/make-icon.ps1` (multi-size `.ico`).
@@ -173,7 +175,7 @@ The integration runner needs an interactive desktop session because it installs 
 
 | Check | Result | How |
 | --- | --- | --- |
-| Unit tests: keys, actions, profiles, app matching, storage, import/export, macro recorder, localization parity, engine | **100 / 100 pass** | `dotnet test tests/MouseMaster.Tests` |
+| Unit tests: keys, actions, profiles, app matching, storage, import/export, macro recorder, localization parity, engine | **127 / 127 pass** | `dotnet test tests/MouseMaster.Tests` (20 runs in a row after the #11 engine test fix) |
 | Integration runner (real hook and send path) | **9 / 9 pass** | `tests/MouseMaster.IntegrationTests`, results in [`docs/test-results/integration-results.json`](docs/test-results/integration-results.json) |
 | Hook installs, Raw Input registers, hook stops and restarts | pass | integration runner |
 | Held combo: keys down on press, up on release | pass | integration runner (injected, `processInjected`) |
@@ -187,7 +189,7 @@ The integration runner needs an interactive desktop session because it installs 
 | Language switch English to German | pass | by hand (whole UI switched live) |
 | Settings saved to `%APPDATA%\Mouse Manager Pro\config.json` | pass | by hand (file inspected) |
 | Test page live events | pass | real wheel-up and wheel-down events shown as "Passed through" while unmapped |
-| Single self-contained exe built and launched | pass | `dist\MouseManagerPro.exe` (about 69 MB) |
+| Single self-contained exe built and launched | pass | `dist\MouseManagerPro.exe` (about 100 MB, WinUI 3 self-contained) |
 | Tray icon created | seen | by hand (menu not clicked in testing) |
 
 Integration results note: Raw Input registered with 1 HID device. **0 raw button events** were observed, because the test runner only injects standard mouse input (wheel and buttons 4/5 paths), not HID raw reports.
@@ -221,16 +223,22 @@ Mouse Manager Pro/
 │  │  ├─ Macros/                   # MacroRecorder
 │  │  ├─ Engine/                   # MouseMasterEngine, HookHost, KeyboardCaptureService
 │  │  └─ Localization/             # L (English + German strings)
-│  └─ MouseMaster.App/             # WinForms UI (net8.0-windows10.0.22000.0, single exe)
-│     ├─ Theme.cs, Controls.cs     # Palette, type scale, keycaps, brand mark, custom controls
-│     ├─ Dialogs.cs                # Text input, confirm, shortcut capture, macro record, link app
+│  └─ MouseMaster.App/             # WinUI 3 UI (Windows App SDK, net8.0-windows10.0.22000.0, single exe)
+│     ├─ App.xaml, App.xaml.cs     # WinUI application entry
+│     ├─ MainWindow.xaml(.cs)      # Mica window, title bar, NavigationView, pages host, screenshot hook
+│     ├─ FluentUi.cs               # Fluent tokens, keycaps, page base
+│     ├─ ButtonsPage.cs            # Button list and action editor
+│     ├─ ProfilesPage.cs           # Profiles, app links, import/export
+│     ├─ TestPage.cs               # Live readout and event log
+│     ├─ SettingsPage.cs           # Theme, language, startup, hotkey, data
+│     ├─ AboutPage.cs              # Brand, links, features, facts
+│     ├─ Dialogs.cs                # ContentDialogs and the "/" action palette
 │     ├─ AppController.cs          # Profiles, engine, hotkey, hook retry, persistence, events
 │     ├─ TrayService.cs            # Tray icon and menu
 │     ├─ StartupManager.cs         # Per-user Run key
 │     ├─ AppLog.cs                 # error.log writer
-│     ├─ MainForm.cs, Program.cs   # Shell, navigation, single instance
-│     ├─ Pages/                    # Mapping, Profiles, Test, Settings, About
-│     └─ assets/mousemaster.ico
+│     ├─ Program.cs                # Single instance and WinUI start
+│     └─ Assets/mousemaster.ico, Assets/appicon.png
 ├─ tests/
 │  ├─ MouseMaster.Tests/           # 100 unit tests
 │  └─ MouseMaster.IntegrationTests/# Real hook and SendInput runner
@@ -247,7 +255,7 @@ Mouse Manager Pro/
 
 ## Documentation
 
-- [DESIGN.md](DESIGN.md): Bench design tokens, type scale, spacing and states
+- [DESIGN.md](DESIGN.md): Mica UI / Fluent design record (stack, material, navigation, pages, tokens)
 - [docs/architecture.md](docs/architecture.md): components, button-press flow, threading, safety, storage, localization, UI
 - [docs/parity-checklist.md](docs/parity-checklist.md): Mouse Manager and Advanced Mouse Manager feature comparison and status
 - [docs/manual-test-checklist.md](docs/manual-test-checklist.md): real-mouse test plan with expected results

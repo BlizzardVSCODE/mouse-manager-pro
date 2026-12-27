@@ -102,7 +102,8 @@ public class EngineTests
         var (engine, sender, profile) = Create();
         profile.SetAction(5, ButtonAction.Macro(new[] { MacroStep.Key("A"), MacroStep.Delay(150), MacroStep.Key("B") }, 1));
         engine.ProcessButton(5, true, MouseEventSource.Hook);
-        await Task.Delay(40);
+        // Wait for the first step instead of sleeping a fixed time, so a slow thread pool cannot lose the press.
+        await WaitUntil(() => sender.Events.Count(e => e == "tap:A") == 1);
         engine.ProcessButton(5, false, MouseEventSource.Hook);
         engine.ProcessButton(5, true, MouseEventSource.Hook); // restarts
         await WaitUntil(() => sender.Events.Count(e => e == "tap:B") == 1, 1000);
@@ -119,7 +120,7 @@ public class EngineTests
         profile.SetAction(5, ButtonAction.Macro(new[] { MacroStep.Key("X"), MacroStep.Delay(200), MacroStep.Key("Y") }, 1));
         engine.ProcessButton(4, true, MouseEventSource.Hook);
         engine.ProcessButton(5, true, MouseEventSource.Hook);
-        await Task.Delay(30);
+        await WaitUntil(() => sender.Events.Contains("tap:X"));
         engine.ReleaseAll();
         Assert.Contains("up:Shift+F1", sender.Events);
         await Task.Delay(260);
@@ -147,13 +148,14 @@ public class EngineTests
     }
 
     [Fact]
-    public void Wheel_notch_taps_and_is_swallowed_only_when_mapped()
+    public async Task Wheel_notch_taps_and_is_swallowed_only_when_mapped()
     {
         var (engine, sender, profile) = Create();
         Assert.False(engine.ProcessButton(ButtonCatalog.WheelUp, true, MouseEventSource.Hook, isWheel: true));
         profile.SetAction(ButtonCatalog.WheelUp, ButtonAction.Combo("Ctrl+Plus"));
         Assert.True(engine.ProcessButton(ButtonCatalog.WheelUp, true, MouseEventSource.Hook, isWheel: true));
-        Thread.Sleep(80);
+        // The tap runs on a worker thread; poll until it lands instead of sleeping a fixed time.
+        await WaitUntil(() => sender.Events.Count == 1);
         Assert.Equal("tap:Ctrl+Plus", sender.Events[0]);
     }
 

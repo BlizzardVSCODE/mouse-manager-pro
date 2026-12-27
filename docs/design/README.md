@@ -1,4 +1,16 @@
-# Design record — Bench
+# Design record — Mica UI (2.0) and Bench (1.0)
+
+## 2.0 — Mica UI (WinUI 3)
+
+Version 2.0 replaces the custom-drawn WinForms Bench identity with the official Windows App SDK / WinUI 3 stack and the real Windows 11 Mica material. The full record (stack, window, navigation, theme, pages, dialogs, text) is in [DESIGN.md](../../DESIGN.md). The Bench sections below describe version 1.0 and are kept as history.
+
+The design pass was reviewed by two blind critics against the question "does this look like an official Microsoft Store Windows 11 app?". They scored it 7.5 and 8 out of 10. Fixes applied from that pass: About and Profiles fit inside the default window, no heavy focus box on the pane toggle at rest, stronger light-theme card edges and dividers, one badge per profile row, bottom-anchored editor footer on the Buttons page, per-group icons in the action palette, and Settings/About vertically centred in tall windows.
+
+Screenshots in `after/` and `site/img/`: `light-*` / `dark-*` pages and palette, `de-light-*` / `de-dark-*` German, `tall-*` (900 x 1300), `narrow-*` (900 x 624, pane collapsed to icons).
+
+---
+
+# Bench (1.0, WinForms)
 
 Mouse Manager Pro is a small tool that sits between a mouse and the rest of Windows. It should feel like a good piece of bench equipment: calm, exact and easy to read at a glance. The identity is called **Bench**.
 

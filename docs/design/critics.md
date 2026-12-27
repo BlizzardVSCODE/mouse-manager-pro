@@ -42,3 +42,22 @@ Verdict: ours wins or ties everywhere; the gap to Linear and Windows 11 Settings
 
 - Round 1: 7-7.5 / 10. Named gaps: dead space in tall panels, Settings segmented control clipped "Follow Windows", Pause button showed a focus ring at rest, copy issues in docs. All fixed.
 - Round 2: 7-8.5 / 10. Named gap: oversized fixed-height panels (Buttons editor, Profiles detail). Fixed in the layout commit.
+
+## Round 5 — Mica UI (WinUI 3, v2.0.0)
+
+Two blind critics reviewed the WinUI 3 build (light and dark, English and German, tall and narrow windows) against one question: "Does this look like an official, first-party Microsoft Store Windows 11 app?"
+
+Scores: 7.5 / 10 and 8 / 10. Both agreed it reads as native WinUI 3 Fluent (real Mica, NavigationView, Fluent controls, Segoe UI Variable, Windows accent, ContentDialog palette) and that the German UI is complete.
+
+Defects named and fixed:
+- About card overflowed the default window: links and credits were below the fold. Fixed: tighter card spacing, smaller brand block, removed the duplicate Version fact row.
+- Profiles action bar (Import / Export all) fell below the fold. Fixed: actions moved into the left card below the list; the list is capped in height.
+- Heavy focus box on the pane toggle at rest. Fixed: focus moves to the page after navigation.
+- Two badges on the profile row (In use now + Default). Fixed: one badge per row.
+- Faint card edges and dividers in light mode. Fixed: stronger light card fill and stroke.
+- Buttons editor footer floated mid-card. Fixed: Reset / Apply / Ctrl+Enter hint anchored to the bottom of the card.
+- Same generic icon for every palette row. Fixed: icon per group.
+- Settings Data section hidden at default height. Fixed: tighter row padding; Settings and About are vertically centred in tall windows.
+- German left-list heading was hardcoded English. Fixed: localized.
+
+Left as is: Test lower cards have calm empty space until events arrive (same as Windows empty states), and the 16 px title icon comes from the 256 px app icon file.

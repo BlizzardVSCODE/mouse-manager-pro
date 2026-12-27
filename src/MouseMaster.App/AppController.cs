@@ -1,3 +1,4 @@
+using System.Drawing;
 using System.Text.Json;
 using MouseMaster.Core.AppMatching;
 using MouseMaster.Core.Engine;
@@ -22,6 +23,8 @@ public sealed class AppController : IDisposable
     private TrayService? _tray;
     private IntPtr _window;
     private bool _hotkeyRegistered;
+    private Thread? _hotkeyThread;
+    private uint _hotkeyThreadId;
     private bool _disposed;
     private Profile? _effectiveProfile;
     private ProfileSource _source;
@@ -65,7 +68,6 @@ public sealed class AppController : IDisposable
         Config.StartWithWindows = StartupManager.IsEnabled();
         Config.ManualOverrideProfileId = null;
         L.SetLanguage(Config.Language);
-        Theme.Apply(Config.Theme);
 
         _engine = new MouseMasterEngine(new SendInputKeySender(), EffectiveForEngine, () => Config.RepeatWhileHeld);
         _engine.ButtonEvent += info => Post(() => ButtonEvent?.Invoke(info));
@@ -203,14 +205,11 @@ public sealed class AppController : IDisposable
 
     // ------------------------------------------------------------------ hotkey
 
+    // The hotkey lives on its own tiny thread with an hwnd-less message loop, so WM_HOTKEY is always delivered
+    // to us no matter which UI framework owns the main window.
     public bool RegisterHotkey()
     {
-        if (_hotkeyRegistered && _window != IntPtr.Zero)
-        {
-            NativeMethods.UnregisterHotKey(_window, HotkeyId);
-            _hotkeyRegistered = false;
-        }
-        if (_window == IntPtr.Zero) return true;
+        StopHotkeyThread();
         if (string.IsNullOrWhiteSpace(Config.MasterHotkey)) return true;
         if (!KeyCombo.TryParse(Config.MasterHotkey, out var combo, out _)) return true;
 
@@ -220,8 +219,48 @@ public sealed class AppController : IDisposable
         if (combo.Modifiers.HasFlag(KeyModifiers.Shift)) mods |= NativeMethods.MOD_SHIFT;
         if (combo.Modifiers.HasFlag(KeyModifiers.Win)) mods |= NativeMethods.MOD_WIN;
 
-        _hotkeyRegistered = NativeMethods.RegisterHotKey(_window, HotkeyId, mods, (uint)combo.VirtualKey);
-        return _hotkeyRegistered;
+        var vk = (uint)combo.VirtualKey;
+        var ready = new ManualResetEventSlim(false);
+        var ok = false;
+        var thread = new Thread(() =>
+        {
+            _hotkeyThreadId = NativeMethods.GetCurrentThreadId();
+            ok = NativeMethods.RegisterHotKey(IntPtr.Zero, HotkeyId, mods, vk);
+            ready.Set();
+            if (!ok) return;
+            while (NativeMethods.GetMessage(out var msg, IntPtr.Zero, 0, 0) > 0)
+            {
+                if (msg.message == 0x0312 && (int)msg.wParam == HotkeyId) OnHotkeyPressed();
+            }
+            NativeMethods.UnregisterHotKey(IntPtr.Zero, HotkeyId);
+        })
+        {
+            IsBackground = true,
+            Name = "MouseMaster.Hotkey",
+        };
+        thread.Start();
+        ready.Wait(2000);
+        if (ok)
+        {
+            _hotkeyThread = thread;
+            _hotkeyRegistered = true;
+        }
+        return ok;
+    }
+
+    private void StopHotkeyThread()
+    {
+        var thread = _hotkeyThread;
+        _hotkeyThread = null;
+        _hotkeyRegistered = false;
+        if (thread == null) return;
+        try
+        {
+            if (_hotkeyThreadId != 0) NativeMethods.PostThreadMessage(_hotkeyThreadId, NativeMethods.WM_QUIT, IntPtr.Zero, IntPtr.Zero);
+            thread.Join(1500);
+        }
+        catch { /* already gone */ }
+        _hotkeyThreadId = 0;
     }
 
     /// <summary>Sets and registers a new master hotkey. On failure the old hotkey is restored.</summary>
@@ -294,7 +333,6 @@ public sealed class AppController : IDisposable
     public void SetTheme(string theme)
     {
         Config.Theme = theme;
-        Theme.Apply(theme);
         Save();
         RaiseConfigChanged();
     }
@@ -306,7 +344,6 @@ public sealed class AppController : IDisposable
         if (theme is "dark" or "light") { Config.Theme = theme; changed = true; }
         if (language is "en" or "de") { Config.Language = language; L.SetLanguage(language); changed = true; }
         if (!changed) return;
-        Theme.Apply(Config.Theme);
         RaiseConfigChanged();
     }
 
@@ -555,7 +592,7 @@ public sealed class AppController : IDisposable
         try { _host?.Dispose(); } catch { }
         try
         {
-            if (_hotkeyRegistered && _window != IntPtr.Zero) NativeMethods.UnregisterHotKey(_window, HotkeyId);
+            StopHotkeyThread();
         }
         catch { }
         try { _tray?.Dispose(); } catch { }
