@@ -13,17 +13,13 @@ jobs:
       - name: Apply patches
         run: |
           set -euo pipefail
-          if [ ! -f core.b64 ] || [ ! -f app.b64 ] || [ ! -f docs.b64 ]; then
-            echo "waiting for update files"
-            exit 0
-          fi
           git config user.name "sarang-cmd"
           git config user.email "sarang-cmd@users.noreply.github.com"
           base64 -d core.b64 | gunzip > /tmp/core.patch
-          base64 -d app.b64 | gunzip > /tmp/app.patch
-          base64 -d docs.b64 | gunzip > /tmp/docs.patch
+          cat app.partaa app.partab app.partac | base64 -d | gunzip > /tmp/app.patch
+          cat docs.partaa docs.partab docs.partac | base64 -d | gunzip > /tmp/docs.patch
           git apply /tmp/core.patch
-          git rm --cached core.b64 app.b64 docs.b64 .github/workflows/apply-branch-changes.yml
+          git rm --cached core.b64 app.partaa app.partab app.partac docs.partaa docs.partab docs.partac .github/workflows/apply-branch-changes.yml
           git add src/MouseMaster.Core tests/MouseMaster.Tests/ProfileTests.cs
           git commit --amend --no-edit
           git apply /tmp/app.patch
@@ -32,7 +28,7 @@ jobs:
           git apply /tmp/docs.patch
           git add README.md DESIGN.md
           git commit -m "docs: update interface notes"
-          rm -f core.b64 app.b64 docs.b64 .github/workflows/apply-branch-changes.yml
+          rm -f core.b64 app.partaa app.partab app.partac docs.partaa docs.partab docs.partac .github/workflows/apply-branch-changes.yml
           python3 - <<'PY'
           import pathlib, subprocess
           files = subprocess.check_output(["git", "ls-files", "-z"]).decode("utf-8").split("\0")
