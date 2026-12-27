@@ -1,82 +1,82 @@
 <p align="center">
-  <img src="assets/banner.svg" alt="Mouse Manager Pro — Every mouse button, exactly your way." width="100%">
+  <img src="assets/banner.svg" alt="Mouse Manager Pro: map any mouse button to a key, a shortcut or a macro." width="100%">
 </p>
 
 <p align="center">
-  <a href="#build-from-source"><img src="https://img.shields.io/badge/.NET-8-512BD4?style=flat-square&logo=dotnet&logoColor=white" alt=".NET 8"></a>
-  <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4?style=flat-square&logo=windows11&logoColor=white" alt="Windows 11">
-  <a href="#license"><img src="https://img.shields.io/badge/license-MIT-3DDC97?style=flat-square" alt="MIT license"></a>
-  <img src="https://img.shields.io/badge/unit%20tests-100%20passed-3DDC97?style=flat-square" alt="100 unit tests passed">
-  <img src="https://img.shields.io/badge/integration%20tests-9%2F9%20passed-4C8DFF?style=flat-square" alt="9 of 9 integration tests passed">
-  <img src="https://img.shields.io/badge/single%20exe-self--contained-4C8DFF?style=flat-square" alt="Single self-contained exe">
-  <img src="https://img.shields.io/badge/UI-English%20%7C%20Deutsch-F5A524?style=flat-square" alt="English and German UI">
-  <img src="https://img.shields.io/badge/admin%20rights-not%20required-8C9AB5?style=flat-square" alt="No admin rights needed">
+  <a href="#build-from-source"><img src="https://img.shields.io/badge/.NET-8-2b2b2e?style=flat-square" alt=".NET 8"></a>
+  <img src="https://img.shields.io/badge/Windows-11-a84b09?style=flat-square" alt="Windows 11">
+  <a href="#license"><img src="https://img.shields.io/badge/license-MIT-2b2b2e?style=flat-square" alt="MIT license"></a>
+  <img src="https://img.shields.io/badge/unit%20tests-100%20passed-2e7d4f?style=flat-square" alt="100 unit tests passed">
+  <img src="https://img.shields.io/badge/integration%20tests-9%2F9%20passed-2e7d4f?style=flat-square" alt="9 of 9 integration tests passed">
+  <img src="https://img.shields.io/badge/exe-single%20file-2b2b2e?style=flat-square" alt="Single self-contained exe">
+  <img src="https://img.shields.io/badge/UI-English%20%7C%20Deutsch-2b2b2e?style=flat-square" alt="English and German UI">
+  <img src="https://img.shields.io/badge/admin%20rights-not%20needed-2b2b2e?style=flat-square" alt="No admin rights needed">
 </p>
 
 <p align="center">
-  <a href="#-what-it-does">What it does</a> ·
-  <a href="#-features">Features</a> ·
-  <a href="#-architecture">Architecture</a> ·
-  <a href="#-download-and-run">Download</a> ·
-  <a href="#-quick-start">Quick start</a> ·
-  <a href="#build-from-source">Build</a> ·
-  <a href="#-test-status">Test status</a> ·
-  <a href="#-documentation">Docs</a> ·
+  <a href="#what-it-does">What it does</a> —
+  <a href="#interface">Interface</a> —
+  <a href="#features">Features</a> —
+  <a href="#architecture">Architecture</a> —
+  <a href="#download-and-run">Download</a> —
+  <a href="#quick-start">Quick start</a> —
+  <a href="#build-from-source">Build</a> —
+  <a href="#test-status">Test status</a> —
+  <a href="#documentation">Docs</a> —
   <a href="dashboard/">Dashboard</a>
 </p>
 
 ---
 
-## ✨ What it does
+## What it does
 
-**Mouse Manager Pro** is a free, open-source mouse button remapper for Windows 11. It maps the wheel click, both side buttons, extra gaming-mouse buttons, the scroll wheel and wheel tilt to **any keyboard shortcut** — a single key, a combo such as `Ctrl+Shift+T`, media keys, a sequence of keys, or a macro with delays and repeat.
+Mouse Manager Pro is a mouse button remapper for Windows 11. It maps the wheel click, both side buttons, extra gaming-mouse buttons, the scroll wheel and wheel tilt to a key, a combo such as `Ctrl+Shift+T`, a media key, a sequence of keys, or a macro with delays and repeat.
 
-It is an independent reimplementation inspired by [Mouse Manager](https://github.com/RealityRipple/Mouse-Manager) (free, public domain) and its paid sibling *Advanced Mouse Manager*: it keeps what the originals do, adds profiles, per-app auto switching, macros, scroll-wheel actions, a test page and a modern dark/light UI, and ships as **one self-contained `.exe`** that needs **no administrator rights**.
+It is an independent reimplementation inspired by [Mouse Manager](https://github.com/RealityRipple/Mouse-Manager) (free, public domain) and the paid version, *Advanced Mouse Manager*. It keeps what the originals do and adds profiles, per-app switching, macros, wheel actions, a test page and a dark and light interface. It ships as one self-contained `.exe` and needs no administrator rights.
 
-- **Engine:** global low-level mouse hook (`WH_MOUSE_LL`) + Raw Input for buttons 6+, keys sent with `SendInput`.
-- **Safety:** injected input is ignored, mapped presses are swallowed, and held keys are always released — no stuck keys.
-- **UI:** custom-drawn WinForms — no default Windows look. Dark and light themes, English and German, instant switching.
+- **Engine:** low-level mouse hook (`WH_MOUSE_LL`) for buttons 3 to 5, wheel and tilt; Raw Input for buttons 6 and up; keys sent with `SendInput`.
+- **Safety:** injected input is ignored, mapped presses are swallowed, and held keys are released on pause, disable and exit.
+- **Interface:** WinForms with custom-drawn controls in the Bench design (`DESIGN.md`). Dark and light themes, English and German, switched without a restart.
 - **Storage:** `%APPDATA%\Mouse Manager Pro\config.json`.
 
-> **Honest state:** the mapping engine and the app were built and tested as described in [Test status](#-test-status). Physical side buttons and gaming-mouse buttons still need a check on your own mouse: see the [manual test checklist](docs/manual-test-checklist.md).
+The mapping engine and the app are tested as listed in [Test status](#test-status). Physical side buttons and gaming-mouse buttons still need a check on your own mouse: see the [manual test checklist](docs/manual-test-checklist.md).
 
-## 🖼 Screens and design
+## Interface
 
-Every screen was designed first in Freebuff design (boards, tokens, 6 artboards), then implemented to match.
+The app looks like a bench instrument: graphite and paper surfaces, 1px hairlines, one amber signal colour, compact rows, and key names drawn as keycap chips. Every control has hover, pressed and focus states, and every page shows its keyboard keys. See `DESIGN.md` for tokens and rules.
 
-**Design artifact:** [Mouse Manager Pro — App Screens](/#artifact=01a2b3d5-5e05-70e2-b1cd-4d4c0fc2e716) (revision 4)
+Screenshots of the real app, captured from the window:
 
-| Board | Content |
+| Page | Screenshot |
 | --- | --- |
-| `b-buttons` | Dark **Buttons** page: button list on the left, action editor (Shortcut / Sequence / Macro / Disable) on the right |
-| `b-profiles` | Dark **Profiles** page: profile cards, auto-switch toggle, linked apps, import/export |
-| `b-test` | Dark **Test** page: live button tiles, keys-sent card, recent events list |
-| `b-settings` | Dark **Settings** page: appearance, behaviour, master hotkey, data folder |
-| `b-about` | Dark **About** page: logo, version pill, feature list, engine and license info |
-| `b-buttons-light` | Light theme variant of the Buttons page |
+| Buttons | [docs/design/after/dark-buttons.png](docs/design/after/dark-buttons.png) |
+| Profiles | [docs/design/after/dark-profiles.png](docs/design/after/dark-profiles.png) |
+| Test | [docs/design/after/dark-test.png](docs/design/after/dark-test.png) |
+| Settings | [docs/design/after/dark-settings.png](docs/design/after/dark-settings.png) |
+| About | [docs/design/after/dark-about.png](docs/design/after/dark-about.png) |
 
-The README does not include fake screenshots. The images above the fold are hand-written SVG diagrams of the real feature set and architecture; the app itself is the source of truth for its look.
+The old screens are in `docs/design/before/` for comparison. The Freebuff design artifact *Mouse Manager Pro — Bench identity* (3 boards and the token set) was made before any code changed.
 
-## 🧩 Features
+## Features
 
 <p align="center"><img src="assets/features.svg" alt="Mouse Manager Pro feature table" width="100%"></p>
 
 | # | Feature | Details |
 | --- | --- | --- |
-| 1 | **Button mapping** | Map button 3 (wheel click), 4 (X1), 5 (X2) and 6–20 (Raw Input) to a single key, a combo (`Ctrl+Shift+T`), or media keys (play/pause, next, previous, volume, mute). Choose **hold** (keys stay down while the button is held) or **tap** (one tap per press). |
+| 1 | **Button mapping** | Map button 3 (wheel click), 4 (X1), 5 (X2) and 6–20 (Raw Input) to one key, a combo (`Ctrl+Shift+T`), or a media key (play/pause, next, previous, volume, mute). **Hold** keeps the keys down while the button is held; **Tap** sends one tap per press. |
 | 2 | **Disable a button** | The press is swallowed and nothing is sent. |
-| 3 | **Profiles + JSON** | Add, rename, duplicate, delete. One active profile. Switch from the tray menu. Import and export profiles as JSON (bundles, single profiles and full configs are accepted on import). |
-| 4 | **Per-app profiles** | Link a profile to one or more apps (for example `chrome.exe`). With **auto mode** on, the linked profile becomes active when that app is in front. Choosing a profile in the tray is a temporary **manual override** until the app in front changes. |
-| 5 | **Tray, startup, enable** | Runs quietly in the tray with a right-click menu. **Start with Windows** uses the current user's `Run` key (no admin). Master **enable** switch. |
-| 6 | **Master hotkey + pause** | Global hotkey (default `Ctrl+Alt+M`) pauses and resumes. When the app is disabled, the hotkey re-enables it. Pausing releases held keys. |
-| 7 | **Macro editor + recorder** | Steps of keys, combos and pauses, reorder with up/down, delete, repeat 1–100, record from the keyboard. |
-| 8 | **Scroll wheel + tilt** | Wheel up, wheel down, tilt left and tilt right are extra buttons (30–33) and can be mapped like any other button. |
-| 9 | **EN + DE, settings, about** | English and German UI (instant switch), settings page, about page with version and engine info. |
-| 10 | **Engine** | `WH_MOUSE_LL` + Raw Input on a dedicated STA thread; mapped buttons are swallowed and the action is sent with `SendInput`; injected input is ignored; held state is tracked and `ReleaseAll()` releases keys and cancels tasks. |
-| 11 | **Test page** | Live view of each mouse button pressed, whether it was handled or passed through, and the keys that were sent — works while paused too. |
-| 12 | **Build** | .NET 8 C# (WinForms), single self-contained `win-x64` exe in `dist\MouseManagerPro.exe`, no admin. |
+| 3 | **Profiles and JSON** | Add, rename, duplicate and delete profiles. One profile is the default. Switch from the tray menu. Export and import profiles as JSON (bundles, single profiles and full configs are accepted on import). |
+| 4 | **Per-app profiles** | Link a profile to one or more apps (for example `chrome.exe`). With auto mode on, the linked profile becomes active when that app is in front. Choosing a profile in the tray sets a temporary manual override until the app in front changes. |
+| 5 | **Tray, startup, enable** | Runs in the tray with a right-click menu. **Start with Windows** uses the current user's `Run` key (no admin). The enable switch sits in the sidebar. |
+| 6 | **Master hotkey and pause** | Global hotkey (default `Ctrl+Alt+M`) pauses and resumes. When the app is disabled, the hotkey enables it again. Pausing releases held keys. |
+| 7 | **Macro editor and recorder** | Steps of keys, combos and pauses; move up or down, delete, repeat 1 to 100 times, record from the keyboard. |
+| 8 | **Scroll wheel and tilt** | Wheel up, wheel down, tilt left and tilt right are buttons 30 to 33 and can be mapped like any other button. |
+| 9 | **English and German, settings, about** | English and German UI with instant switch, a settings page, and an about page with version and engine info. |
+| 10 | **Engine** | `WH_MOUSE_LL` and Raw Input on a dedicated STA thread. Mapped buttons are swallowed and the action is sent with `SendInput`. Injected input is ignored. Held state is tracked and `ReleaseAll()` releases keys and cancels tasks. |
+| 11 | **Test page** | Live view of each mouse button pressed, whether it was handled or passed through, and the keys that were sent. It also works while paused. |
+| 12 | **Build** | .NET 8 C# (WinForms), one self-contained `win-x64` exe at `dist\MouseManagerPro.exe`, no admin. |
 
-**Bonus beyond the originals:** per-app profiles with manual override, macros and a recorder, scroll-wheel and tilt actions, raw HID buttons 6+, dark/light custom UI, English/German, live test page, JSON import/export, single-instance handling, error log.
+What Mouse Manager Pro adds over the originals: per-app profiles with manual override, macros and a recorder, scroll-wheel and tilt actions, Raw Input buttons 6 and up, dark and light custom UI, English and German, a live test page, JSON import and export, single-instance handling, and an error log.
 
 ### Button numbers
 
@@ -85,7 +85,7 @@ The README does not include fake screenshots. The images above the fold are hand
 | `3` | Wheel click (middle button) | `WH_MOUSE_LL` |
 | `4` | Back button (X1) | `WH_MOUSE_LL` |
 | `5` | Forward button (X2) | `WH_MOUSE_LL` |
-| `6`–`20` | Extra gaming-mouse buttons | Raw Input + HID usages (cannot be swallowed, passed through) |
+| `6`–`20` | Extra gaming-mouse buttons | Raw Input and HID usages (cannot be swallowed, passed through) |
 | `30` / `31` | Scroll wheel up / down | `WH_MOUSE_LL` |
 | `32` / `33` | Wheel tilt left / right | `WH_MOUSE_LL` |
 
@@ -93,33 +93,33 @@ The README does not include fake screenshots. The images above the fold are hand
 
 | Mode | Behaviour |
 | --- | --- |
-| **Pass through** | The button keeps its normal Windows function (default for unmapped buttons). |
-| **Shortcut** | One key, a combo or a media key. **Hold** = keys go down on press and up on release. **Tap** = one tap per press. |
-| **Sequence** | Keys and combos typed one after another, with optional pauses (0–600 000 ms). |
-| **Macro** | Like a sequence, and it can repeat (1–100 times) and be recorded from the keyboard. |
+| **Pass through** | The button keeps its normal Windows function. This is the default for unmapped buttons. |
+| **Shortcut** | One key, a combo or a media key. **Hold**: keys go down on press and up on release. **Tap**: one tap per press. |
+| **Sequence** | Keys and combos typed one after another, with optional pauses (0 to 600 000 ms). |
+| **Macro** | Like a sequence. It can repeat (1 to 100 times) and can be recorded from the keyboard. |
 | **Disable** | Swallow the button and send nothing. |
 
 Mapped actions are validated before they are saved (key combos, delays, repeat range).
 
-## 🏗 Architecture
+## Architecture
 
 <p align="center"><img src="assets/architecture.svg" alt="Mouse Manager Pro architecture diagram" width="100%"></p>
 
 A button press travels like this:
 
-1. **HookHost** (dedicated STA thread, message-only window) receives the mouse event from `WH_MOUSE_LL`, or an extra button from `Raw Input` (`HidP_GetUsages`).
-2. Injected input (`LLMHF_INJECTED`) is ignored. For tests the runner can opt in with the `processInjected` flag.
-3. **HookHost** asks **MouseMasterEngine.ProcessButton**: the engine reads the current profile for the button, decides whether to swallow the event, and sends keys through **IInputSender**.
-4. **SendInputKeySender** sends the keys with `SendInput` (modifiers first, released in reverse).
-5. **AppController** owns the engine, the hook host, the foreground watcher, the master hotkey and persistence. **ProfileResolver** picks the profile: enabled → auto mode → manual override → app linked to the foreground process → selected profile. The UI listens to controller events on the UI thread.
+1. **HookHost** (dedicated STA thread, message-only window) receives the mouse event from `WH_MOUSE_LL`, or an extra button from Raw Input (`HidP_GetUsages`).
+2. Injected input (`LLMHF_INJECTED`) is ignored. The test runner can opt in with the `processInjected` flag.
+3. **HookHost** calls **MouseMasterEngine.ProcessButton**. The engine reads the current profile for the button, decides whether to swallow the event, and sends keys through **IInputSender**.
+4. **SendInputKeySender** sends the keys with `SendInput`: modifiers first, released in reverse.
+5. **AppController** owns the engine, the hook host, the foreground watcher, the master hotkey and persistence. **ProfileResolver** picks the profile: enabled, auto mode, manual override, app linked to the foreground process, selected profile. The UI receives controller events on the UI thread.
 
-More detail, including threading and safety rules: **[docs/architecture.md](docs/architecture.md)**.
+More detail, including threading and safety rules: [docs/architecture.md](docs/architecture.md).
 
-## 🗺 Roadmap
+## Roadmap
 
 <p align="center"><img src="assets/roadmap.svg" alt="Mouse Manager Pro roadmap" width="100%"></p>
 
-## 📥 Download and run
+## Download and run
 
 The build output is a single self-contained executable:
 
@@ -127,27 +127,29 @@ The build output is a single self-contained executable:
 dist\MouseManagerPro.exe
 ```
 
-- Windows 11, 64-bit. No .NET install needed, no admin rights needed.
-- Size: about 66 MB (the .NET 8 runtime is bundled and compressed).
-- First start shows the window; closing the window keeps the app running in the tray. Use **Exit** in the tray menu to quit.
+- Windows 11, 64-bit. No .NET install and no admin rights needed.
+- Size: about 69 MB (the .NET 8 runtime is bundled and compressed).
+- The first start shows the window. Closing the window keeps the app running in the tray. Use **Exit** in the tray menu to quit.
 - Configuration: `%APPDATA%\Mouse Manager Pro\config.json`
-- Unexpected errors are logged to: `%APPDATA%\Mouse Manager Pro\error.log`
+- Unexpected errors are written to `%APPDATA%\Mouse Manager Pro\error.log`
 
-> A second start of `MouseManagerPro.exe` does not open a second copy; it asks the running copy to show its window.
+A second start of `MouseManagerPro.exe` does not open a second copy. It asks the running copy to show its window.
 
-## 🚀 Quick start
+## Quick start
 
 1. Start `dist\MouseManagerPro.exe`. The app opens on the **Buttons** page with the **Default** profile.
-2. Pick a button in the left list (for example **Back button (X1)** = 4).
-3. On the right choose **Shortcut**, click **Record shortcut** and press the keys you want (for example `Ctrl+Shift+T`). Choose **Hold** or **Tap**. Click **Apply**.
+2. Pick a button in the left list (for example **Back button (X1)**).
+3. On the right choose **Shortcut**, click **Record shortcut**, and press the keys you want (for example `Ctrl+Shift+T`). Choose **Hold** or **Tap**. Click **Apply**.
 4. Press that mouse button in any app. The shortcut is sent instead of the original button.
-5. Open **Test** to see live which button was pressed, whether it was handled, and which keys were sent.
-6. Open **Profiles** to add a profile, link it to an app (`chrome.exe`) and let **Switch profiles by app** do the work automatically.
-7. Use the tray icon to switch profiles, pause/resume, open the window or exit. Press `Ctrl+Alt+M` anywhere to pause or resume.
+5. Open **Test** to see which button was pressed, whether it was handled, and which keys were sent.
+6. Open **Profiles** to add a profile, link it to an app (`chrome.exe`), and let **Switch profiles by app** switch automatically.
+7. Use the tray icon to switch profiles, pause or resume, open the window or exit. Press `Ctrl+Alt+M` anywhere to pause or resume. `Ctrl+1` to `Ctrl+5` switch pages.
 
-## 🔨 Build from source
+See [QUICKSTART.md](QUICKSTART.md) for the three-step version.
 
-Requirements: Windows 11 with the .NET SDK (the project targets `net8.0-windows`; it was built with SDK 10.0.401). The test projects set `RollForward=Major` so they also run on newer runtimes.
+## Build from source
+
+Requirements: Windows 11 and the .NET SDK (target framework `net8.0-windows10.0.22000.0`; built with SDK 10.0.401). The test projects set `RollForward=Major`, so they also run on newer runtimes.
 
 ```powershell
 # 1. Build the app
@@ -156,7 +158,7 @@ dotnet build src/MouseMaster.App/MouseMaster.App.csproj
 # 2. Unit tests (100 tests)
 dotnet test tests/MouseMaster.Tests/MouseMaster.Tests.csproj
 
-# 3. Integration runner: real WH_MOUSE_LL hook + SendInput path (9 checks, injected input, F13–F16 keys)
+# 3. Integration runner: real WH_MOUSE_LL hook and SendInput path (9 checks, injected input, F13-F16 keys)
 dotnet run --project tests/MouseMaster.IntegrationTests/MouseMaster.IntegrationTests.csproj -- --json docs/test-results/integration-results.json
 
 # 4. Publish the single self-contained exe to dist\
@@ -165,14 +167,14 @@ dotnet publish src/MouseMaster.App/MouseMaster.App.csproj -c Release -r win-x64 
 
 The integration runner needs an interactive desktop session because it installs a real low-level mouse hook and injects test events. It writes its results to `docs/test-results/integration-results.json`. The app icon is generated by `tools/make-icon.ps1` (multi-size `.ico`).
 
-## ✅ Test status
+## Test status
 
 ### What was tested and passed
 
 | Check | Result | How |
 | --- | --- | --- |
 | Unit tests: keys, actions, profiles, app matching, storage, import/export, macro recorder, localization parity, engine | **100 / 100 pass** | `dotnet test tests/MouseMaster.Tests` |
-| Integration runner (real hook + send path) | **9 / 9 pass** | `tests/MouseMaster.IntegrationTests`, results in [`docs/test-results/integration-results.json`](docs/test-results/integration-results.json) |
+| Integration runner (real hook and send path) | **9 / 9 pass** | `tests/MouseMaster.IntegrationTests`, results in [`docs/test-results/integration-results.json`](docs/test-results/integration-results.json) |
 | Hook installs, Raw Input registers, hook stops and restarts | pass | integration runner |
 | Held combo: keys down on press, up on release | pass | integration runner (injected, `processInjected`) |
 | Disabled button swallowed, nothing sent | pass | integration runner |
@@ -180,32 +182,32 @@ The integration runner needs an interactive desktop session because it installs 
 | `ReleaseAll` releases held keys (no stuck keys) | pass | integration runner |
 | Engine off: passes through, sends nothing | pass | integration runner |
 | Wheel notch triggers a mapped sequence | pass | integration runner |
-| App window, all 5 pages render in dark theme | pass | by hand, 26 Dec 2026 |
+| App window, all 5 pages render | pass | screenshots in `docs/design/after/`, 26 Dec 2026 |
 | Light theme switch | pass | by hand (live switch in Settings) |
-| Language switch English → German | pass | by hand (whole UI switched live) |
+| Language switch English to German | pass | by hand (whole UI switched live) |
 | Settings saved to `%APPDATA%\Mouse Manager Pro\config.json` | pass | by hand (file inspected) |
-| Test page live events | pass | real wheel-up/down events shown as "Passed through" while unmapped |
-| Single self-contained exe built and launched | pass | `dist\MouseManagerPro.exe` (~66 MB) |
+| Test page live events | pass | real wheel-up and wheel-down events shown as "Passed through" while unmapped |
+| Single self-contained exe built and launched | pass | `dist\MouseManagerPro.exe` (about 69 MB) |
 | Tray icon created | seen | by hand (menu not clicked in testing) |
 
-Integration results note: Raw Input registered with 1 HID device; **0 raw button events** were observed, because the test runner only injects standard mouse input (wheel and buttons 4/5 paths), not HID raw reports.
+Integration results note: Raw Input registered with 1 HID device. **0 raw button events** were observed, because the test runner only injects standard mouse input (wheel and buttons 4/5 paths), not HID raw reports.
 
-### What still needs a real mouse (not verified end-to-end)
+### What still needs a real mouse (not verified end to end)
 
 - Physical **X1/X2** side buttons mapped to a shortcut in a third-party app.
 - Physical **extra buttons 6+** on a gaming mouse through Raw Input.
-- **Tilt wheel** left/right.
+- **Tilt wheel** left and right.
 - **Macro recorder dialog** with a real keyboard (the recorder logic is unit tested; the dialog was checked in the UI only).
 - **Tray menu** clicks (switch profile, pause/resume, exit).
 - **Start with Windows** toggle effect after sign-in.
 - **Master hotkey** `Ctrl+Alt+M` pause/resume in another app.
 - **Single-instance re-show** (second launch brings the window back).
 - **Elevated windows** (a non-elevated hook cannot send input to an admin window; Windows blocks it).
-- **Hook drop recovery** (Windows silently removing the hook; the app retries on show/resume).
+- **Hook drop recovery** (Windows silently removing the hook; the app retries on show or resume).
 
-Use the **[manual test checklist](docs/manual-test-checklist.md)** to cover these items with your mouse.
+Use the [manual test checklist](docs/manual-test-checklist.md) to cover these items with your mouse.
 
-## 📁 Project structure
+## Project structure
 
 ```
 Mouse Manager Pro/
@@ -219,8 +221,8 @@ Mouse Manager Pro/
 │  │  ├─ Macros/                   # MacroRecorder
 │  │  ├─ Engine/                   # MouseMasterEngine, HookHost, KeyboardCaptureService
 │  │  └─ Localization/             # L (English + German strings)
-│  └─ MouseMaster.App/             # WinForms UI (net8.0-windows, single exe)
-│     ├─ Theme.cs, Controls.cs     # Palette, fonts, custom-drawn controls
+│  └─ MouseMaster.App/             # WinForms UI (net8.0-windows10.0.22000.0, single exe)
+│     ├─ Theme.cs, Controls.cs     # Palette, type scale, keycaps, brand mark, custom controls
 │     ├─ Dialogs.cs                # Text input, confirm, shortcut capture, macro record, link app
 │     ├─ AppController.cs          # Profiles, engine, hotkey, hook retry, persistence, events
 │     ├─ TrayService.cs            # Tray icon and menu
@@ -231,45 +233,47 @@ Mouse Manager Pro/
 │     └─ assets/mousemaster.ico
 ├─ tests/
 │  ├─ MouseMaster.Tests/           # 100 unit tests
-│  └─ MouseMaster.IntegrationTests/# Real hook + SendInput runner
+│  └─ MouseMaster.IntegrationTests/# Real hook and SendInput runner
 ├─ tools/make-icon.ps1             # Generates the multi-size app icon
-├─ docs/                           # Architecture, parity, manual checklist, GitHub texts, loops, test results
+├─ docs/                           # Architecture, parity, manual checklist, GitHub texts, loops, test results, design
 ├─ assets/                         # README SVG diagrams (banner, architecture, features, roadmap)
 ├─ dashboard/                      # Static project dashboard (deploy to Vercel later)
 ├─ dist/                           # Build output (gitignored): MouseManagerPro.exe
+├─ DESIGN.md                       # Bench design tokens and rules
+├─ QUICKSTART.md
 ├─ LICENSE
 └─ README.md
 ```
 
-## 📚 Documentation
+## Documentation
 
-- [docs/architecture.md](docs/architecture.md) — components, button-press flow, threading, safety, storage, localization
-- [docs/parity-checklist.md](docs/parity-checklist.md) — Mouse Manager + Advanced Mouse Manager feature comparison and status
-- [docs/manual-test-checklist.md](docs/manual-test-checklist.md) — real-mouse test plan with expected results
-- [docs/github/ISSUES.md](docs/github/ISSUES.md) — ready-to-create GitHub issue texts (one per feature)
-- [docs/github/PULL_REQUESTS.md](docs/github/PULL_REQUESTS.md) — PR texts matching the local feature branches
-- [docs/github/PUSH.md](docs/github/PUSH.md) — exact commands to create the public repo, push and open issues/PRs once `gh` is logged in
-- [docs/loops/README.md](docs/loops/README.md) — Ralph loop + Gauntlet loop, with the logs in `docs/loops/ralph-log.md` and `docs/loops/gauntlet-log.md`
-- [docs/test-results/integration-results.json](docs/test-results/integration-results.json) — machine-readable integration run
-- [dashboard/](dashboard/) — project dashboard: commits, features, tests, loop rounds, charts
+- [DESIGN.md](DESIGN.md): Bench design tokens, type scale, spacing and states
+- [docs/architecture.md](docs/architecture.md): components, button-press flow, threading, safety, storage, localization, UI
+- [docs/parity-checklist.md](docs/parity-checklist.md): Mouse Manager and Advanced Mouse Manager feature comparison and status
+- [docs/manual-test-checklist.md](docs/manual-test-checklist.md): real-mouse test plan with expected results
+- [docs/github/ISSUES.md](docs/github/ISSUES.md): GitHub issue texts, one per feature
+- [docs/github/PULL_REQUESTS.md](docs/github/PULL_REQUESTS.md): PR texts matching the local branches
+- [docs/github/PUSH.md](docs/github/PUSH.md): steps to push and open issues and PRs
+- [docs/loops/README.md](docs/loops/README.md): Ralph loop and Gauntlet loop, with logs in `docs/loops/ralph-log.md` and `docs/loops/gauntlet-log.md`
+- [docs/test-results/integration-results.json](docs/test-results/integration-results.json): machine-readable integration run
+- [dashboard/](dashboard/): project dashboard with commits, features, tests and loop rounds
 
-## 🤖 Skills and loops used
+## Skills used
 
 Skills cloned into `.agents/skills/` (gitignored) and followed while building:
 
-- **grill-me** — one short round of questions at the start; the rest decided and recorded.
-- **reverse-engineer-anything** (+ self-learning loop) — studied the original Mouse Manager source and the public notes on the paid app; wrote clean new code, copied nothing from the paid app.
-- **ralph-wiggum-loop** (the `ralph-loop` skill from opencue/skills) — same goal prompt round after round, reading files and git history from the last round, until `DONE`.
-- **gauntlet-loop** — a builder makes the real artifact; a fresh critic that never sees the builder's reasoning compares it with the bar and names the single biggest gap; the builder fixes it.
-- **frontend-design** (anthropics/skills) — design quality of the Freebuff design boards and the UI.
+- **grill-me**: one short round of questions at the start; the rest decided and recorded.
+- **reverse-engineer-anything** (with self-learning loop): studied the original Mouse Manager source and the public notes on the paid app; wrote new code, copied nothing from the paid app.
+- **ralph-wiggum-loop** (the `ralph-loop` skill from opencue/skills): same goal prompt round after round, reading files and git history from the last round, until `DONE`.
+- **gauntlet-loop**: a builder makes the artifact; a fresh critic compares it with the bar and names the single biggest gap; the builder fixes it.
+- **impeccable**, **frontend-design**, **canvas-design**, **theme-factory**, **design-an-interface**: redesign of the app, brand and dashboard (Bench identity).
+- **Freebuff design style packs**: the data-dense pack as a starting point for the screens.
 
-Loop logs: [docs/loops/ralph-log.md](docs/loops/ralph-log.md) and [docs/loops/gauntlet-log.md](docs/loops/gauntlet-log.md).
+## Credits
 
-## 🙏 Credits
+- Inspired by [Mouse Manager](https://github.com/RealityRipple/Mouse-Manager) by Andrew Sachen (public domain / Unlicense) and its paid sibling **Advanced Mouse Manager**. Mouse Manager Pro is an independent reimplementation with a new engine and new code; no code from the paid app was used.
+- Design: Freebuff design artifact *Mouse Manager Pro — Bench identity*.
 
-- Inspired by **[Mouse Manager](https://github.com/RealityRipple/Mouse-Manager)** by Andrew Sachen (public domain / Unlicense) and its paid sibling **Advanced Mouse Manager**. Mouse Manager Pro is an independent reimplementation with a new engine and new code; no code from the paid app was used.
-- UI design and tokens: Freebuff design artifact *Mouse Manager Pro — App Screens*.
+## License
 
-## 📄 License
-
-MIT — free and open source. See [LICENSE](LICENSE).
+MIT. Free and open source. See [LICENSE](LICENSE).

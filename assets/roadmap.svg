@@ -1,57 +1,60 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="470" viewBox="0 0 1280 470" role="img" aria-label="Mouse Manager Pro roadmap">
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="440" viewBox="0 0 1280 440" role="img" aria-label="Mouse Manager Pro roadmap: shipped, next, later">
+  <!-- Bench identity: graphite #121314, surface #18191B, hairline #2C2F33, text #ECEAE5, muted #9B9EA3, amber #F0A030, ok #5CC487 -->
   <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#0B0F1A"/>
-      <stop offset="1" stop-color="#0e1526"/>
-    </linearGradient>
+    <g id="tick" fill="none" stroke="#5CC487" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M1 6 L4 9 L10 2"/>
+    </g>
   </defs>
-  <rect width="1280" height="470" fill="url(#bg)"/>
-  <g font-family="Segoe UI, Inter, Arial, Helvetica, sans-serif">
-    <text x="48" y="50" font-size="26" font-weight="800" fill="#E8EDF7">Roadmap</text>
-    <text x="48" y="76" font-size="14" fill="#8C9AB5">Where Mouse Manager Pro is and what comes next. A plan, not a promise.</text>
+  <rect width="1280" height="440" fill="#121314"/>
+  <g font-family="Segoe UI Variable Display, Segoe UI, Arial, Helvetica, sans-serif">
+    <text x="48" y="46" font-size="24" font-weight="700" fill="#ECEAE5">Roadmap</text>
+    <text x="48" y="70" font-size="13" fill="#9B9EA3">Where Mouse Manager Pro is and what comes next. A plan, not a promise.</text>
+  </g>
 
-    <!-- Shipped -->
-    <rect x="48" y="104" width="384" height="316" rx="18" fill="#111827" stroke="#3DDC97"/>
-    <rect x="68" y="122" width="104" height="24" rx="12" fill="#143830" stroke="#3DDC97"/>
-    <text x="120" y="138" text-anchor="middle" font-size="11.5" font-weight="700" fill="#3DDC97" letter-spacing="1">SHIPPED</text>
-    <g font-size="13.5" fill="#E8EDF7">
-      <text x="68" y="176">✓  Core library: models, keys, storage, app matching</text>
-      <text x="68" y="202">✓  Hook host: WH_MOUSE_LL + Raw Input on STA thread</text>
-      <text x="68" y="228">✓  Engine: hold, tap, sequence, macro, ReleaseAll</text>
-      <text x="68" y="254">✓  100 unit tests, 9/9 integration tests</text>
-      <text x="68" y="280">✓  WinForms app: 5 pages, dark + light, EN + DE</text>
-      <text x="68" y="306">✓  Design artifact: 6 boards in Freebuff design</text>
-      <text x="68" y="332">✓  Single self-contained exe (dist/MouseManagerPro.exe)</text>
-      <text x="68" y="358">✓  Docs, GitHub issue and PR texts, dashboard</text>
-      <text x="68" y="384">✓  Ralph + Gauntlet loops with critic rounds</text>
-    </g>
+  <!-- Shipped -->
+  <rect x="48.5" y="92.5" width="383" height="315" rx="8" fill="#18191B" stroke="#2C2F33"/>
+  <line x1="48.5" y1="136.5" x2="431.5" y2="136.5" stroke="#2C2F33"/>
+  <rect x="68" y="107" width="8" height="8" fill="#5CC487"/>
+  <text x="84" y="116" font-family="Cascadia Mono, Consolas, monospace" font-size="12" fill="#ECEAE5">SHIPPED</text>
+  <g font-family="Segoe UI Variable Text, Segoe UI, Arial, sans-serif" font-size="13" fill="#ECEAE5">
+    <use href="#tick" x="68" y="152"/><text x="90" y="162">Core library: models, keys, storage, app matching</text>
+    <use href="#tick" x="68" y="180"/><text x="90" y="190">Hook host: WH_MOUSE_LL and Raw Input on a STA thread</text>
+    <use href="#tick" x="68" y="208"/><text x="90" y="218">Engine: hold, tap, sequence, macro, ReleaseAll</text>
+    <use href="#tick" x="68" y="236"/><text x="90" y="246">100 unit tests, 9 of 9 integration tests</text>
+    <use href="#tick" x="68" y="264"/><text x="90" y="274">App: 5 pages, dark and light, English and German</text>
+    <use href="#tick" x="68" y="292"/><text x="90" y="302">Bench redesign: new mark, vector icons, keycaps</text>
+    <use href="#tick" x="68" y="320"/><text x="90" y="330">One self-contained exe: dist/MouseManagerPro.exe</text>
+    <use href="#tick" x="68" y="348"/><text x="90" y="358">Docs, issue and PR texts, project dashboard</text>
+    <use href="#tick" x="68" y="376"/><text x="90" y="386">Ralph and Gauntlet loops with critic rounds</text>
+  </g>
 
-    <!-- Next -->
-    <rect x="448" y="104" width="384" height="316" rx="18" fill="#111827" stroke="#4C8DFF"/>
-    <rect x="468" y="122" width="80" height="24" rx="12" fill="#1D305C" stroke="#4C8DFF"/>
-    <text x="508" y="138" text-anchor="middle" font-size="11.5" font-weight="700" fill="#7FAEFF" letter-spacing="1">NEXT</text>
-    <g font-size="13.5" fill="#E8EDF7">
-      <text x="468" y="176">→  Real-mouse validation pass (see manual checklist)</text>
-      <text x="468" y="202">→  GitHub repo, branches, issues and PRs via gh</text>
-      <text x="468" y="228">→  Release v1.0.0 with the exe as release asset</text>
-      <text x="468" y="254">→  Deploy the project dashboard (Vercel)</text>
-      <text x="468" y="280">→  Tray menu and Start-with-Windows check on 10 + 11</text>
-      <text x="468" y="306">→  Tilt wheel and Raw Input buttons 6+ on real hardware</text>
-      <text x="468" y="332">→  Elevated app behaviour notes</text>
-    </g>
+  <!-- Next -->
+  <rect x="448.5" y="92.5" width="383" height="315" rx="8" fill="#18191B" stroke="#F0A030"/>
+  <line x1="448.5" y1="136.5" x2="831.5" y2="136.5" stroke="#2C2F33"/>
+  <rect x="468" y="107" width="8" height="8" fill="#F0A030"/>
+  <text x="484" y="116" font-family="Cascadia Mono, Consolas, monospace" font-size="12" fill="#ECEAE5">NEXT</text>
+  <g font-family="Segoe UI Variable Text, Segoe UI, Arial, sans-serif" font-size="13" fill="#ECEAE5">
+    <path d="M468 158 L476 158 M473 154 L477 158 L473 162" fill="none" stroke="#F0A030" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><text x="490" y="162">Real-mouse pass from the manual checklist</text>
+    <path d="M468 186 L476 186 M473 182 L477 186 L473 190" fill="none" stroke="#F0A030" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><text x="490" y="190">Push branches to GitHub and open pull requests</text>
+    <path d="M468 214 L476 214 M473 210 L477 214 L473 218" fill="none" stroke="#F0A030" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><text x="490" y="218">Release v1.0.0 with the exe attached</text>
+    <path d="M468 242 L476 242 M473 238 L477 242 L473 246" fill="none" stroke="#F0A030" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><text x="490" y="246">Deploy the project dashboard</text>
+    <path d="M468 270 L476 270 M473 266 L477 270 L473 274" fill="none" stroke="#F0A030" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><text x="490" y="274">Tray menu and Start with Windows on Windows 11</text>
+    <path d="M468 298 L476 298 M473 294 L477 298 L473 302" fill="none" stroke="#F0A030" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><text x="490" y="302">Tilt wheel and buttons 6+ on real hardware</text>
+    <path d="M468 326 L476 326 M473 322 L477 326 L473 330" fill="none" stroke="#F0A030" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><text x="490" y="330">Notes on elevated windows</text>
+  </g>
 
-    <!-- Later -->
-    <rect x="848" y="104" width="384" height="316" rx="18" fill="#111827" stroke="#243049"/>
-    <rect x="868" y="122" width="96" height="24" rx="12" fill="#182136" stroke="#243049"/>
-    <text x="916" y="138" text-anchor="middle" font-size="11.5" font-weight="700" fill="#8C9AB5" letter-spacing="1">LATER</text>
-    <g font-size="13.5" fill="#8C9AB5">
-      <text x="868" y="176">·  Installer and portable mode</text>
-      <text x="868" y="202">·  More languages (community translations)</text>
-      <text x="868" y="228">·  Pick a linked app from running processes</text>
-      <text x="868" y="254">·  Per-app profile presets for popular apps</text>
-      <text x="868" y="280">·  Command-line import and export</text>
-      <text x="868" y="306">·  Optional settings backup and sync</text>
-      <text x="868" y="332">·  Per-monitor and high-DPI polish</text>
-    </g>
+  <!-- Later -->
+  <rect x="848.5" y="92.5" width="383" height="315" rx="8" fill="#18191B" stroke="#2C2F33"/>
+  <line x1="848.5" y1="136.5" x2="1231.5" y2="136.5" stroke="#2C2F33"/>
+  <rect x="868" y="107" width="8" height="8" fill="#9B9EA3"/>
+  <text x="884" y="116" font-family="Cascadia Mono, Consolas, monospace" font-size="12" fill="#ECEAE5">LATER</text>
+  <g font-family="Segoe UI Variable Text, Segoe UI, Arial, sans-serif" font-size="13" fill="#9B9EA3">
+    <circle cx="872" cy="158" r="2" fill="#9B9EA3"/><text x="890" y="162">Installer and portable mode</text>
+    <circle cx="872" cy="186" r="2" fill="#9B9EA3"/><text x="890" y="190">More languages from the community</text>
+    <circle cx="872" cy="214" r="2" fill="#9B9EA3"/><text x="890" y="218">Pick a linked app from running processes</text>
+    <circle cx="872" cy="242" r="2" fill="#9B9EA3"/><text x="890" y="246">Profile presets for common apps</text>
+    <circle cx="872" cy="270" r="2" fill="#9B9EA3"/><text x="890" y="274">Command-line import and export</text>
+    <circle cx="872" cy="298" r="2" fill="#9B9EA3"/><text x="890" y="302">Optional settings backup and sync</text>
+    <circle cx="872" cy="326" r="2" fill="#9B9EA3"/><text x="890" y="330">Per-monitor and high-DPI polish</text>
   </g>
 </svg>

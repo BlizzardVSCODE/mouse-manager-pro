@@ -63,7 +63,7 @@ Tick each box only when the "Expected" result happens.
   - **Expected:** new profile selected, default mappings present, 0 or few mapped buttons.
 - [ ] **5.2 Rename / duplicate / delete.** Rename "Test" to "Test 2"; duplicate it; delete the copy. Delete the last remaining profile.
   - **Expected:** each works; deleting the only profile is refused with a message.
-- [ ] **5.3 Set default.** Select "Default" → **Use as default**. Click a profile card that is not active, then switch back via tray.
+- [ ] **5.3 Set default.** Select "Default" → **Use as default**. Click a profile row that is not active, then switch back via the tray.
   - **Expected:** "Default" badge moves; sidebar shows the active profile.
 - [ ] **5.4 Export all.** **Export all** → save to a file. Open the JSON.
   - **Expected:** `"format": "MouseMaster.Profiles"` and all profiles; a confirmation line appears under the buttons.
@@ -114,7 +114,7 @@ Tick each box only when the "Expected" result happens.
 ## 8. Theme, language, settings, about
 
 - [ ] **8.1 Theme.** Settings → **Light**, then **Dark**, then **Follow Windows**; change Windows app mode while on Follow Windows.
-  - **Expected:** the whole app repaints instantly (sidebar, pages, dialogs).
+  - **Expected:** the whole app repaints at once (sidebar, pages, dialogs).
 - [ ] **8.2 Language.** Settings → **Deutsch**, then **English**.
   - **Expected:** every page, button, dialog and tray menu is translated; no mixed-language text; no clipping of long German labels.
 - [ ] **8.3 Persistence.** Change theme, language, a profile; quit from the tray and start again.
@@ -129,7 +129,7 @@ Tick each box only when the "Expected" result happens.
 ## 9. Test page
 
 - [ ] **9.1 Live buttons.** Open Test; press each mapped and unmapped button; scroll and tilt.
-  - **Expected:** tiles increment press counts; recent events show time, "Detected", result (Handled / Passed through) and keys sent; the "Keys sent" card shows the last combo as chips.
+  - **Expected:** tiles increment press counts; recent events show time, "Detected", result (Handled / Passed through) and keys sent; the **Keys sent** panel shows the last combo as keycaps.
 - [ ] **9.2 While paused.** Pause with the hotkey, press a mapped button.
   - **Expected:** the press still shows on the Test page, marked as handled with a "(Paused)" note; the app itself sees the normal button.
 - [ ] **9.3 Clear.** Click **Clear**.
@@ -153,7 +153,7 @@ Tick each box only when the "Expected" result happens.
 ## 11. Packaging
 
 - [ ] **11.1 Fresh PC / no .NET.** Copy only `dist\MouseManagerPro.exe` to a Windows 11 machine without .NET 8 installed and run it.
-  - **Expected:** the app starts. File size is about 66 MB.
+  - **Expected:** the app starts. File size is about 69 MB.
 - [ ] **11.2 No admin.** Run it as a standard user.
   - **Expected:** everything above works except sending keys into elevated windows (10.5).
 - [ ] **11.3 Error log.** (Optional) If something goes wrong, check `%APPDATA%\Mouse Manager Pro\error.log`; it should be absent or contain only real errors.

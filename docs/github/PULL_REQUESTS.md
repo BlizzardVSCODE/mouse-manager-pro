@@ -10,6 +10,16 @@ Every PR was merged locally on `main` with a merge commit (`--no-ff`, message `M
 | #4 | `feature/gauntlet-fixes` | `15c47e5` Merge PR #4: Gauntlet round fixes | merged locally |
 | #5 | `feature/docs-dashboard` | `e708e76` Merge PR #5: docs, README, SVG stats, loop logs and dashboard | merged locally |
 | #6 | `feature/rename-and-win11` | rename to Mouse Manager Pro, Windows 11 only, quickstart, new exe name | merged locally |
+| #7 | `design-system` | Bench palette, type scale, controls, sidebar and brand mark | open, not merged |
+| #8 | `buttons-page` | Buttons page layout | open, not merged |
+| #9 | `profiles-page` | Profiles page layout | open, not merged |
+| #10 | `test-page` | Test page layout | open, not merged |
+| #11 | `settings-about` | Settings and About pages | open, not merged |
+| #12 | `tray-and-dialogs` | Tray menu and dialogs | open, not merged |
+| #13 | `brand-and-icons` | App icon and brand mark | open, not merged |
+| #14 | `readme-docs` | README, quickstart, docs and GitHub texts | open, not merged |
+| #15 | `dashboard` | Project dashboard in the Bench design | open, not merged |
+| #16 | `accessibility` | Contrast, focus, tab order and screen reader notes | open, not merged |
 
 > Note: because the feature branches are already merged into `main`, GitHub cannot open a non-empty PR from them after `main` is pushed. Use these texts as the record of what was reviewed and merged; for new work, push a branch first and open the PR before merging.
 
@@ -58,7 +68,7 @@ Adds `tests/MouseMaster.IntegrationTests`, a console runner that installs a real
 9. Hook host stop and restart
 
 **Test plan**
-- [x] `dotnet run --project tests/MouseMaster.IntegrationTests/MouseMaster.IntegrationTests.csproj -- --json docs/test-results/integration-results.json` → 9/9 pass on Windows 10.0.26300
+- [x] `dotnet run --project tests/MouseMaster.IntegrationTests/MouseMaster.IntegrationTests.csproj -- --json docs/test-results/integration-results.json` → 9/9 pass on Windows 11 (build 10.0.26300)
 
 **Known limits**
 - The runner does not produce HID raw button reports; buttons 6+ need a real gaming mouse (manual checklist section 3).
@@ -71,7 +81,7 @@ Adds `tests/MouseMaster.IntegrationTests`, a console runner that installs a real
 **Branch:** `feature/app-ui` → `main` (merge `f431465`)
 
 **Summary**
-Implements the WinForms app from the design artifact "Mouse Manager Pro — App Screens": dark/light palette and custom-drawn controls, themed dialogs, the borderless main window with sidebar and animated page switching, the five pages (Buttons, Profiles, Test, Settings, About), the application controller (profiles, hotkey, hook retry, persistence, events), tray icon and menu, Start-with-Windows manager, single-instance handling and the error log.
+Implements the WinForms app in the Bench design: dark and light palette, custom-drawn controls with hover, press and focus states, themed dialogs, the borderless main window with sidebar and animated page switching, the five pages (Buttons, Profiles, Test, Settings, About), the application controller (profiles, hotkey, hook retry, persistence, events), tray icon and menu, Start-with-Windows manager, single-instance handling and the error log.
 
 **Commits**
 - `de6544d` feat(ui): add dark/light theme kit, custom controls, dialogs and app icon
@@ -82,7 +92,7 @@ Implements the WinForms app from the design artifact "Mouse Manager Pro — App 
 
 **Test plan**
 - [x] `dotnet build src/MouseMaster.App/MouseMaster.App.csproj` → succeeds
-- [x] `dotnet publish ... -o dist` → `dist\MouseManagerPro.exe` (~66 MB, self-contained)
+- [x] `dotnet publish ... -o dist` → `dist\MouseManagerPro.exe` (~69 MB, self-contained)
 - [x] Launch app: window opens, all five pages render in dark theme
 - [x] Switch to light theme live (Settings) — full repaint
 - [x] Switch to German live (Settings) — all pages, sidebar and buttons translated
@@ -137,3 +147,22 @@ Adds the README with banner, badges, feature table, architecture diagram and roa
 - [x] `dotnet run --project tests/MouseMaster.IntegrationTests/MouseMaster.IntegrationTests.csproj -- --json docs/test-results/integration-results.json` → 9/9 pass
 - [x] App starts, window title and sidebar show "Mouse Manager Pro"
 - [x] `dist\MouseManagerPro.exe` exists (single file, self-contained, win-x64)
+
+---
+
+## PRs #7 to #16 — Design workstreams (open, not merged)
+
+These branches are based on `design-system` and stay unmerged so they can be reviewed as pull requests. Each branch holds one workstream:
+
+- **#7 `design-system`**: Bench palette and type scale in `Theme.cs`, control states and focus rings in `Controls.cs`, new sidebar and title strip in `MainForm.cs`, `DESIGN.md`, before and after screenshots in `docs/design/`.
+- **#8 `buttons-page`**: Buttons page rebuilt with dense rows, hairline panels, keycap chips and keyboard hints.
+- **#9 `profiles-page`**: Profiles page rebuilt in the same style.
+- **#10 `test-page`**: Test page rebuilt as a readout panel.
+- **#11 `settings-about`**: Settings and About pages rebuilt in the same style.
+- **#12 `tray-and-dialogs`**: Tray menu and dialogs in the Bench palette.
+- **#13 `brand-and-icons`**: New app icon and brand mark (amber tile, mouse body, two side keys).
+- **#14 `readme-docs`**: README, QUICKSTART, docs and GitHub texts with plain copy and screenshots of the real app.
+- **#15 `dashboard`**: Project dashboard in the Bench design.
+- **#16 `accessibility`**: Contrast check, focus rings, tab order and screen reader labels.
+
+No feature was removed and no test was changed. Unit tests stay at 100/100 and the integration runner at 9/9.
