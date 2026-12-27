@@ -71,13 +71,19 @@ public static class ConfigStore
         }
     }
 
+    private static readonly object SaveGate = new();
+
     /// <summary>Saves atomically: write a temp file, then replace the target.</summary>
     public static void Save(string path, AppConfig config)
     {
         var dir = Path.GetDirectoryName(path);
         if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
-        var temp = path + ".tmp";
-        File.WriteAllText(temp, Serialize(config));
-        File.Move(temp, path, overwrite: true);
+        // The foreground watcher and the UI can save at the same time. Serialize writes.
+        lock (SaveGate)
+        {
+            var temp = path + ".tmp";
+            File.WriteAllText(temp, Serialize(config));
+            File.Move(temp, path, overwrite: true);
+        }
     }
 }

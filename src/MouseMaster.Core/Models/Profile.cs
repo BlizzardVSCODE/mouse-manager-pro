@@ -27,9 +27,11 @@ public sealed class Profile
     public Profile Clone(bool newIdentity = false) => new()
     {
         Id = newIdentity ? NewId() : Id,
-        Name = Name,
-        Buttons = Buttons.ToDictionary(kv => kv.Key, kv => kv.Value.Clone()),
-        Apps = Apps.ToList(),
+        Name = Name ?? "",
+        Buttons = (Buttons ?? new Dictionary<int, ButtonAction>())
+            .Where(kv => kv.Value != null)
+            .ToDictionary(kv => kv.Key, kv => kv.Value.Clone()),
+        Apps = (Apps ?? new List<string>()).ToList(),
     };
 
     /// <summary>Number of mapped buttons (anything other than pass-through).</summary>

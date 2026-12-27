@@ -16,6 +16,7 @@ public sealed class KeyboardCaptureService : IDisposable
     private IntPtr _hook = IntPtr.Zero;
     private NativeMethods.HookProc? _proc;
     private volatile bool _swallow = true;
+    private bool _disposed;
 
     public bool IsRunning { get; private set; }
     public string? LastError { get; private set; }
@@ -120,6 +121,8 @@ public sealed class KeyboardCaptureService : IDisposable
 
     public void Dispose()
     {
+        if (_disposed) return;
+        _disposed = true;
         Stop();
         _ready.Dispose();
     }

@@ -69,20 +69,29 @@ public static class ProfileTransfer
         foreach (var raw in incoming)
         {
             if (raw == null) continue;
-            var profile = raw.Clone(newIdentity: true);
-            if (string.IsNullOrWhiteSpace(profile.Name)) profile.Name = "Imported profile";
-            profile.Name = UniqueName(profile.Name.Trim(), existingNames);
-            profile.Id = UniqueId(existingIds);
-
-            var badButtons = profile.Buttons.Where(kv => kv.Value == null || ActionValidator.Validate(kv.Value).Count > 0).Select(kv => kv.Key).ToList();
-            foreach (var b in badButtons)
+            Profile profile;
+            try
             {
-                profile.Buttons.Remove(b);
-                result.Warnings.Add($"\"{profile.Name}\": button {b} had an invalid action and was skipped.");
-            }
+                profile = raw.Clone(newIdentity: true);
+                if (string.IsNullOrWhiteSpace(profile.Name)) profile.Name = "Imported profile";
+                profile.Name = UniqueName(profile.Name.Trim(), existingNames);
+                profile.Id = UniqueId(existingIds);
 
-            profile.Apps = (profile.Apps ?? new List<string>()).Where(a => !string.IsNullOrWhiteSpace(a)).Select(a => a.Trim()).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
-            profile.Buttons ??= new Dictionary<int, ButtonAction>();
+                var badButtons = profile.Buttons.Where(kv => kv.Value == null || ActionValidator.Validate(kv.Value).Count > 0).Select(kv => kv.Key).ToList();
+                foreach (var b in badButtons)
+                {
+                    profile.Buttons.Remove(b);
+                    result.Warnings.Add($"\"{profile.Name}\": button {b} had an invalid action and was skipped.");
+                }
+
+                profile.Apps = (profile.Apps ?? new List<string>()).Where(a => !string.IsNullOrWhiteSpace(a)).Select(a => a.Trim()).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+                profile.Buttons ??= new Dictionary<int, ButtonAction>();
+            }
+            catch (Exception ex)
+            {
+                result.Warnings.Add("A profile could not be read: " + ex.Message);
+                continue;
+            }
 
             config.Profiles.Add(profile);
             result.Added.Add(profile);

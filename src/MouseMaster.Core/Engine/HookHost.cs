@@ -27,6 +27,7 @@ public sealed class HookHost : IDisposable
     private readonly Dictionary<string, RawDevice> _rawByName = new(StringComparer.OrdinalIgnoreCase);
     private int _rawEvents;
     private int _rawButtonEvents;
+    private bool _disposed;
 
     public bool IsRunning { get; private set; }
     public bool HookInstalled => _hook != IntPtr.Zero && IsRunning;
@@ -502,6 +503,8 @@ public sealed class HookHost : IDisposable
 
     public void Dispose()
     {
+        if (_disposed) return;
+        _disposed = true;
         Stop();
         _ready.Dispose();
     }

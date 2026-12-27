@@ -78,6 +78,24 @@ public class ProfileResolverTests
     }
 
     [Fact]
+    public void Manual_override_does_not_change_the_default_profile()
+    {
+        var cfg = ConfigWithApps();
+        ProfileResolver.SelectManually(cfg, "browser");
+        Assert.Equal("default", cfg.ActiveProfileId);
+        Assert.Equal("browser", cfg.ManualOverrideProfileId);
+        // The override applies everywhere until the foreground app changes.
+        Assert.Equal("browser", ProfileResolver.Resolve(cfg, "notepad.exe")!.Id);
+        Assert.Equal(ProfileSource.ManualOverride, ProfileResolver.DescribeSource(cfg, "notepad.exe", out _));
+
+        Assert.True(ProfileResolver.OnForegroundChanged(cfg, "notepad.exe", "other.exe"));
+        Assert.Null(cfg.ManualOverrideProfileId);
+        // After the override ends, the default profile is still the fallback.
+        Assert.Equal("default", ProfileResolver.Resolve(cfg, "other.exe")!.Id);
+        Assert.Equal(ProfileSource.Manual, ProfileResolver.DescribeSource(cfg, "other.exe", out _));
+    }
+
+    [Fact]
     public void Manual_mode_ignores_app_links()
     {
         var cfg = ConfigWithApps();
@@ -172,6 +190,17 @@ public class ProfileModelTests
         Assert.Equal("Work", copy.Name);
         Assert.Equal("excel.exe", Assert.Single(copy.Apps));
         Assert.Equal("Ctrl+S", copy.ActionFor(ButtonCatalog.X2).Keys);
+    }
+
+    [Fact]
+    public void Clone_survives_null_collections_and_null_actions()
+    {
+        var p = new Profile { Id = "broken", Name = null!, Apps = null!, Buttons = new Dictionary<int, ButtonAction> { [4] = null!, [5] = ButtonAction.Combo("Ctrl+C") } };
+        var copy = p.Clone(newIdentity: true);
+        Assert.Equal("", copy.Name);
+        Assert.Empty(copy.Apps);
+        Assert.Single(copy.Buttons);
+        Assert.Equal("Ctrl+C", copy.ActionFor(5).Keys);
     }
 
     [Fact]
