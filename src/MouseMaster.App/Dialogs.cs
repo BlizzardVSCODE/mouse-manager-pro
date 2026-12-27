@@ -197,7 +197,7 @@ public abstract class ThemedDialog : Form
         var pal = Theme.Current;
         g.Clear(pal.Surface);
         // Hairline frame, square: the DWM rounds the window corners on Windows 11.
-        using (var pen = new Pen(pal.Border, 1f)) g.DrawRectangle(pen, 0, 0, ClientSize.Width - 1, ClientSize.Height - 1);
+        using (var pen = new Pen(pal.StrongBorder, 1f)) g.DrawRectangle(pen, 0, 0, ClientSize.Width - 1, ClientSize.Height - 1);
         PaintHead(g, pal);
         PaintKeyHints(g, pal);
     }
@@ -431,7 +431,7 @@ public sealed class ComboCaptureDialog : ThemedDialog
         var active = _down.Count > 0;
         var box = new RectangleF(Margin + 0.5f, 96.5f, ClientSize.Width - Margin * 2 - 1f, 55f);
         Ui.FillRound(g, pal.Surface2, box, Space.Radius);
-        Ui.StrokeRound(g, active ? pal.Primary : pal.Border, active ? 1.5f : 1f, box, Space.Radius);
+        Ui.StrokeRound(g, active ? pal.Primary : pal.StrongBorder, active ? 1.5f : 1f, box, Space.Radius);
 
         if (_preview.Length == 0)
         {
@@ -449,12 +449,12 @@ public sealed class ComboCaptureDialog : ThemedDialog
             if (isMain)
             {
                 Ui.FillRound(g, pal.PrimarySoft, chip, 4);
-                Ui.StrokeRound(g, Theme.Alpha(pal.Primary, 160), 1f, chip, 4);
+                Ui.StrokeRound(g, pal.Primary, 1f, chip, 4);
             }
             else
             {
                 Ui.FillRound(g, pal.Surface, chip, 4);
-                Ui.StrokeRound(g, pal.Border, 1f, chip, 4);
+                Ui.StrokeRound(g, pal.StrongBorder, 1f, chip, 4);
             }
             Ui.Text(g, part, Ui.MonoSemi, isMain ? pal.Primary : pal.Text, new Rectangle((int)chip.X, (int)chip.Y, (int)chip.Width, (int)chip.Height), TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
             x += w + 6;
@@ -545,7 +545,7 @@ public sealed class MacroRecordDialog : ThemedDialog
         Ui.Text(g, L.T("mapping.recordingMacro"), Ui.Small, pal.Muted, new Rectangle(Margin, 52, ClientSize.Width - Margin * 2, 34), TextFormatFlags.Left | TextFormatFlags.Top | TextFormatFlags.WordBreak | TextFormatFlags.NoPadding);
         var box = new RectangleF(Margin + 0.5f, 98.5f, ClientSize.Width - Margin * 2 - 1f, 49f);
         Ui.FillRound(g, pal.Surface2, box, Space.Radius);
-        Ui.StrokeRound(g, Theme.Alpha(pal.Danger, 140), 1f, box, Space.Radius);
+        Ui.StrokeRound(g, Theme.Alpha(pal.Danger, 200), 1f, box, Space.Radius);
         // Recording lamp: small steady dot in the danger colour, no glow.
         using (var b = new SolidBrush(pal.Danger))
             g.FillEllipse(b, Margin + 14, 118, 9, 9);
