@@ -179,7 +179,7 @@ public static class Dialogs
             Background = Ui.Subtle,
             BorderBrush = Ui.ControlBorder,
             BorderThickness = new Thickness(1),
-            CornerRadius = new CornerRadius(6),
+            CornerRadius = new CornerRadius(4),
             Height = 72,
             Child = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center },
         };
@@ -276,15 +276,18 @@ public static class Dialogs
             Render();
         }
 
-        capture.KeyEvent += (vk, downFlag) => d.DispatcherQueue.TryEnqueue(() => HandleKey(vk, downFlag));
+        void OnKey(int vk, bool downFlag) => d.DispatcherQueue.TryEnqueue(() => HandleKey(vk, downFlag));
+        capture.KeyEvent += OnKey;
         d.Opened += (_, _) =>
         {
             if (!capture.Start()) statusText.Text = capture.LastError ?? "Keyboard capture failed.";
             Render();
         };
-        d.Closing += (_, _) => { capture.KeyEvent -= OnKey; capture.Dispose(); };
-        void OnKey(int vk, bool downFlag) { }
-        var shown = d.ShowAsync();
+        d.Closing += (_, _) => { capture.KeyEvent -= OnKey; try { capture.Dispose(); } catch { } };
+        _ = d.ShowAsync().AsTask().ContinueWith(t =>
+        {
+            if (t.IsFaulted || t.IsCanceled) tcs.TrySetResult(null);
+        }, TaskScheduler.FromCurrentSynchronizationContext());
         var res = await tcs.Task;
         try { capture.Dispose(); } catch { }
         return res;
@@ -299,7 +302,7 @@ public static class Dialogs
         var preview = new TextBlock { Text = L.T("mapping.recordingMacro"), Foreground = Ui.Text, FontFamily = new FontFamily("Cascadia Mono, Consolas"), FontSize = 12, TextTrimming = TextTrimming.CharacterEllipsis };
         var panel = new StackPanel { Spacing = 10, MinWidth = 400 };
         panel.Children.Add(Ui.Caption(L.T("mapping.recordingMacro")));
-        panel.Children.Add(new Border { Background = Ui.Subtle, BorderBrush = Ui.Critical, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(6), Padding = new Thickness(12, 12, 12, 12), Child = preview });
+        panel.Children.Add(new Border { Background = Ui.Subtle, BorderBrush = Ui.Critical, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(4), Padding = new Thickness(12, 12, 12, 12), Child = preview });
         panel.Children.Add(status);
         var d = Make(root, L.T("mapping.recordMacro"), panel, L.T("mapping.stopRecording"), L.T("common.cancel"));
         var timer = d.DispatcherQueue.CreateTimer();
@@ -311,12 +314,13 @@ public static class Dialogs
             preview.Text = string.Join("   ", recorder.Steps.TakeLast(4).Select(s => s.IsDelay ? $"wait {s.DelayMs} ms" : s.Keys));
         }
         timer.Tick += (_, _) => Update();
+        var stoppedWithF12 = false;
         d.PrimaryButtonClick += (_, _) => { capture.Stop(); steps = recorder.Finish(); };
         d.Closing += (_, _) => { timer.Stop(); try { capture.KeyEvent -= OnCaptureKey; capture.Dispose(); } catch { } };
         void OnCaptureKey(int vk, bool isDown)
         {
             if (vk == 0x1B) { if (isDown) d.DispatcherQueue.TryEnqueue(() => { steps = null; d.Hide(); }); return; }
-            if (vk == 0x7B) { if (isDown) d.DispatcherQueue.TryEnqueue(() => { capture.Stop(); steps = recorder.Finish(); d.Hide(); }); return; }
+            if (vk == 0x7B) { if (isDown) d.DispatcherQueue.TryEnqueue(() => { capture.Stop(); steps = recorder.Finish(); stoppedWithF12 = true; d.Hide(); }); return; }
             recorder.KeyEvent(vk, isDown, watch.Elapsed.TotalMilliseconds);
             d.DispatcherQueue.TryEnqueue(Update);
         }
@@ -328,7 +332,7 @@ public static class Dialogs
             timer.Start();
         };
         var r = await d.ShowAsync();
-        if (r == ContentDialogResult.Primary) return steps ?? recorder.Finish();
+        if (r == ContentDialogResult.Primary || stoppedWithF12) return steps ?? recorder.Finish();
         return null;
     }
 }
@@ -376,7 +380,7 @@ public sealed class PaletteDialog
             Background = Ui.Layer,
             BorderBrush = Ui.ControlBorder,
             BorderThickness = new Thickness(1),
-            CornerRadius = new CornerRadius(6),
+            CornerRadius = new CornerRadius(4),
             Margin = new Thickness(12, 8, 12, 8),
             Child = new Grid
             {
@@ -468,7 +472,7 @@ public sealed class PaletteDialog
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         var icon = new Border
         {
-            Width = 32, Height = 32, CornerRadius = new CornerRadius(6), Background = Ui.Subtle,
+            Width = 32, Height = 32, CornerRadius = new CornerRadius(4), Background = Ui.Subtle,
             Child = Ui.Icon(action.IsCustom ? "\uE765" : action.GroupKey switch
             {
                 "palette.group.common" => "\uE8C8",
@@ -495,7 +499,7 @@ public sealed class PaletteDialog
         }
         var border = new Border
         {
-            CornerRadius = new CornerRadius(6),
+            CornerRadius = new CornerRadius(4),
             Background = new SolidColorBrush(Microsoft.UI.Colors.Transparent),
             Child = grid,
             Tag = index,

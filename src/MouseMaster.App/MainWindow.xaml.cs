@@ -46,7 +46,6 @@ public sealed partial class MainWindow : Window
     private bool _initialized;
     private bool _enforcingSize;
     private AppWindow? _appWindow;
-    private UISettings? _uiSettings;
 
     public MainWindow(bool startMinimized)
     {
@@ -78,8 +77,6 @@ public sealed partial class MainWindow : Window
 
         ExtendsContentIntoTitleBar = true;
         SetTitleBar(TitleBar);
-
-        try { _uiSettings = new UISettings(); } catch { }
 
         _appWindow.Resize(new SizeInt32(1340, 860));
         CenterOnDisplay();
@@ -175,14 +172,9 @@ public sealed partial class MainWindow : Window
         Root.RequestedTheme = theme == "dark" ? ElementTheme.Dark : theme == "light" ? ElementTheme.Light : ElementTheme.Default;
         Ui.IsDark = theme == "dark" || (theme == "system" && IsSystemDark());
 
-        // One accent: the Windows accent colour, with a readable text colour on top of it.
-        try
-        {
-            Ui.Accent = _uiSettings?.GetColorValue(UIColorType.Accent) ?? Ui.ColorFromHex("#005FB8");
-            var lum = (0.2126 * Ui.Accent.R + 0.7152 * Ui.Accent.G + 0.0722 * Ui.Accent.B) / 255.0;
-            Ui.AccentText = lum > 0.62 ? Ui.ColorFromHex("#000000") : Ui.ColorFromHex("#FFFFFF");
-        }
-        catch { }
+        // One accent for the whole app: soft sage green with dark text on top.
+        Ui.Accent = Ui.ColorFromHex("#9DBE9B");
+        Ui.AccentText = Ui.ColorFromHex("#101410");
 
         ApplyTitleBarColors();
     }
@@ -269,6 +261,8 @@ public sealed partial class MainWindow : Window
 
     private async void ExitFromTray()
     {
+        // The window may be hidden in the tray. Show it so the confirm dialog is visible.
+        ShowFromTray();
         var ok = await Dialogs.AskAsync(Root.XamlRoot, L.T("tray.exitTitle"), L.T("tray.exitConfirm"), L.T("tray.exit"), L.T("common.cancel"), danger: false);
         if (!ok) return;
         _reallyExit = true;
@@ -409,8 +403,10 @@ public sealed partial class MainWindow : Window
         }
 
         EnableSwitch.IsOn = enabled;
-        PauseButton.Content = Ui.ButtonContent(paused || !enabled ? "\uE768" : "\uE769", L.T(paused || !enabled ? "tray.resume" : "tray.pause"));
-        if (paused || !enabled) PauseButton.Style = (Style)Application.Current.Resources["AccentButtonStyle"];
+        // Pause shows the pause state only. When the master switch is off, the button is disabled.
+        PauseButton.Content = Ui.ButtonContent(paused ? "\uE768" : "\uE769", L.T(paused ? "tray.resume" : "tray.pause"));
+        PauseButton.IsEnabled = enabled;
+        if (enabled && paused) PauseButton.Style = (Style)Application.Current.Resources["AccentButtonStyle"];
         else PauseButton.Style = null;
     }
 

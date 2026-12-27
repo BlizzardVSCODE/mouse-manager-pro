@@ -461,9 +461,10 @@ public sealed class AppController : IDisposable
         if (Config.Profiles.Count <= 1) return false;
         var profile = Config.FindProfile(profileId);
         if (profile == null) return false;
-        Config.Profiles.Remove(profile);
+        // Keep the default profile. Set another profile as default first.
         if (string.Equals(Config.ActiveProfileId, profileId, StringComparison.OrdinalIgnoreCase))
-            Config.ActiveProfileId = Config.Profiles[0].Id;
+            return false;
+        Config.Profiles.Remove(profile);
         if (string.Equals(Config.ManualOverrideProfileId, profileId, StringComparison.OrdinalIgnoreCase))
             Config.ManualOverrideProfileId = null;
         Save();

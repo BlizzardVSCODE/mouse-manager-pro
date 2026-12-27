@@ -8,7 +8,7 @@ using MouseMaster.Core.Localization;
 
 namespace MouseMaster.App;
 
-/// <summary>About page: calm brand block, version, links, feature list and facts.</summary>
+/// <summary>About page: brand, version, links, feature list and facts.</summary>
 public sealed class AboutPage : PageBase
 {
     public AboutPage(AppController controller) : base(controller, "", "", centerOnTall: true)
@@ -26,7 +26,7 @@ public sealed class AboutPage : PageBase
         var iconFile = Path.Combine(AppContext.BaseDirectory, "Assets", "appicon.png");
         FrameworkElement mark;
         if (File.Exists(iconFile)) mark = new Image { Source = new BitmapImage(new Uri(iconFile)), Width = 48, Height = 48, VerticalAlignment = VerticalAlignment.Center };
-        else mark = new Border { Width = 48, Height = 48, CornerRadius = new CornerRadius(10), Background = Ui.AccentBrush, Child = Ui.Icon("\uE962", 24, Ui.AccentTextBrush) };
+        else mark = new Border { Width = 48, Height = 48, CornerRadius = new CornerRadius(8), Background = Ui.AccentBrush, Child = Ui.Icon("\uE962", 24, Ui.AccentTextBrush) };
         brand.Children.Add(mark);
         var brandText = new StackPanel { Spacing = 2, VerticalAlignment = VerticalAlignment.Center };
         brandText.Children.Add(Ui.TextBlock(L.T("app.name"), 22, true));
@@ -45,23 +45,17 @@ public sealed class AboutPage : PageBase
         // Features: two columns.
         var features = new StackPanel { Spacing = 6 };
         features.Children.Add(new TextBlock { Text = L.T("about.features"), FontSize = 14, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold, Foreground = Ui.Text });
-        var grid = new Grid { ColumnSpacing = 28, RowSpacing = 6 };
+        var grid = new Grid { ColumnSpacing = 24, RowSpacing = 4 };
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         var items = new[] { "about.f1", "about.f2", "about.f3", "about.f4", "about.f5", "about.f6", "about.f7", "about.f8" };
         for (var i = 0; i < items.Length; i++)
         {
-            var row = new Grid { ColumnSpacing = 10 };
-            row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-            row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-            row.Children.Add(Ui.Icon("\uE73E", 13, Ui.Text2));
-            var t = new TextBlock { Text = L.T(items[i]), FontSize = 13, Foreground = Ui.Text, TextWrapping = TextWrapping.Wrap };
-            Grid.SetColumn(t, 1);
-            row.Children.Add(t);
-            Grid.SetRow(row, i / 2);
-            Grid.SetColumn(row, i % 2);
+            var t = new TextBlock { Text = L.T(items[i]), FontSize = 13, Foreground = Ui.Text, TextWrapping = TextWrapping.Wrap, LineHeight = 18 };
+            Grid.SetRow(t, i / 2);
+            Grid.SetColumn(t, i % 2);
             if (i / 2 >= grid.RowDefinitions.Count) grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-            grid.Children.Add(row);
+            grid.Children.Add(t);
         }
         features.Children.Add(grid);
         root.Children.Add(features);

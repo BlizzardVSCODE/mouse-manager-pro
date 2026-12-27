@@ -12,8 +12,8 @@ namespace MouseMaster.App;
 public static class Ui
 {
     public static bool IsDark { get; set; }
-    public static WinColor Accent { get; set; } = ColorFromHex("#005FB8");
-    public static WinColor AccentText { get; set; } = Colors.White;
+    public static WinColor Accent { get; set; } = ColorFromHex("#9DBE9B");
+    public static WinColor AccentText { get; set; } = ColorFromHex("#101410");
 
     public static WinColor ColorFromHex(string hex)
     {
@@ -51,7 +51,7 @@ public static class Ui
     public static FontIcon Icon(string glyph, double size = 16, Brush? color = null)
         => new() { Glyph = glyph, FontSize = size, Foreground = color ?? Text, VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center };
 
-    public static Border CardBorder(double padding = 16, double radius = 8) => new()
+    public static Border CardBorder(double padding = 16, double radius = 6) => new()
     {
         Background = Card,
         BorderBrush = CardStroke,
@@ -91,7 +91,7 @@ public static class Ui
             Background = IsDark ? B("#14FFFFFF") : B("#B3FFFFFF"),
             BorderBrush = IsDark ? B("#1FFFFFFF") : B("#14000000"),
             BorderThickness = new Thickness(1),
-            CornerRadius = new CornerRadius(4),
+            CornerRadius = new CornerRadius(3),
             Padding = new Thickness(6, 1, 6, 2),
             Margin = new Thickness(0, 0, 3, 0),
             VerticalAlignment = VerticalAlignment.Center,
@@ -110,7 +110,7 @@ public static class Ui
         Background = IsDark ? B("#14FFFFFF") : B("#B3FFFFFF"),
         BorderBrush = IsDark ? B("#1FFFFFFF") : B("#14000000"),
         BorderThickness = new Thickness(1),
-        CornerRadius = new CornerRadius(4),
+        CornerRadius = new CornerRadius(3),
         Padding = new Thickness(6, 1, 6, 2),
         Child = new TextBlock { Text = part.Trim(), FontFamily = new FontFamily("Cascadia Mono, Consolas"), FontSize = 11, Foreground = Text },
     };
@@ -131,8 +131,8 @@ public static class Ui
             Background = fill ?? AccentSoft,
             BorderBrush = stroke ?? AccentBrush,
             BorderThickness = new Thickness(1),
-            CornerRadius = new CornerRadius(10),
-            Padding = new Thickness(8, 2, 8, 3),
+            CornerRadius = new CornerRadius(4),
+            Padding = new Thickness(6, 1, 6, 2),
             VerticalAlignment = VerticalAlignment.Center,
             Child = new TextBlock { Text = text, FontSize = 11, Foreground = fore ?? Text, TextTrimming = TextTrimming.CharacterEllipsis },
         };
@@ -164,7 +164,7 @@ public static class Ui
 public abstract class PageBase : UserControl
 {
     protected readonly AppController C;
-    protected readonly StackPanel Body = new() { Spacing = 16, Padding = new Thickness(32, 24, 32, 32) };
+    protected readonly StackPanel Body = new() { Spacing = 16, Padding = new Thickness(32, 4, 32, 28) };
     protected readonly TextBlock TitleText;
     protected readonly TextBlock SubtitleText;
     private readonly ScrollViewer _scroll;
@@ -176,10 +176,11 @@ public abstract class PageBase : UserControl
         var root = new Grid();
         root.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         root.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
-        var header = new StackPanel { Padding = new Thickness(32, 24, 32, 8), Spacing = 4 };
-        TitleText = Ui.TextBlock(title, 28, true);
+        var header = new StackPanel { Padding = new Thickness(32, 20, 32, 6), Spacing = 2 };
+        TitleText = Ui.TextBlock(title, 26, true);
         SubtitleText = Ui.Caption(subtitle);
         SubtitleText.FontSize = 13;
+        SubtitleText.Visibility = string.IsNullOrEmpty(subtitle) ? Visibility.Collapsed : Visibility.Visible;
         header.Children.Add(TitleText);
         header.Children.Add(SubtitleText);
         root.Children.Add(header);

@@ -55,8 +55,10 @@ public sealed class TrayService : IDisposable
         _menu.Items.Add(new System.Windows.Forms.ToolStripSeparator());
         _menu.Items.Add(Item(L.T("tray.enabled"), () => c.SetEnabled(!c.Config.Enabled), checkable: true, @checked: c.Config.Enabled));
 
-        var paused = c.IsPaused || !c.Config.Enabled;
-        _menu.Items.Add(Item(L.T(paused ? "tray.resume" : "tray.pause"), () => c.TogglePause()));
+        var paused = c.IsPaused;
+        var pauseItem = Item(L.T(paused ? "tray.resume" : "tray.pause"), () => c.TogglePause());
+        pauseItem.Enabled = c.Config.Enabled;
+        _menu.Items.Add(pauseItem);
         _menu.Items.Add(new System.Windows.Forms.ToolStripSeparator());
 
         var profilesMenu = new System.Windows.Forms.ToolStripMenuItem(L.T("tray.profiles"));

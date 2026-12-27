@@ -19,7 +19,7 @@ public sealed class SettingsPage : PageBase
     private readonly TextBlock _hotkeyOff = new() { Foreground = Ui.Text2, FontSize = 13, VerticalAlignment = VerticalAlignment.Center };
     private readonly TextBlock _configPath = new() { FontFamily = new FontFamily("Cascadia Mono, Consolas"), FontSize = 12, Foreground = Ui.Text2, TextWrapping = TextWrapping.Wrap };
 
-    public SettingsPage(AppController controller) : base(controller, L.T("settings.title"), L.T("settings.subtitle"), centerOnTall: true)
+    public SettingsPage(AppController controller) : base(controller, L.T("settings.title"), "", centerOnTall: true)
     {
         Body.MaxWidth = 900;
         Body.HorizontalAlignment = HorizontalAlignment.Stretch;
