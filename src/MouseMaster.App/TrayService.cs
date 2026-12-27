@@ -152,7 +152,7 @@ public sealed class TrayService : IDisposable
             if (e.Item.Selected && e.Item.Enabled)
             {
                 Ui.Prepare(e.Graphics);
-                Ui.FillRound(e.Graphics, pal.Surface2, rect, 4);
+                Ui.FillRound(e.Graphics, pal.Hover, rect, 4);
             }
             else if (e.Item.Pressed)
             {
@@ -173,11 +173,11 @@ public sealed class TrayService : IDisposable
     {
         private readonly Palette _p;
         public TrayColorTable(Palette p) { _p = p; UseSystemColors = false; }
-        public override Color MenuItemSelected => _p.Surface2;
-        public override Color MenuItemSelectedGradientBegin => _p.Surface2;
-        public override Color MenuItemSelectedGradientEnd => _p.Surface2;
-        public override Color MenuItemBorder => _p.Surface2;
-        public override Color MenuBorder => _p.Border;
+        public override Color MenuItemSelected => _p.Hover;
+        public override Color MenuItemSelectedGradientBegin => _p.Hover;
+        public override Color MenuItemSelectedGradientEnd => _p.Hover;
+        public override Color MenuItemBorder => _p.Hover;
+        public override Color MenuBorder => _p.StrongBorder;
         public override Color MenuItemPressedGradientBegin => _p.Hover;
         public override Color MenuItemPressedGradientEnd => _p.Hover;
         public override Color ToolStripDropDownBackground => _p.Surface;
@@ -189,6 +189,6 @@ public sealed class TrayService : IDisposable
         public override Color CheckBackground => _p.PrimarySoft;
         public override Color CheckSelectedBackground => _p.PrimarySoft;
         public override Color CheckPressedBackground => _p.PrimarySoft;
-        public override Color ToolStripBorder => _p.Border;
+        public override Color ToolStripBorder => _p.StrongBorder;
     }
 }

@@ -365,8 +365,8 @@ public sealed class ActionPaletteDialog : Form
         var countText = L.F("palette.matches", _results.Count) + (rest > 0 ? "  " + L.F("palette.more", rest) : "");
         Ui.Text(g, countText, Ui.Caption, pal.Muted, new Rectangle(Width - 16 - 240, footerY, 240, FooterH), TextFormatFlags.Right | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding | TextFormatFlags.EndEllipsis);
 
-        // Hairline frame.
-        using (var pen = new Pen(pal.Border, 1f)) g.DrawRectangle(pen, 0, 0, Width - 1, Height - 1);
+        // Inset frame with a visible edge against the window behind it.
+        using (var pen = new Pen(pal.StrongBorder, 1f)) g.DrawRectangle(pen, 0, 0, Width - 1, Height - 1);
     }
 
     private void DrawFooterHints(Graphics g, Palette pal, int footerY)

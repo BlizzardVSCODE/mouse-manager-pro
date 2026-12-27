@@ -2,6 +2,19 @@
 
 Each round used a fresh critic agent with no part in the build. The critic saw only screenshots and named the winner against Linear, Raycast, Microsoft PowerToys and Windows 11 Settings.
 
+## Round 4 (colour pass, 27 Dec 2026)
+
+Two fresh blind critics with no part in the build saw the previous shots (`mm_prev_shots`, the old Bench palette) and the new shots (`docs/design/after/`, round 4) as two unlabeled sets, in opposite order.
+
+| Critic | Old set | New set | Verdict |
+| --- | --- | --- | --- |
+| Critic 1 | 6.5 / 10 | 8.5 / 10 | New set is calmer and more premium. Old set came closest to an AI template: saturated amber fills repeated on Settings segments, toggles, nav bar and palette bar over pure-white cards. New set does not look AI-generated; warm neutral + muted copper is consistent, if slightly safe. |
+| Critic 2 | 6 / 10 | 8.5 / 10 | New set reads as one family: surfaces step softly, text is warm off-white, copper sits inside the palette. Old set looked like two skins (near-black + pure white + lamp amber). |
+
+Both critics named the same real problem in the new set: in the light theme the keycap chips and secondary-button outlines were a little heavy. One iteration later, light `StrongBorder` moved from `#858077` to `#8D887F` (bg 3.01, surface 3.29, surface2 3.09 — still >= 3:1), which softens the chips on paper. No other token changed. Critics also noted the light Profiles selected row fill is close to the panel and the copper bar carries the state; the row also keeps Semibold title and a soft badge, so selection is not colour-only.
+
+Scores before the iteration: old 6–6.5, new 8.5. No critic found a contrast failure, muddiness or a second accent in the new set.
+
 ## Round 3 (final, 26 Dec 2026, after the layout fix)
 
 Screenshots: docs/design/after/dark-*.png and light-*.png.

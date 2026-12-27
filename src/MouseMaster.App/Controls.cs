@@ -113,7 +113,7 @@ public sealed class MMButton : ThemedControl
             case ButtonKind.Danger:
                 fill = Theme.Blend(pal.Surface, pal.DangerSoft, _hover);
                 fill = Theme.Blend(fill, pal.Danger, _press * 0.18f);
-                border = Theme.Alpha(pal.Danger, 120);
+                border = Theme.Alpha(pal.Danger, 200);
                 textColor = pal.Danger;
                 break;
             case ButtonKind.Ghost:
@@ -124,7 +124,7 @@ public sealed class MMButton : ThemedControl
             default:
                 fill = Theme.Blend(pal.Surface2, pal.Hover, _hover);
                 fill = Theme.Blend(fill, pal.StrongBorder, _press * 0.35f);
-                border = _hover > 0.5f ? pal.StrongBorder : pal.Border;
+                border = pal.StrongBorder;
                 textColor = pal.Text;
                 break;
         }
@@ -263,17 +263,17 @@ public sealed class NavButton : ThemedControl
         }
         else if (_hover)
         {
-            Ui.FillRound(g, Theme.Alpha(pal.Surface2, 150), rect, Space.Radius);
+            Ui.FillRound(g, pal.Hover, rect, Space.Radius);
         }
         if (Focused && Ui.KeyboardNav) Ui.FocusRing(g, rect, Space.Radius);
 
-        var iconColor = Selected ? pal.Primary : Theme.Blend(pal.Muted, pal.Text, _hover ? 0.45f : 0f);
+        var iconColor = Selected ? pal.Text : Theme.Blend(pal.Muted, pal.Text, _hover ? 0.45f : 0f);
         IconPainter.Draw(g, Icon, new RectangleF(12, (Height - 16) / 2f, 16, 16), iconColor, 1.6f);
         var textColor = Selected ? pal.Text : Theme.Blend(pal.Muted, pal.Text, _hover ? 0.5f : 0f);
         Ui.Text(g, Text, Selected ? Ui.SmallSemi : Ui.Small, textColor, new Rectangle(36, 0, Width - 36 - (HintNumber > 0 ? 26 : 8), Height), TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding | TextFormatFlags.EndEllipsis);
         if (HintNumber > 0)
         {
-            Ui.Text(g, HintNumber.ToString(), Ui.KeyFont, Theme.Alpha(pal.Muted, Selected ? 200 : 130), new Rectangle(Width - 24, 0, 18, Height), TextFormatFlags.Right | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
+            Ui.Text(g, HintNumber.ToString(), Ui.KeyFont, pal.Muted, new Rectangle(Width - 24, 0, 18, Height), TextFormatFlags.Right | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
         }
     }
 }
@@ -350,11 +350,11 @@ public sealed class ToggleSwitch : ThemedControl
         Ui.Prepare(g);
         var pal = Theme.Current;
         var track = new RectangleF(0.5f, (Height - 20) / 2f + 0.5f, Width - 1f, 19f);
-        var off = pal.IsDark ? pal.Surface2 : Color.FromArgb(0xD9, 0xD9, 0xD3);
+        var off = pal.Surface2;
         var on = Theme.Blend(pal.Primary, Theme.Blend(pal.Primary, pal.Text, 0.15f), _hover ? 1f : 0f);
         var fill = Theme.Blend(off, on, _knob);
         Ui.FillRound(g, fill, track, 9.5f);
-        if (_knob < 0.5f) Ui.StrokeRound(g, _hover ? pal.StrongBorder : pal.Border, 1f, track, 9.5f);
+        if (_knob < 0.5f) Ui.StrokeRound(g, pal.StrongBorder, 1f, track, 9.5f);
         var knobColor = Theme.Blend(pal.Muted, pal.OnPrimary, _knob);
         if (!Enabled) knobColor = Theme.Alpha(knobColor, 110);
         var knobX = track.X + 3 + (track.Width - 6 - 14) * _knob;
@@ -446,18 +446,18 @@ public sealed class SegmentedControl : ThemedControl
         var pal = Theme.Current;
         var outer = new RectangleF(0.5f, 0.5f, Width - 1f, Height - 1f);
         Ui.FillRound(g, pal.Surface2, outer, Space.Radius);
-        Ui.StrokeRound(g, pal.Border, 1f, outer, Space.Radius);
+        Ui.StrokeRound(g, pal.StrongBorder, 1f, outer, Space.Radius);
         if (_options.Length == 0) { if (Focused && Ui.KeyboardNav) Ui.FocusRing(g, new RectangleF(0, 0, Width, Height), Space.Radius); return; }
         var pad = 2f;
         var w = (Width - pad * 2) / _options.Length;
         var sel = new RectangleF(pad + _selected * w, pad, w, Height - pad * 2);
-        Ui.FillRound(g, pal.Primary, sel, 4f);
+        Ui.FillRound(g, pal.PrimarySoft, sel, 4f);
 
         for (var i = 0; i < _options.Length; i++)
         {
             var item = new RectangleF(pad + i * w, pad, w, Height - pad * 2);
             var selected = i == _selected;
-            var color = selected ? pal.OnPrimary : (_hoverIndex == i ? pal.Text : pal.Muted);
+            var color = selected ? pal.Primary : (_hoverIndex == i ? pal.Text : pal.Muted);
             Ui.Text(g, _options[i], selected ? Ui.SmallSemi : Ui.Small, color, new Rectangle((int)item.X, (int)item.Y, (int)item.Width, (int)item.Height), TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding | TextFormatFlags.EndEllipsis);
         }
         if (Focused && Ui.KeyboardNav) Ui.FocusRing(g, new RectangleF(0, 0, Width, Height), Space.Radius);
@@ -563,7 +563,7 @@ public sealed class MMTextBox : ThemedControl
         var pal = Theme.Current;
         var rect = new RectangleF(0.5f, 0.5f, Width - 1f, Height - 1f);
         Ui.FillRound(g, pal.Surface2, rect, Space.Radius);
-        Ui.StrokeRound(g, _focused ? pal.Primary : pal.Border, _focused ? 1.5f : 1f, rect, Space.Radius);
+        Ui.StrokeRound(g, _focused ? pal.Primary : pal.StrongBorder, _focused ? 1.5f : 1f, rect, Space.Radius);
         if (_focused) Ui.FocusRing(g, new RectangleF(0, 0, Width, Height), Space.Radius);
     }
 }

@@ -4,7 +4,7 @@ using Microsoft.Win32;
 
 namespace MouseMaster.App;
 
-/// <summary>Colour set for one theme (Bench identity: graphite and paper, one amber signal).</summary>
+/// <summary>Colour set for one theme (Bench identity: warm graphite and paper, one soft copper signal).</summary>
 public sealed class Palette
 {
     public bool IsDark { get; init; }
@@ -31,43 +31,43 @@ public static class Theme
     public static readonly Palette Dark = new()
     {
         IsDark = true,
-        Bg = Color.FromArgb(0x12, 0x13, 0x14),
-        Surface = Color.FromArgb(0x18, 0x19, 0x1B),
-        Surface2 = Color.FromArgb(0x20, 0x22, 0x25),
-        Hover = Color.FromArgb(0x26, 0x29, 0x2D),
-        Text = Color.FromArgb(0xEC, 0xEA, 0xE5),
-        Muted = Color.FromArgb(0x9B, 0x9E, 0xA3),
-        Border = Color.FromArgb(0x2C, 0x2F, 0x33),
-        StrongBorder = Color.FromArgb(0x3E, 0x42, 0x47),
-        Primary = Color.FromArgb(0xF0, 0xA0, 0x30),
-        PrimarySoft = Color.FromArgb(0x3A, 0x2A, 0x12),
-        OnPrimary = Color.FromArgb(0x1A, 0x12, 0x06),
-        Accent = Color.FromArgb(0x5C, 0xC4, 0x87),
-        AccentSoft = Color.FromArgb(0x14, 0x30, 0x1F),
-        Danger = Color.FromArgb(0xF0, 0x7A, 0x6A),
-        DangerSoft = Color.FromArgb(0x34, 0x1A, 0x17),
-        Warn = Color.FromArgb(0xE5, 0xA9, 0x3C),
+        Bg = Color.FromArgb(0x17, 0x16, 0x14),
+        Surface = Color.FromArgb(0x1C, 0x1B, 0x19),
+        Surface2 = Color.FromArgb(0x22, 0x21, 0x1E),
+        Hover = Color.FromArgb(0x28, 0x27, 0x24),
+        Text = Color.FromArgb(0xE5, 0xE1, 0xD9),
+        Muted = Color.FromArgb(0x9C, 0x97, 0x8E),
+        Border = Color.FromArgb(0x2E, 0x2C, 0x28),
+        StrongBorder = Color.FromArgb(0x70, 0x6C, 0x64),
+        Primary = Color.FromArgb(0xC0, 0x91, 0x5F),
+        PrimarySoft = Color.FromArgb(0x2C, 0x22, 0x19),
+        OnPrimary = Color.FromArgb(0x1B, 0x14, 0x0D),
+        Accent = Color.FromArgb(0x7F, 0xA5, 0x8C),
+        AccentSoft = Color.FromArgb(0x1F, 0x2A, 0x24),
+        Danger = Color.FromArgb(0xD0, 0x8A, 0x7E),
+        DangerSoft = Color.FromArgb(0x2E, 0x22, 0x20),
+        Warn = Color.FromArgb(0xBF, 0xA5, 0x7A),
     };
 
     public static readonly Palette Light = new()
     {
         IsDark = false,
-        Bg = Color.FromArgb(0xF1, 0xF1, 0xEE),
-        Surface = Color.FromArgb(0xFF, 0xFF, 0xFF),
-        Surface2 = Color.FromArgb(0xF7, 0xF7, 0xF5),
-        Hover = Color.FromArgb(0xEA, 0xEA, 0xE5),
-        Text = Color.FromArgb(0x17, 0x18, 0x1A),
-        Muted = Color.FromArgb(0x5A, 0x5E, 0x64),
-        Border = Color.FromArgb(0xD7, 0xD7, 0xD1),
-        StrongBorder = Color.FromArgb(0xB9, 0xB9, 0xB2),
-        Primary = Color.FromArgb(0xA8, 0x4B, 0x09),
-        PrimarySoft = Color.FromArgb(0xF7, 0xE8, 0xDA),
-        OnPrimary = Color.FromArgb(0xFF, 0xFF, 0xFF),
-        Accent = Color.FromArgb(0x2E, 0x7D, 0x4F),
-        AccentSoft = Color.FromArgb(0xE1, 0xF0, 0xE7),
-        Danger = Color.FromArgb(0xB4, 0x23, 0x18),
-        DangerSoft = Color.FromArgb(0xF9, 0xE3, 0xDF),
-        Warn = Color.FromArgb(0x8A, 0x5A, 0x00),
+        Bg = Color.FromArgb(0xEF, 0xED, 0xE8),
+        Surface = Color.FromArgb(0xF8, 0xF7, 0xF4),
+        Surface2 = Color.FromArgb(0xF2, 0xF0, 0xEB),
+        Hover = Color.FromArgb(0xE8, 0xE5, 0xDF),
+        Text = Color.FromArgb(0x1F, 0x1E, 0x1B),
+        Muted = Color.FromArgb(0x5F, 0x5C, 0x56),
+        Border = Color.FromArgb(0xD6, 0xD2, 0xCA),
+        StrongBorder = Color.FromArgb(0x8D, 0x88, 0x7F),
+        Primary = Color.FromArgb(0x90, 0x54, 0x2B),
+        PrimarySoft = Color.FromArgb(0xF1, 0xE8, 0xDE),
+        OnPrimary = Color.FromArgb(0xFA, 0xF8, 0xF3),
+        Accent = Color.FromArgb(0x3F, 0x6E, 0x56),
+        AccentSoft = Color.FromArgb(0xE2, 0xEC, 0xE5),
+        Danger = Color.FromArgb(0xA8, 0x3A, 0x2C),
+        DangerSoft = Color.FromArgb(0xF5, 0xE4, 0xDF),
+        Warn = Color.FromArgb(0x7A, 0x60, 0x30),
     };
 
     public static Palette Current { get; private set; } = Dark;
@@ -277,7 +277,7 @@ public static class Ui
         var w = KeyCapWidth(label);
         var rect = new RectangleF(x + 0.5f, y + 0.5f, w - 1f, 19f);
         FillRound(g, pal.Surface2, rect, 4);
-        StrokeRound(g, pal.Border, 1f, rect, 4);
+        StrokeRound(g, pal.StrongBorder, 1f, rect, 4);
         Text(g, label, KeyFont, textColor ?? pal.Muted, new Rectangle(x, y, w, 20), TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
         return x + w + 4;
     }

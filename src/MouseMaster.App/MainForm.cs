@@ -82,7 +82,7 @@ public sealed class MainForm : Form
                 Size = new Size(40, 28),
                 BackColor = Theme.Current.Bg,
                 IconColor = Theme.Current.Muted,
-                HoverBackground = i == 2 ? Color.FromArgb(0xC4, 0x2B, 0x1C) : Theme.Current.Hover,
+                HoverBackground = Theme.Current.Hover,
             };
             b.Click += (_, _) => OnWindowButton(index);
             _winButtons[i] = b;
@@ -270,7 +270,7 @@ public sealed class MainForm : Form
         {
             _winButtons[i].BackColor = pal.Bg;
             _winButtons[i].IconColor = pal.Muted;
-            _winButtons[i].HoverBackground = i == 2 ? Color.FromArgb(0xC4, 0x2B, 0x1C) : pal.Hover;
+            _winButtons[i].HoverBackground = pal.Hover;
             _winButtons[i].Invalidate();
         }
         _sidebar.Invalidate(true);
@@ -373,7 +373,7 @@ public sealed class MainForm : Form
         if (string.IsNullOrWhiteSpace(hint)) return;
         var right = _winButtons[0].Left - 12;
         var size = Ui.Measure(hint, Ui.Caption);
-        Ui.Text(g, hint, Ui.Caption, Theme.Alpha(pal.Muted, 190), new Rectangle(right - size.Width, 0, size.Width, TitleHeight), TextFormatFlags.Right | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
+        Ui.Text(g, hint, Ui.Caption, pal.Muted, new Rectangle(right - size.Width, 0, size.Width, TitleHeight), TextFormatFlags.Right | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
     }
 
     // ------------------------------------------------------------------ tray / close

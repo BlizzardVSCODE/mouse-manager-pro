@@ -89,7 +89,7 @@ public sealed class MappingPage : PageBase
         _comboPreview.Clicked += () => OpenPalette();
         _shortcutPanel.Controls.Add(_comboPreview);
 
-        _recordBtn = new MMButton { Text = L.T("mapping.pressKeys"), Kind = ButtonKind.Primary, Icon = IconKind.Edit, BackColor = Theme.Current.Surface };
+        _recordBtn = new MMButton { Text = L.T("mapping.pressKeys"), Kind = ButtonKind.Secondary, Icon = IconKind.Edit, BackColor = Theme.Current.Surface };
         _recordBtn.SetSmall(true);
         _recordBtn.Click += (_, _) => RecordShortcut();
         _shortcutPanel.Controls.Add(_recordBtn);
@@ -125,7 +125,7 @@ public sealed class MappingPage : PageBase
         _addDelayBtn.Click += (_, _) => AddDelayStep();
         _stepsPanel.Controls.Add(_addDelayBtn);
 
-        _recordMacroBtn = new MMButton { Text = L.T("mapping.recordMacro"), Kind = ButtonKind.Primary, Icon = IconKind.Pulse, BackColor = Theme.Current.Surface };
+        _recordMacroBtn = new MMButton { Text = L.T("mapping.recordMacro"), Kind = ButtonKind.Secondary, Icon = IconKind.Pulse, BackColor = Theme.Current.Surface };
         _recordMacroBtn.SetSmall(true);
         _recordMacroBtn.Click += (_, _) => RecordSteps();
         _stepsPanel.Controls.Add(_recordMacroBtn);
@@ -855,7 +855,7 @@ public sealed class MappingPage : PageBase
 
         // small mono id box
         var badge = new RectangleF(rect.X + 12, rect.Y + (rect.Height - 24) / 2, 26, 24);
-        Ui.FillRound(g, selected ? Theme.Alpha(pal.Primary, pal.IsDark ? 46 : 30) : pal.Surface2, badge, 4);
+        Ui.FillRound(g, selected ? pal.PrimarySoft : pal.Surface2, badge, 4);
         Ui.Text(g, ButtonIdText(button), Ui.KeyFont, selected ? pal.Primary : pal.Muted, new Rectangle((int)badge.X, (int)badge.Y, (int)badge.Width, (int)badge.Height), TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
 
         var title = ButtonTitle(button);
@@ -863,7 +863,7 @@ public sealed class MappingPage : PageBase
         var textW = (int)rect.Width - 46 - 26;
         Ui.Text(g, title, Ui.SmallSemi, selected ? pal.Text : Theme.Blend(pal.Text, pal.Muted, hover ? 0f : 0.25f), new Rectangle(textX, (int)rect.Y + 6, textW, 18), TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding | TextFormatFlags.EndEllipsis);
         Ui.Text(g, ActionSummary(action), Ui.Caption, pal.Muted, new Rectangle(textX, (int)rect.Y + 24, textW, 16), TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding | TextFormatFlags.EndEllipsis);
-        IconPainter.Draw(g, IconKind.ChevronRight, new RectangleF(rect.Right - 22, rect.Y + rect.Height / 2 - 5, 10, 10), selected ? pal.Primary : Theme.Alpha(pal.Muted, hover ? 210 : 130), 1.6f);
+        IconPainter.Draw(g, IconKind.ChevronRight, new RectangleF(rect.Right - 22, rect.Y + rect.Height / 2 - 5, 10, 10), hover ? pal.Text : pal.Muted, 1.6f);
     }
 
     private static string ButtonTitle(int button)
@@ -1017,8 +1017,8 @@ public sealed class MappingPage : PageBase
             Ui.Prepare(g);
             var pal = Theme.Current;
             var rect = new RectangleF(0.5f, 0.5f, Width - 1f, Height - 1f);
-            Ui.FillRound(g, pal.Surface2, rect, Space.Radius);
-            Ui.StrokeRound(g, _hover ? pal.Primary : pal.Border, _hover ? 1.5f : 1f, rect, Space.Radius);
+            Ui.FillRound(g, _hover ? pal.Hover : pal.Surface2, rect, Space.Radius);
+            Ui.StrokeRound(g, pal.StrongBorder, 1f, rect, Space.Radius);
             if (Focused && Ui.KeyboardNav) Ui.FocusRing(g, new RectangleF(0, 0, Width, Height), Space.Radius);
 
             // Small keycap reminder on the right: the palette opens with Ctrl+K.
@@ -1040,7 +1040,7 @@ public sealed class MappingPage : PageBase
                     if (x + w > 14 + contentW) break;
                     var chip = new RectangleF(x, Height / 2f - 14, w, 28);
                     Ui.FillRound(g, pal.Surface, chip, 4);
-                    Ui.StrokeRound(g, isMain ? Theme.Alpha(pal.Primary, 170) : pal.Border, 1f, chip, 4);
+                    Ui.StrokeRound(g, isMain ? pal.Primary : pal.StrongBorder, 1f, chip, 4);
                     Ui.Text(g, part, font, isMain ? pal.Primary : pal.Text, new Rectangle((int)chip.X, (int)chip.Y, (int)chip.Width, (int)chip.Height), TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
                     x += w + 4;
                 }
