@@ -1,33 +1,35 @@
 {
     "project":  "Mouse Manager Pro",
-    "tagline":  "Free, open-source mouse button remapper for Windows 11",
-    "generatedAt":  "2026-12-26T20:56:37Z",
+    "tagline":  "Mouse button remapper for Windows 11",
+    "generatedAt":  "2026-12-26T21:11:06Z",
     "repo":  {
-                 "branch":  "main",
+                 "branch":  "swarm",
                  "defaultBranch":  "main",
                  "branches":  [
+                                  "design-system",
                                   "feature/app-ui",
                                   "feature/core-engine",
                                   "feature/docs-dashboard",
                                   "feature/gauntlet-fixes",
                                   "feature/integration-tests",
                                   "feature/rename-and-win11",
-                                  "main"
+                                  "main",
+                                  "swarm"
                               ],
-                 "remote":  "none (local only, gh not logged in)",
+                 "remote":  "not pushed (no GitHub sign-in on this PC)",
                  "exePath":  "dist\\MouseManagerPro.exe",
                  "exeBytes":  72572912,
                  "exeMB":  69.2,
-                 "csLines":  8613
+                 "csLines":  9164
              },
     "commits":  {
-                    "total":  32,
+                    "total":  39,
                     "byType":  {
-                                   "feat":  12,
+                                   "feat":  16,
                                    "fix":  3,
                                    "test":  3,
-                                   "docs":  4,
-                                   "chore":  4,
+                                   "docs":  5,
+                                   "chore":  6,
                                    "refactor":  1,
                                    "merge":  5,
                                    "other":  0
@@ -87,10 +89,45 @@
                                      },
                                      {
                                          "date":  "2026-12-26",
-                                         "count":  32
+                                         "count":  39
                                      }
                                  ],
                     "recent":  [
+                                   {
+                                       "hash":  "bbf44a9",
+                                       "date":  "2026-12-26",
+                                       "subject":  "feat(brand): draw the new app icon as an amber tile with a mouse and two side keys"
+                                   },
+                                   {
+                                       "hash":  "1ac3f23",
+                                       "date":  "2026-12-26",
+                                       "subject":  "feat(shell): rebuild sidebar and title strip, add Ctrl+1..5 page keys"
+                                   },
+                                   {
+                                       "hash":  "9a32d40",
+                                       "date":  "2026-12-26",
+                                       "subject":  "feat(controls): add hover, press and focus states, accessible names and denser sizes"
+                                   },
+                                   {
+                                       "hash":  "a5d686b",
+                                       "date":  "2026-12-26",
+                                       "subject":  "feat(design): add Bench palette, type scale, keycap chips and brand mark"
+                                   },
+                                   {
+                                       "hash":  "150d4fb",
+                                       "date":  "2026-12-26",
+                                       "subject":  "chore(app): let a dev capture every page to PNG with MM_SHOT_DIR"
+                                   },
+                                   {
+                                       "hash":  "dc88561",
+                                       "date":  "2026-12-26",
+                                       "subject":  "docs(design): add Bench design direction and screenshots of the old screens"
+                                   },
+                                   {
+                                       "hash":  "9579d43",
+                                       "date":  "2026-12-26",
+                                       "subject":  "chore(dashboard): refresh data after PR #6 merge"
+                                   },
                                    {
                                        "hash":  "03e7331",
                                        "date":  "2026-12-26",
@@ -130,41 +167,6 @@
                                        "hash":  "e708e76",
                                        "date":  "2026-12-26",
                                        "subject":  "Merge PR #5: docs, README, SVG stats, loop logs and dashboard"
-                                   },
-                                   {
-                                       "hash":  "cf532a9",
-                                       "date":  "2026-12-26",
-                                       "subject":  "feat(dashboard): add static project dashboard with generator and Vercel config"
-                                   },
-                                   {
-                                       "hash":  "8412458",
-                                       "date":  "2026-12-26",
-                                       "subject":  "docs: add README with SVG banner, stats, architecture and roadmap plus docs and GitHub texts"
-                                   },
-                                   {
-                                       "hash":  "a291638",
-                                       "date":  "2026-12-26",
-                                       "subject":  "docs(loops): add Ralph and Gauntlet round logs with findings, fixes and test results"
-                                   },
-                                   {
-                                       "hash":  "15c47e5",
-                                       "date":  "2026-12-26",
-                                       "subject":  "Merge PR #4: Gauntlet round fixes (profile picker, override, recorder, tests)"
-                                   },
-                                   {
-                                       "hash":  "875c0d8",
-                                       "date":  "2026-12-26",
-                                       "subject":  "chore: add MIT license"
-                                   },
-                                   {
-                                       "hash":  "ff220a4",
-                                       "date":  "2026-12-26",
-                                       "subject":  "test(integration): ignore real keyboard input in the key recorder, record 9/9 pass"
-                                   },
-                                   {
-                                       "hash":  "3dfd851",
-                                       "date":  "2026-12-26",
-                                       "subject":  "fix(ui): add profile picker on the Buttons page and fix recorder, hint, reset and paused test text"
                                    }
                                ]
                 },
@@ -240,75 +242,75 @@
     "features":  [
                      {
                          "id":  "engine",
-                         "name":  "Robust WH_MOUSE_LL hook + SendInput engine",
+                         "name":  "Mouse hook (WH_MOUSE_LL) and key sender (SendInput)",
                          "status":  "verified",
-                         "note":  "Integration run: hook install, swallow, held keys, release-all, restart. Ignores injected input."
+                         "note":  "Integration run covers hook install, swallow, held keys, release-all and restart. Injected input is ignored."
                      },
                      {
                          "id":  "mapping",
-                         "name":  "Map any button to a key, combo, media key or sequence",
+                         "name":  "Map a button to a key, combo, media key or sequence",
                          "status":  "needs-real-mouse",
-                         "note":  "Combo and sequence verified with injected mouse input (F9-F16). Physical side buttons need a real mouse."
+                         "note":  "Combos and sequences pass with injected mouse input (F9 to F16). Side buttons still need a real mouse."
                      },
                      {
                          "id":  "disable",
-                         "name":  "Disable a button (swallow, send nothing)",
+                         "name":  "Disable a button (swallow it, send nothing)",
                          "status":  "verified",
-                         "note":  "Integration test 3: button swallowed, no keys sent."
+                         "note":  "Integration test 3: the button is swallowed and no keys are sent."
                      },
                      {
                          "id":  "profiles",
-                         "name":  "Profiles: add, rename, duplicate, delete, import/export JSON",
+                         "name":  "Profiles: add, rename, duplicate, delete, import and export JSON",
                          "status":  "verified",
-                         "note":  "Profile logic and JSON transfer covered by unit tests; page renders in the app."
+                         "note":  "Profile logic and JSON transfer are covered by unit tests. The page renders in the app."
                      },
                      {
                          "id":  "per-app",
                          "name":  "Per-app profiles with auto mode and manual override",
                          "status":  "needs-real-mouse",
-                         "note":  "Matcher and resolver unit tested. Real foreground app switching and override need a real check."
+                         "note":  "Matcher and resolver are unit tested. Switching real apps and the override still need a real check."
                      },
                      {
                          "id":  "tray",
-                         "name":  "Tray icon, tray menu, start with Windows, enable toggle",
+                         "name":  "Tray icon and menu, start with Windows, enable switch",
                          "status":  "needs-real-mouse",
-                         "note":  "Tray icon created on launch. Menu clicks, startup toggle and enable switch were not exercised automatically."
+                         "note":  "The tray icon is created on launch. Menu clicks, startup toggle and the enable switch were not exercised by a test."
                      },
                      {
                          "id":  "hotkey",
                          "name":  "Master hotkey and pause",
                          "status":  "needs-real-mouse",
-                         "note":  "Ctrl+Alt+M registered at startup. Pressing it in a real session is a manual check."
+                         "note":  "Ctrl+Alt+M is registered at startup. Pressing it in a real session is a manual check."
                      },
                      {
                          "id":  "macro",
                          "name":  "Macro editor: keys, combos, delays, repeat, record from keyboard",
                          "status":  "needs-real-mouse",
-                         "note":  "Editor and recorder dialog implemented. Recording real keystrokes is a manual check."
+                         "note":  "Editor and recorder dialog are in place. Recording real keystrokes is a manual check."
                      },
                      {
                          "id":  "wheel",
                          "name":  "Scroll wheel and tilt actions",
                          "status":  "needs-real-mouse",
-                         "note":  "Wheel notch sequence verified with injected input. Tilt wheel needs a real mouse."
+                         "note":  "The wheel notch sequence passes with injected input. The tilt wheel needs a real mouse."
                      },
                      {
                          "id":  "i18n",
                          "name":  "English and German, settings page, about page",
                          "status":  "verified",
-                         "note":  "Seen live: EN and DE switch at runtime, light and dark theme switch at runtime, config saved."
+                         "note":  "Checked live: EN and DE switch at runtime, light and dark theme switch at runtime, config is saved."
                      },
                      {
                          "id":  "test-page",
-                         "name":  "Live test page (buttons pressed and keys sent)",
+                         "name":  "Test page with live buttons and keys sent",
                          "status":  "verified",
-                         "note":  "Seen live: wheel events listed with pass-through result and click counters."
+                         "note":  "Checked live: wheel events are listed with the pass-through result and click counters."
                      },
                      {
                          "id":  "build",
-                         "name":  "Single self-contained .NET 8 exe in dist + automated tests",
+                         "name":  "Single self-contained .NET 8 exe in dist, plus automated tests",
                          "status":  "verified",
-                         "note":  "dist\\MouseManagerPro.exe published (win-x64, single file). 100 unit tests + 9 integration tests pass."
+                         "note":  "dist\\MouseManagerPro.exe published (win-x64, single file). 100 unit tests and 9 integration tests pass."
                      }
                  ],
     "featuresSummary":  {
