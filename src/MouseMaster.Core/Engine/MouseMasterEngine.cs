@@ -114,16 +114,20 @@ public sealed class MouseMasterEngine : IMouseEventSink, IDisposable
                             break;
                         }
 
-                        if (action.Hold && !isWheel && !_held.ContainsKey(button))
+                        if (action.Hold && !isWheel)
                         {
-                            var state = new HeldState { Combo = combo };
-                            if (_repeatWhileHeld())
+                            // A repeated down event while the button is already held must not send anything else.
+                            if (!_held.ContainsKey(button))
                             {
-                                state.RepeatCts = new CancellationTokenSource();
-                                StartHoldRepeat(button, combo, state.RepeatCts.Token, source);
+                                var state = new HeldState { Combo = combo };
+                                if (_repeatWhileHeld())
+                                {
+                                    state.RepeatCts = new CancellationTokenSource();
+                                    StartHoldRepeat(button, combo, state.RepeatCts.Token, source);
+                                }
+                                _held[button] = state;
+                                sendDown = combo;
                             }
-                            _held[button] = state;
-                            sendDown = combo;
                         }
                         else
                         {
