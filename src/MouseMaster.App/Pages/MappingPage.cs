@@ -85,6 +85,7 @@ public sealed class MappingPage : PageBase
         _editor.Controls.Add(_shortcutPanel);
 
         _comboPreview = new ComboPreview { BackColor = Theme.Current.Surface };
+        _comboPreview.Clicked += () => OpenPalette();
         _shortcutPanel.Controls.Add(_comboPreview);
 
         _recordBtn = new MMButton { Text = L.T("mapping.pressKeys"), Kind = ButtonKind.Primary, Icon = IconKind.Edit, BackColor = Theme.Current.Surface };
@@ -244,15 +245,30 @@ public sealed class MappingPage : PageBase
         _modeSeg.SetSelectedSilent(modeIndex);
         _holdSeg.SetSelectedSilent(_draft.Hold ? 0 : 1);
         _holdSeg.Visible = true;
-        _shortcutPanel.Visible = _draft.Kind is ActionKind.Combo or ActionKind.None;
-        _stepsPanel.Visible = _draft.Kind is ActionKind.Sequence or ActionKind.Macro;
+        var stepsKind = _draft.Kind is ActionKind.Sequence or ActionKind.Macro;
+        _shortcutPanel.Visible = !stepsKind;
+        _stepsPanel.Visible = stepsKind;
+        _recordBtn.Visible = _draft.Kind is ActionKind.Combo or ActionKind.None;
+        _holdSeg.Visible = _draft.Kind == ActionKind.Combo;
         _noProfileLabel.Visible = !enabled;
         _editor.Enabled = enabled;
         foreach (Control c in _editor.Controls) c.Enabled = enabled;
 
         _comboPreview.Shortcut = _draft.Kind == ActionKind.Combo ? _draft.Keys : "";
-        _comboPreview.Placeholder = L.T("mapping.recording");
+        _comboPreview.Summary = FieldSummary(_draft);
+        _comboPreview.Placeholder = L.T("palette.fieldHint");
         _comboPreview.Invalidate();
+        _comboHint.Text = _draft.Kind switch
+        {
+            ActionKind.Combo => L.T("action.comboHint"),
+            ActionKind.Disabled => L.T("action.disabledHint"),
+            ActionKind.TypeText => L.T("act.typetext.desc"),
+            ActionKind.OpenProgram => L.T("act.openprogram.desc"),
+            ActionKind.OpenFolder => L.T("act.openfolder.desc"),
+            ActionKind.OpenUrl => L.T("act.openurl.desc"),
+            ActionKind.LockPc => L.T("act.lockpc.desc"),
+            _ => L.T("action.noneHint"),
+        };
 
         _stepList.Steps = _draft.Steps;
         _stepList.IsMacro = _draft.Kind == ActionKind.Macro;
@@ -313,6 +329,8 @@ public sealed class MappingPage : PageBase
         if (kind == _draft.Kind) return;
         _draft.Kind = kind;
         _error = null;
+        if (kind != ActionKind.OpenProgram) _draft.Arguments = "";
+        if (kind is not (ActionKind.TypeText or ActionKind.OpenProgram or ActionKind.OpenFolder or ActionKind.OpenUrl)) _draft.Target = "";
         if (kind == ActionKind.Disabled)
         {
             _draft.Steps.Clear();
@@ -327,19 +345,57 @@ public sealed class MappingPage : PageBase
         if (dlg.ShowDialog(Controller.FindOwner()) != DialogResult.OK) return;
         _draft.Kind = ActionKind.Combo;
         _draft.Keys = dlg.Result;
+        _draft.Target = "";
+        _draft.Arguments = "";
+        _error = null;
+        RefreshDraftUi();
+    }
+
+    /// <summary>Opens the action palette for the current button. Returns the dialog for screenshot hooks.</summary>
+    public ActionPaletteDialog? OpenPalette(string initialQuery = "", bool modal = true, bool keyOnly = false)
+    {
+        if (EditingProfile == null || !_editor.Enabled) return null;
+        var dlg = new ActionPaletteDialog(Controller, initialQuery, keyOnly);
+        if (!modal)
+        {
+            dlg.Show(Controller.FindOwner());
+            return dlg;
+        }
+        using (dlg)
+        {
+            if (dlg.ShowDialog(Controller.FindOwner()) == DialogResult.OK && dlg.Result != null)
+                ApplyPicked(dlg.Result);
+        }
+        return null;
+    }
+
+    private void ApplyPicked(ButtonAction picked)
+    {
+        switch (picked.Kind)
+        {
+            case ActionKind.None:
+                _draft = ButtonAction.None();
+                break;
+            case ActionKind.Sequence:
+                if (_draft.Kind != ActionKind.Sequence) _draft = new ButtonAction { Kind = ActionKind.Sequence };
+                break;
+            case ActionKind.Macro:
+                if (_draft.Kind != ActionKind.Macro) _draft = new ButtonAction { Kind = ActionKind.Macro };
+                break;
+            default:
+                _draft = picked.Clone();
+                break;
+        }
         _error = null;
         RefreshDraftUi();
     }
 
     private void AddKeyStep()
     {
-        using var dlg = new TextInputDialog(Controller, L.T("dlg.keyTitle"), "", L.T("dlg.keyLabel"), "", "Ctrl+C", value =>
-        {
-            if (!KeyCombo.TryParse(value, out _, out _)) return L.T("dlg.keyInvalid");
-            return null;
-        }, L.T("common.add"));
-        if (dlg.ShowDialog(Controller.FindOwner()) != DialogResult.OK) return;
-        _draft.Steps.Add(MacroStep.Key(KeyCombo.Parse(dlg.Result).ToDisplayString()));
+        using var dlg = new ActionPaletteDialog(Controller, "", keyOnly: true);
+        if (dlg.ShowDialog(Controller.FindOwner()) != DialogResult.OK || dlg.Result == null) return;
+        if (dlg.Result.Kind != ActionKind.Combo || !KeyCombo.IsValid(dlg.Result.Keys)) return;
+        _draft.Steps.Add(MacroStep.Key(KeyCombo.Parse(dlg.Result.Keys).ToDisplayString()));
         _error = null;
         RefreshDraftUi();
     }
@@ -387,12 +443,9 @@ public sealed class MappingPage : PageBase
         }
         else
         {
-            using var dlg = new TextInputDialog(Controller, L.T("dlg.keyTitle"), "", L.T("dlg.keyLabel"), step.Keys, "Ctrl+C", value =>
-            {
-                if (!KeyCombo.TryParse(value, out _, out _)) return L.T("dlg.keyInvalid");
-                return null;
-            });
-            if (dlg.ShowDialog(Controller.FindOwner()) == DialogResult.OK) _draft.Steps[index] = MacroStep.Key(KeyCombo.Parse(dlg.Result).ToDisplayString());
+            using var dlg = new ActionPaletteDialog(Controller, step.Keys, keyOnly: true);
+            if (dlg.ShowDialog(Controller.FindOwner()) == DialogResult.OK && dlg.Result != null && dlg.Result.Kind == ActionKind.Combo && KeyCombo.IsValid(dlg.Result.Keys))
+                _draft.Steps[index] = MacroStep.Key(KeyCombo.Parse(dlg.Result.Keys).ToDisplayString());
         }
         _error = null;
         RefreshDraftUi();
@@ -488,13 +541,10 @@ public sealed class MappingPage : PageBase
             stepsListH = Math.Min(natural, maxList);
             contentBottom = ContentY + stepsListH + StepsBlockExtra;
         }
-        else if (_draft.Kind == ActionKind.Disabled)
-        {
-            contentBottom = ContentY + 12;
-        }
         else
         {
-            contentBottom = ContentY + ComboBlockH;
+            var comboLike = _draft.Kind is ActionKind.Combo or ActionKind.None;
+            contentBottom = ContentY + (comboLike ? ComboBlockH : 100);
         }
 
         var panelH = contentBottom + ActionBarH;
@@ -512,12 +562,13 @@ public sealed class MappingPage : PageBase
         _editorHeader.SetBounds(0, 0, editorW, EditorHeaderH);
         _modeSeg.SetBounds(EdPad, ModeY, innerW, 30);
 
-        // Shortcut mode content
-        _shortcutPanel.SetBounds(EdPad, ContentY, innerW, ComboBlockH);
+        // Action field: clicking it opens the action palette for every simple kind.
+        var comboLikeBlock = _draft.Kind is ActionKind.Combo or ActionKind.None;
+        _shortcutPanel.SetBounds(EdPad, ContentY, innerW, comboLikeBlock ? ComboBlockH : 100);
         _comboPreview.SetBounds(0, 0, innerW, 56);
         _recordBtn.SetBounds(0, 66, 150, 30);
         _holdSeg.SetBounds(innerW - 170, 66, 170, 30);
-        _comboHint.SetBounds(0, 104, innerW, 34);
+        _comboHint.SetBounds(0, comboLikeBlock ? 104 : 66, innerW, 34);
 
         // Sequence / macro content: list, then the add buttons, then repeat
         _stepsPanel.SetBounds(EdPad, ContentY, innerW, stepsListH + StepsBlockExtra);
@@ -546,13 +597,26 @@ public sealed class MappingPage : PageBase
         _errorLabel.Visible = !string.IsNullOrEmpty(_error);
     }
 
-    /// <summary>Ctrl+Enter applies the draft from anywhere on this page.</summary>
+    /// <summary>Ctrl+Enter applies the draft. Ctrl+K, "/" and a click on the action field open the palette.</summary>
     protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
     {
-        if (keyData == (Keys.Control | Keys.Enter) && EditingProfile != null && _editor.Enabled)
+        if (EditingProfile != null && _editor.Enabled)
         {
-            ApplyDraft();
-            return true;
+            if (keyData == (Keys.Control | Keys.K))
+            {
+                OpenPalette();
+                return true;
+            }
+            if (keyData == (Keys)0xBF || keyData == Keys.Divide) // "/" and the keypad divide key
+            {
+                OpenPalette("/");
+                return true;
+            }
+            if (keyData == (Keys.Control | Keys.Enter))
+            {
+                ApplyDraft();
+                return true;
+            }
         }
         return base.ProcessCmdKey(ref msg, keyData);
     }
@@ -817,6 +881,25 @@ public sealed class MappingPage : PageBase
                 return L.F("profiles.mappedCount", action.Steps.Count) + (seq.Length > 0 ? ": " + seq : "");
             case ActionKind.Macro:
                 return L.F("mapping.macroSummary", action.Steps.Count, action.Repeat) + ": " + string.Join(" ", action.Steps.Take(3).Select(s => s.IsDelay ? s.DelayMs + "ms" : s.Keys)) + (action.Steps.Count > 3 ? " ..." : "");
+            default:
+                return FieldSummary(action);
+        }
+    }
+
+    /// <summary>Plain one-line text for the action field on non-shortcut actions.</summary>
+    private static string FieldSummary(ButtonAction action)
+    {
+        switch (action.Kind)
+        {
+            case ActionKind.None: return L.T("action.none");
+            case ActionKind.Disabled: return L.T("mapping.summaryDisabled");
+            case ActionKind.TypeText: return L.T("act.typetext.name") + ": " + action.Target;
+            case ActionKind.OpenProgram:
+                var prog = L.T("act.openprogram.name") + ": " + action.Target;
+                return action.Arguments.Length > 0 ? prog + " " + action.Arguments : prog;
+            case ActionKind.OpenFolder: return L.T("act.openfolder.name") + ": " + action.Target;
+            case ActionKind.OpenUrl: return L.T("act.openurl.name") + ": " + action.Target;
+            case ActionKind.LockPc: return L.T("act.lockpc.name");
             default: return "";
         }
     }
@@ -881,15 +964,39 @@ public sealed class MappingPage : PageBase
         }
     }
 
-    /// <summary>Paints the recorded shortcut as key chips.</summary>
+    /// <summary>The action field: shows the current action as key chips or plain text. Clicking opens the palette.</summary>
     private sealed class ComboPreview : Control
     {
         public string Shortcut = "";
+        public string Summary = "";
         public string Placeholder = "";
+        public event Action? Clicked;
+        private bool _hover;
+
         public ComboPreview()
         {
-            SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
+            SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw | ControlStyles.SupportsTransparentBackColor, true);
+            Cursor = Cursors.Hand;
+            AccessibleRole = AccessibleRole.PushButton;
         }
+
+        protected override void OnMouseEnter(EventArgs e) { base.OnMouseEnter(e); _hover = true; Invalidate(); }
+        protected override void OnMouseLeave(EventArgs e) { base.OnMouseLeave(e); _hover = false; Invalidate(); }
+        protected override void OnMouseDown(MouseEventArgs e)
+        {
+            base.OnMouseDown(e);
+            if (e.Button != MouseButtons.Left) return;
+            Focus();
+            Clicked?.Invoke();
+        }
+        protected override void OnKeyDown(KeyEventArgs e)
+        {
+            base.OnKeyDown(e);
+            if (e.KeyCode is Keys.Enter or Keys.Space) { e.Handled = true; Clicked?.Invoke(); }
+        }
+        protected override void OnGotFocus(EventArgs e) { base.OnGotFocus(e); Invalidate(); }
+        protected override void OnLostFocus(EventArgs e) { base.OnLostFocus(e); Invalidate(); }
+
         protected override void OnPaint(PaintEventArgs e)
         {
             var g = e.Graphics;
@@ -897,26 +1004,40 @@ public sealed class MappingPage : PageBase
             var pal = Theme.Current;
             var rect = new RectangleF(0.5f, 0.5f, Width - 1f, Height - 1f);
             Ui.FillRound(g, pal.Surface2, rect, Space.Radius);
-            Ui.StrokeRound(g, pal.Border, 1f, rect, Space.Radius);
-            if (string.IsNullOrWhiteSpace(Shortcut))
+            Ui.StrokeRound(g, _hover ? pal.Primary : pal.Border, _hover ? 1.5f : 1f, rect, Space.Radius);
+            if (Focused && Ui.KeyboardNav) Ui.FocusRing(g, new RectangleF(0, 0, Width, Height), Space.Radius);
+
+            // Small keycap reminder on the right: the palette opens with Ctrl+K.
+            var hintText = "Ctrl+K";
+            var hintW = Ui.KeyCapsWidth(hintText);
+            var rightX = Width - 12;
+            Ui.DrawKeyCapsRight(g, hintText, rightX, Height / 2 - 10 + 1, pal.Muted);
+            var contentW = Math.Max(40, Width - 28 - hintW - 10);
+
+            if (!string.IsNullOrWhiteSpace(Shortcut))
             {
-                Ui.Text(g, Placeholder, Ui.Small, pal.Muted, new Rectangle(14, 0, Width - 28, Height), TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding | TextFormatFlags.EndEllipsis);
+                var parts = Ui.SplitKeys(Shortcut);
+                var x = 14f;
+                foreach (var part in parts)
+                {
+                    var isMain = !KeyCatalog.TryParseModifier(part, out _);
+                    var font = Ui.Font(13, isMain ? FontStyle.Bold : FontStyle.Regular, mono: true);
+                    var w = Math.Max(30f, Ui.Measure(part, font).Width + 18f);
+                    if (x + w > 14 + contentW) break;
+                    var chip = new RectangleF(x, Height / 2f - 14, w, 28);
+                    Ui.FillRound(g, pal.Surface, chip, 4);
+                    Ui.StrokeRound(g, isMain ? Theme.Alpha(pal.Primary, 170) : pal.Border, 1f, chip, 4);
+                    Ui.Text(g, part, font, isMain ? pal.Primary : pal.Text, new Rectangle((int)chip.X, (int)chip.Y, (int)chip.Width, (int)chip.Height), TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
+                    x += w + 4;
+                }
                 return;
             }
-            var parts = Ui.SplitKeys(Shortcut);
-            var x = 14f;
-            foreach (var part in parts)
+            if (!string.IsNullOrWhiteSpace(Summary))
             {
-                var isMain = !KeyCatalog.TryParseModifier(part, out _);
-                var font = Ui.Font(13, isMain ? FontStyle.Bold : FontStyle.Regular, mono: true);
-                var w = Math.Max(30f, Ui.Measure(part, font).Width + 18f);
-                var chip = new RectangleF(x, Height / 2f - 14, w, 28);
-                Ui.FillRound(g, pal.Surface, chip, 4);
-                Ui.StrokeRound(g, isMain ? Theme.Alpha(pal.Primary, 170) : pal.Border, 1f, chip, 4);
-                Ui.Text(g, part, font, isMain ? pal.Primary : pal.Text, new Rectangle((int)chip.X, (int)chip.Y, (int)chip.Width, (int)chip.Height), TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
-                x += w + 4;
-                if (x > Width - 30) break;
+                Ui.Text(g, Summary, Ui.Body, pal.Text, new Rectangle(14, 0, (int)contentW, Height), TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding | TextFormatFlags.EndEllipsis);
+                return;
             }
+            Ui.Text(g, Placeholder, Ui.Small, pal.Muted, new Rectangle(14, 0, (int)contentW, Height), TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding | TextFormatFlags.EndEllipsis);
         }
     }
 
