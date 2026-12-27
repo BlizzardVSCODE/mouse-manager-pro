@@ -16,23 +16,29 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # App targets net8.0-windows10.0.22000.0.
+      # WinUI 3 app: net8.0-windows10.0.22000.0 with the Windows App SDK (self-contained).
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '8.0.x'
 
-      - run: dotnet restore
+      - run: dotnet restore src/MouseMaster.App/MouseMaster.App.csproj -p:Platform=x64 -r win-x64
 
       - name: Publish
-        run: dotnet publish src/MouseMaster.App/MouseMaster.App.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o publish
+        run: dotnet publish src/MouseMaster.App/MouseMaster.App.csproj -c Release -p:Platform=x64 -r win-x64 --self-contained true -o publish
 
       # AssemblyName is MouseManagerPro, so the output is MouseManagerPro.exe.
+      - name: Check output
+        shell: pwsh
+        run: |
+          if (-not (Test-Path publish/MouseManagerPro.exe)) { throw 'publish/MouseManagerPro.exe was not produced' }
+          Get-Item publish/MouseManagerPro.exe | Format-List Name, Length
+
       - name: Upload release asset
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || 'v1.0.0' }}
-          name: Mouse Manager Pro 1.0.0
+          tag_name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || 'v2.0.0' }}
+          name: Mouse Manager Pro 2.0.0
           draft: false
           body: |
-            Mouse Manager Pro 1.0.0 for Windows 11. Single file, no install.
+            Mouse Manager Pro 2.0.0 for Windows 11. Rebuilt on WinUI 3 (Windows App SDK) with Mica, Fluent controls and a NavigationView. Single file, no install.
           files: publish/MouseManagerPro.exe

@@ -166,3 +166,18 @@ These branches are based on `design-system` and stay unmerged so they can be rev
 - **#16 `accessibility`**: Contrast check, focus rings, tab order and screen reader labels.
 
 No feature was removed and no test was changed. Unit tests stay at 100/100 and the integration runner at 9/9.
+
+---
+
+## PR #20 — Mica UI: WinUI 3 overhaul (branch `feat/mica-ui` → `main`)
+
+**Summary**
+- Replaced the WinForms UI with WinUI 3 (Windows App SDK 1.7): Mica backdrop with acrylic fallback, standard title bar, NavigationView with Fluent icons, five pages, ContentDialog prompts and the Ctrl+K / "/" action palette.
+- Core engine, actions, profiles, config, localization and tests kept as they are.
+- Fixes: #11 flaky engine test, #13 Settings/About tall windows, #15 remaining middle dots. #12 integration runner green on the unlocked desktop.
+- Release workflow updated for the WinUI project; version 2.0.0; docs and site images updated.
+
+**Test plan**
+- [x] `dotnet test tests/MouseMaster.Tests/MouseMaster.Tests.csproj` → 127/127 pass, 20 runs in a row
+- [x] Integration runner → 9/9 pass (3 runs in a row, unlocked desktop)
+- [x] `dotnet publish ... -p:Platform=x64 -o publish` → `publish/MouseManagerPro.exe` (single file, self-contained)
