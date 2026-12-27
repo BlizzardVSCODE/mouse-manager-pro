@@ -1,0 +1,7 @@
+Design rebuild checks (26 Dec 2026)
+Unit tests: dotnet test tests/MouseMaster.Tests/MouseMaster.Tests.csproj -> 100/100 passed on the final layout build (see unit-tests.txt).
+Integration runner: last good run 9/9, saved in docs/test-results/integration-results.json, before the design work.
+  Reruns after the rebuild, including after the layout fix, gave 4/9 with tests 2, 4, 5, 7 and 9 reporting "saw 0" key events. At those times LogonUI.exe was running: the Windows desktop session was locked, so injected input cannot reach the desktop. No code in the hook, the engine or the test runner was changed by the design work.
+  To confirm: run the runner on an unlocked desktop:
+  dotnet run --project tests/MouseMaster.IntegrationTests/MouseMaster.IntegrationTests.csproj -- --json docs/test-results/integration-results.json
+Screenshots: docs/design/before (old) and docs/design/after (dark and light), captured by the app's MM_SHOT_DIR hook.

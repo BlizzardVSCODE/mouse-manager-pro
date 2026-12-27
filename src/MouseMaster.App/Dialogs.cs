@@ -163,28 +163,31 @@ public abstract class ThemedDialog : Form
     {
         if (OkBtn == null) return;
         var y = OkBtn.Top + (OkBtn.Height - 20) / 2;
-        var limit = (CancelBtn != null && CancelBtn.Visible ? CancelBtn.Left : OkBtn.Left) - 16;
+        var limit = (CancelBtn != null && CancelBtn.Visible ? CancelBtn.Left : OkBtn.Left) - KeyHintLayout.ButtonGap;
         var x = Margin;
-        var any = false;
+        var itemGap = 12;
 
-        if (CancelBtn != null && CancelBtn.Visible)
+        // Each hint is measured at its real caption width (English and German) and drawn fully inside
+        // the free space left of the buttons. A hint that does not fit is hidden instead of clipped.
+        void Hint(string shortcut, string caption)
         {
-            var w = Ui.KeyCapWidth("Esc");
-            if (x + w + 6 + 90 <= limit)
+            var chipWidths = Ui.SplitKeys(shortcut).Select(Ui.KeyCapWidth).ToArray();
+            var captionW = caption.Length > 0 ? Ui.Measure(caption, Ui.Caption).Width + 2 : 0;
+            var w = KeyHintLayout.TotalWidth(chipWidths, captionW);
+            var gap = x > Margin ? itemGap : 0;
+            if (!KeyHintLayout.FitsAt(x, gap, w, limit)) return;
+            x += gap;
+            Ui.DrawKeyCaps(g, shortcut, x, y, pal.Muted);
+            if (captionW > 0)
             {
-                x = Ui.KeyCap(g, "Esc", x, y, pal.Muted);
-                Ui.Text(g, L.T("common.cancel"), Ui.Caption, pal.Muted, new Rectangle(x, y, 84, 20), TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding | TextFormatFlags.EndEllipsis);
-                x += 84;
-                any = true;
+                var captionX = x + Ui.KeyCapsWidth(shortcut) + KeyHintLayout.CaptionGap;
+                Ui.Text(g, caption, Ui.Caption, pal.Muted, new Rectangle(captionX, y, captionW, 20), TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
             }
+            x += w;
         }
-        var okW = Ui.KeyCapWidth("Enter");
-        if (x + okW + 6 + 40 <= limit)
-        {
-            if (any) x += 8;
-            x = Ui.KeyCap(g, "Enter", x, y, pal.Muted);
-            Ui.Text(g, L.T("common.ok"), Ui.Caption, pal.Muted, new Rectangle(x, y, 60, 20), TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding | TextFormatFlags.EndEllipsis);
-        }
+
+        if (CancelBtn != null && CancelBtn.Visible) Hint("Esc", L.T("common.cancel"));
+        Hint("Enter", L.T("common.ok"));
     }
 
     protected override void OnPaint(PaintEventArgs e)

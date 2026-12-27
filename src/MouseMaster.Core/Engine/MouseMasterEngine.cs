@@ -42,6 +42,7 @@ public sealed class MouseMasterEngine : IMouseEventSink, IDisposable
     private const int HoldRepeatIntervalMs = 55;
 
     private readonly IInputSender _sender;
+    private readonly IActionLauncher _launcher;
     private readonly Func<Profile?> _profileProvider;
     private readonly Func<bool> _repeatWhileHeld;
     private readonly object _gate = new();
@@ -60,9 +61,10 @@ public sealed class MouseMasterEngine : IMouseEventSink, IDisposable
     public event Action<ButtonEventInfo>? ButtonEvent;
     public event Action<KeyActivityInfo>? KeyActivity;
 
-    public MouseMasterEngine(IInputSender sender, Func<Profile?> profileProvider, Func<bool>? repeatWhileHeld = null)
+    public MouseMasterEngine(IInputSender sender, Func<Profile?> profileProvider, Func<bool>? repeatWhileHeld = null, IActionLauncher? launcher = null)
     {
         _sender = sender ?? throw new ArgumentNullException(nameof(sender));
+        _launcher = launcher ?? new SystemActionLauncher();
         _profileProvider = profileProvider ?? (() => null);
         _repeatWhileHeld = repeatWhileHeld ?? (() => false);
     }
@@ -75,6 +77,7 @@ public sealed class MouseMasterEngine : IMouseEventSink, IDisposable
         KeyCombo? sendDown = null;
         KeyCombo? sendUp = null;
         KeyCombo? tapCombo = null;
+        ButtonAction? launch = null;
 
         lock (_gate)
         {
@@ -136,6 +139,22 @@ public sealed class MouseMasterEngine : IMouseEventSink, IDisposable
                         StartSteps(button, action, source);
                         events.Add(new ButtonEventInfo(button, true, source, true, action.Summarize(), action.Summarize(), now));
                         break;
+
+                    case ActionKind.TypeText:
+                    case ActionKind.OpenProgram:
+                    case ActionKind.OpenFolder:
+                    case ActionKind.OpenUrl:
+                    case ActionKind.LockPc:
+                        if (ActionValidator.Validate(action).Count > 0)
+                        {
+                            events.Add(new ButtonEventInfo(button, true, source, false, action.Summarize(), "", now, "invalid action"));
+                            break;
+                        }
+                        handled = true;
+                        _swallowed.Add(button);
+                        launch = action.Clone();
+                        events.Add(new ButtonEventInfo(button, true, source, true, action.Summarize(), action.Summarize(), now));
+                        break;
                 }
             }
             else
@@ -167,6 +186,7 @@ public sealed class MouseMasterEngine : IMouseEventSink, IDisposable
         if (sendDown is { } down) SafeSend(() => { _sender.KeyDown(down); RaiseKey(button, down.ToDisplayString(), "down", source); });
         if (sendUp is { } up) SafeSend(() => { _sender.KeyUp(up); RaiseKey(button, up.ToDisplayString(), "up", source); });
         if (tapCombo is { } tap) StartTap(button, tap, source);
+        if (launch is { } run) StartLaunch(button, run, source);
 
         foreach (var info in events) RaiseButton(info);
         return handled;
@@ -186,6 +206,25 @@ public sealed class MouseMasterEngine : IMouseEventSink, IDisposable
             {
                 _sender.Tap(combo);
                 RaiseKey(button, combo.ToDisplayString(), "tap", source);
+            });
+        });
+    }
+
+    private void StartLaunch(int button, ButtonAction action, MouseEventSource source)
+    {
+        Task.Run(() =>
+        {
+            SafeSend(() =>
+            {
+                switch (action.Kind)
+                {
+                    case ActionKind.TypeText: _launcher.TypeText(action.Target); break;
+                    case ActionKind.OpenProgram: _launcher.OpenProgram(action.Target, action.Arguments); break;
+                    case ActionKind.OpenFolder: _launcher.OpenFolder(action.Target); break;
+                    case ActionKind.OpenUrl: _launcher.OpenUrl(action.Target); break;
+                    case ActionKind.LockPc: _launcher.LockPc(); break;
+                }
+                RaiseKey(button, action.Summarize(), "action", source);
             });
         });
     }

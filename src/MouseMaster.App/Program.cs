@@ -11,7 +11,9 @@ internal static class Program
     private static void Main(string[] args)
     {
         using var mutex = new Mutex(true, MutexName, out var isNew);
-        if (!isNew)
+        // Screenshot runs must work even while the normal app is already open.
+        var shotMode = !string.IsNullOrEmpty(Environment.GetEnvironmentVariable("MM_SHOT_DIR"));
+        if (!isNew && !shotMode)
         {
             // A second start only asks the running instance to show its window.
             try
@@ -48,6 +50,7 @@ internal static class Program
             form.Shown += async (_, _) =>
             {
                 Directory.CreateDirectory(shotDir);
+                var prefix = string.IsNullOrEmpty(shotTheme) ? "" : shotTheme + "-";
                 foreach (var page in Enum.GetValues<PageId>())
                 {
                     form.Navigate(page, animate: false);
@@ -56,7 +59,22 @@ internal static class Program
                     Application.DoEvents();
                     using var bmp = new Bitmap(form.Width, form.Height);
                     form.DrawToBitmap(bmp, new Rectangle(0, 0, form.Width, form.Height));
-                    bmp.Save(Path.Combine(shotDir, (string.IsNullOrEmpty(shotTheme) ? "" : shotTheme + "-") + page.ToString().ToLowerInvariant() + ".png"));
+                    bmp.Save(Path.Combine(shotDir, prefix + page.ToString().ToLowerInvariant() + ".png"));
+                    if (page == PageId.Buttons)
+                    {
+                        var query = Environment.GetEnvironmentVariable("MM_SHOT_QUERY") ?? "";
+                        var pal = form.ShowPaletteForScreenshot(query);
+                        if (pal != null)
+                        {
+                            await Task.Delay(500);
+                            Application.DoEvents();
+                            using var pbmp = new Bitmap(pal.Width, pal.Height);
+                            pal.DrawToBitmap(pbmp, new Rectangle(0, 0, pal.Width, pal.Height));
+                            pbmp.Save(Path.Combine(shotDir, prefix + "palette.png"));
+                            pal.Close();
+                            Application.DoEvents();
+                        }
+                    }
                 }
                 Environment.Exit(0);
             };

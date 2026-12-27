@@ -24,3 +24,5 @@ temp/
 # OS
 Thumbs.db
 .DS_Store
+
+.shots-build/

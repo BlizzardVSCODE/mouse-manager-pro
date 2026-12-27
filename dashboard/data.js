@@ -1,12 +1,17 @@
 window.MM_DATA = {
     "project":  "Mouse Manager Pro",
     "tagline":  "Mouse button remapper for Windows 11",
-    "generatedAt":  "2026-12-26T21:11:06Z",
+    "generatedAt":  "2026-12-26T21:36:44Z",
     "repo":  {
-                 "branch":  "swarm",
+                 "branch":  "design/integration",
                  "defaultBranch":  "main",
                  "branches":  [
+                                  "accessibility",
+                                  "brand-and-icons",
+                                  "buttons-page",
+                                  "dashboard",
                                   "design-system",
+                                  "design/integration",
                                   "feature/app-ui",
                                   "feature/core-engine",
                                   "feature/docs-dashboard",
@@ -14,25 +19,29 @@ window.MM_DATA = {
                                   "feature/integration-tests",
                                   "feature/rename-and-win11",
                                   "main",
-                                  "swarm"
+                                  "profiles-page",
+                                  "readme-docs",
+                                  "settings-about",
+                                  "test-page",
+                                  "tray-and-dialogs"
                               ],
                  "remote":  "not pushed (no GitHub sign-in on this PC)",
                  "exePath":  "dist\\MouseManagerPro.exe",
-                 "exeBytes":  72572912,
+                 "exeBytes":  72537143,
                  "exeMB":  69.2,
-                 "csLines":  9164
+                 "csLines":  9344
              },
     "commits":  {
-                    "total":  39,
+                    "total":  69,
                     "byType":  {
-                                   "feat":  16,
-                                   "fix":  3,
+                                   "feat":  26,
+                                   "fix":  5,
                                    "test":  3,
-                                   "docs":  5,
-                                   "chore":  6,
+                                   "docs":  7,
+                                   "chore":  21,
                                    "refactor":  1,
                                    "merge":  5,
-                                   "other":  0
+                                   "other":  1
                                },
                     "activity":  [
                                      {
@@ -89,84 +98,84 @@ window.MM_DATA = {
                                      },
                                      {
                                          "date":  "2026-12-26",
-                                         "count":  39
+                                         "count":  69
                                      }
                                  ],
                     "recent":  [
                                    {
-                                       "hash":  "bbf44a9",
+                                       "hash":  "585817b",
                                        "date":  "2026-12-26",
-                                       "subject":  "feat(brand): draw the new app icon as an amber tile with a mouse and two side keys"
+                                       "subject":  "chore(design): integrate nit fixes and helper scripts"
                                    },
                                    {
-                                       "hash":  "1ac3f23",
+                                       "hash":  "aad034c",
                                        "date":  "2026-12-26",
-                                       "subject":  "feat(shell): rebuild sidebar and title strip, add Ctrl+1..5 page keys"
+                                       "subject":  "chore: one-click push and deploy helpers, START-HERE page, remove middle dots from summaries"
                                    },
                                    {
-                                       "hash":  "9a32d40",
+                                       "hash":  "6ffa439",
                                        "date":  "2026-12-26",
-                                       "subject":  "feat(controls): add hover, press and focus states, accessible names and denser sizes"
+                                       "subject":  "fix(test): size the Keys sent panel to its content"
                                    },
                                    {
-                                       "hash":  "a5d686b",
+                                       "hash":  "1819502",
                                        "date":  "2026-12-26",
-                                       "subject":  "feat(design): add Bench palette, type scale, keycap chips and brand mark"
+                                       "subject":  "fix(profiles): hide Use as default when the profile is already the default"
                                    },
                                    {
-                                       "hash":  "150d4fb",
+                                       "hash":  "9805cae",
                                        "date":  "2026-12-26",
-                                       "subject":  "chore(app): let a dev capture every page to PNG with MM_SHOT_DIR"
+                                       "subject":  "wip: nit fixes, helper scripts and beginner docs"
                                    },
                                    {
-                                       "hash":  "dc88561",
+                                       "hash":  "c5b5af8",
                                        "date":  "2026-12-26",
-                                       "subject":  "docs(design): add Bench design direction and screenshots of the old screens"
+                                       "subject":  "chore(dashboard): refresh data after layout fix"
                                    },
                                    {
-                                       "hash":  "9579d43",
+                                       "hash":  "174723f",
                                        "date":  "2026-12-26",
-                                       "subject":  "chore(dashboard): refresh data after PR #6 merge"
+                                       "subject":  "docs(design): add final critic scores, refreshed screenshots and dashboard deploy steps"
                                    },
                                    {
-                                       "hash":  "03e7331",
+                                       "hash":  "f23380b",
                                        "date":  "2026-12-26",
-                                       "subject":  "Merge PR #6: rename to Mouse Manager Pro, Windows 11 only, quickstart and rebuild"
+                                       "subject":  "chore(design): integrate layout fixes for buttons and profiles"
                                    },
                                    {
-                                       "hash":  "2b5e89e",
+                                       "hash":  "88909d1",
                                        "date":  "2026-12-26",
-                                       "subject":  "docs: rename to Mouse Manager Pro, Windows 11 only, push steps and saved test results"
+                                       "subject":  "feat(profiles): content-sized detail panel with sticky footer, capped wide layout and empty state"
                                    },
                                    {
-                                       "hash":  "1f8523b",
+                                       "hash":  "e73e0ff",
                                        "date":  "2026-12-26",
-                                       "subject":  "docs: add QUICKSTART.md with three steps (launch, pick a button, press Save)"
+                                       "subject":  "feat(buttons): size the editor panel to its content, pin Reset and Apply, add empty state and wide-screen cap"
                                    },
                                    {
-                                       "hash":  "1e7f647",
+                                       "hash":  "18b5512",
                                        "date":  "2026-12-26",
-                                       "subject":  "feat(build): name the exe MouseManagerPro and target Windows 11 only"
+                                       "subject":  "chore: keep the temporary screenshot build folder out of git"
                                    },
                                    {
-                                       "hash":  "2d45a54",
+                                       "hash":  "fe1cfad",
                                        "date":  "2026-12-26",
-                                       "subject":  "refactor(app): rename visible product to Mouse Manager Pro and say Windows 11 in the UI"
+                                       "subject":  "chore(design): refresh dashboard data and record the design test check"
                                    },
                                    {
-                                       "hash":  "b156cd8",
+                                       "hash":  "9db0baa",
                                        "date":  "2026-12-26",
-                                       "subject":  "fix(dashboard): inline data into index.html for single-file preview and update test count"
+                                       "subject":  "chore(design): integrate brand-and-icons"
                                    },
                                    {
-                                       "hash":  "42594e3",
+                                       "hash":  "d2287e7",
                                        "date":  "2026-12-26",
-                                       "subject":  "chore(dashboard): refresh data after docs merge and loop logs"
+                                       "subject":  "chore(design): integrate dashboard"
                                    },
                                    {
-                                       "hash":  "e708e76",
+                                       "hash":  "fa01816",
                                        "date":  "2026-12-26",
-                                       "subject":  "Merge PR #5: docs, README, SVG stats, loop logs and dashboard"
+                                       "subject":  "chore(design): integrate accessibility"
                                    }
                                ]
                 },
