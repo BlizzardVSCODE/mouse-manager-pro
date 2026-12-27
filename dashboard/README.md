@@ -10,4 +10,4 @@ Deploy to Vercel (one command, from the repository root; log in once with `verce
 
     npx vercel deploy dashboard --prod
 
-The dashboard was NOT deployed in this round.
+The dashboard is live at https://mouse-manager-pro-dashboard.vercel.app (Vercel project `mouse-manager-pro-dashboard`, deployed on 2026-12-27).

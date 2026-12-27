@@ -23,7 +23,7 @@
   <a href="#build-from-source">Build</a> —
   <a href="#test-status">Test status</a> —
   <a href="#documentation">Docs</a> —
-  <a href="dashboard/">Dashboard</a>
+  <a href="https://mouse-manager-pro-dashboard.vercel.app">Dashboard</a>
 </p>
 
 ---
@@ -256,7 +256,7 @@ Mouse Manager Pro/
 - [docs/github/PUSH.md](docs/github/PUSH.md): steps to push and open issues and PRs
 - [docs/loops/README.md](docs/loops/README.md): Ralph loop and Gauntlet loop, with logs in `docs/loops/ralph-log.md` and `docs/loops/gauntlet-log.md`
 - [docs/test-results/integration-results.json](docs/test-results/integration-results.json): machine-readable integration run
-- [dashboard/](dashboard/): project dashboard with commits, features, tests and loop rounds
+- [Dashboard](https://mouse-manager-pro-dashboard.vercel.app): live project dashboard with commits, features, tests and loop rounds. Source in [dashboard/](dashboard/).
 
 ## Skills used
 
