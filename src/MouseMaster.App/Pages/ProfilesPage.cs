@@ -503,7 +503,7 @@ public sealed class ProfilesPage : PageBase
                 var r = rects[i];
                 var hover = i == _hoverApp;
                 Ui.FillRound(g, hover ? pal.Hover : pal.Surface2, r, Space.Radius);
-                Ui.StrokeRound(g, hover ? Theme.Alpha(pal.Danger, 140) : pal.Border, 1f, r, Space.Radius);
+                Ui.StrokeRound(g, hover ? pal.Danger : pal.StrongBorder, 1f, r, Space.Radius);
                 Ui.Text(g, profile.Apps[i], Ui.Mono, pal.Text, new Rectangle((int)r.X + 10, (int)r.Y, (int)r.Width - 40, (int)r.Height), TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding | TextFormatFlags.EndEllipsis);
                 IconPainter.Draw(g, IconKind.Close, new RectangleF(r.Right - 24, r.Y + (r.Height - 12) / 2f, 12, 12), hover ? pal.Danger : pal.Muted, 1.5f);
             }
@@ -539,7 +539,7 @@ public sealed class ProfilesPage : PageBase
         }
         else if (hover)
         {
-            Ui.FillRound(g, Theme.Alpha(pal.Surface2, 140), new RectangleF(rect.X + 4, rect.Y + 4, rect.Width - 8, rect.Height - 8), Space.Radius);
+            Ui.FillRound(g, pal.Hover, new RectangleF(rect.X + 4, rect.Y + 4, rect.Width - 8, rect.Height - 8), Space.Radius);
         }
         if (!last)
         {
