@@ -469,7 +469,16 @@ public sealed class PaletteDialog
         var icon = new Border
         {
             Width = 32, Height = 32, CornerRadius = new CornerRadius(6), Background = Ui.Subtle,
-            Child = Ui.Icon(action.IsCustom ? "\uE765" : action.NeedsInput ? "\uE70F" : "\uE8FD", 15, Ui.Text2),
+            Child = Ui.Icon(action.IsCustom ? "\uE765" : action.GroupKey switch
+            {
+                "palette.group.common" => "\uE8C8",
+                "palette.group.media" => "\uE8D6",
+                "palette.group.browser" => "\uE774",
+                "palette.group.keys" => "\uE765",
+                "palette.group.system" => "\uE756",
+                "palette.group.recent" => "\uE81C",
+                _ => "\uE8FD",
+            }, 15, Ui.Text2),
         };
         Grid.SetColumn(icon, 0);
         grid.Children.Add(icon);

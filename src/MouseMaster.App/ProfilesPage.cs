@@ -44,7 +44,16 @@ public sealed class ProfilesPage : PageBase
             BuildDetail();
         };
         _list.MinHeight = 240;
+        _list.MaxHeight = 560;
         left.Children.Add(_list);
+        var importBtn = Ui.StdButton(L.T("profiles.import"), "\uE8B5");
+        importBtn.Click += async (_, _) => await ImportAsync();
+        var exportAllBtn = Ui.StdButton(L.T("profiles.exportAll"), "\uE74E");
+        exportAllBtn.Click += async (_, _) => await ExportAsync(null);
+        var io = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Margin = new Thickness(0, 4, 0, 0) };
+        io.Children.Add(importBtn);
+        io.Children.Add(exportAllBtn);
+        left.Children.Add(io);
         leftCard.Child = left;
         Grid.SetColumn(leftCard, 0);
         layout.Children.Add(leftCard);
@@ -57,21 +66,7 @@ public sealed class ProfilesPage : PageBase
         Grid.SetColumn(rightCard, 1);
         layout.Children.Add(rightCard);
 
-        // Shared controls.
-
-        var importBtn = Ui.StdButton(L.T("profiles.import"), "\uE8B5");
-        importBtn.Click += async (_, _) => await ImportAsync();
-        var exportAllBtn = Ui.StdButton(L.T("profiles.exportAll"), "\uE74E");
-        exportAllBtn.Click += async (_, _) => await ExportAsync(null);
-        var io = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
-        io.Children.Add(importBtn);
-        io.Children.Add(exportAllBtn);
-
-        var bottom = new StackPanel { Spacing = 12, Margin = new Thickness(0, 8, 0, 0) };
-        bottom.Children.Add(new Border { Height = 1, Background = Ui.Divider });
-        bottom.Children.Add(io);
-        Body.Children.Add(layout);
-        Body.Children.Add(bottom);
+                Body.Children.Add(layout);
     }
 
     private static Button IconBtn(string glyph, string tip, Action click)
@@ -101,7 +96,7 @@ public sealed class ProfilesPage : PageBase
             var titleRow = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
             titleRow.Children.Add(new TextBlock { Text = p.Name, FontSize = 14, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold, Foreground = Ui.Text, TextTrimming = TextTrimming.CharacterEllipsis, MaxWidth = 180 });
             if (effective != null && effective.Id == p.Id) titleRow.Children.Add(Ui.Chip(L.T("profiles.current"), Ui.AccentSoft, Ui.AccentBrush, Ui.Text));
-            if (p.Id == C.Config.ActiveProfileId) titleRow.Children.Add(Ui.Chip(L.T("profiles.isDefault"), Ui.Subtle, Ui.ControlBorder, Ui.Text2));
+            else if (p.Id == C.Config.ActiveProfileId) titleRow.Children.Add(Ui.Chip(L.T("profiles.isDefault"), Ui.Subtle, Ui.ControlBorder, Ui.Text2));
             row.Children.Add(titleRow);
             var subs = p.MappedCount == 0 ? L.F("profiles.mappedCount", 0) : L.F("profiles.mappedCount", p.MappedCount) + (p.Apps.Count > 0 ? ", " + string.Join(", ", p.Apps) : "");
             row.Children.Add(new TextBlock { Text = subs, FontSize = 12, Foreground = Ui.Text2, TextTrimming = TextTrimming.CharacterEllipsis });

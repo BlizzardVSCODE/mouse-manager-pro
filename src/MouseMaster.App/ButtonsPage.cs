@@ -66,6 +66,10 @@ public sealed class ButtonsPage : PageBase
         var listHeader = new StackPanel { Padding = new Thickness(10, 8, 10, 6) };
         listHeader.Children.Add(TextBlock(L.T("mapping.listTitle")));
         _list.Background = new SolidColorBrush(Microsoft.UI.Colors.Transparent);
+        _list.Padding = new Thickness(0, 0, 0, 12);
+        _list.MinHeight = 320;
+        _list.MaxHeight = 390;
+        ScrollViewer.SetVerticalScrollBarVisibility(_list, ScrollBarVisibility.Auto);
         _list.SelectionChanged += (_, _) =>
         {
             if (_updating || _list.SelectedItem is not ListViewItem item || item.Tag is not int button) return;
@@ -86,6 +90,7 @@ public sealed class ButtonsPage : PageBase
         _editorRoot.Padding = new Thickness(20);
         _editorRoot.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         _editorRoot.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
+        _editorRoot.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
 
         var head = new Grid { ColumnSpacing = 8, Margin = new Thickness(0, 0, 0, 14) };
         head.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
@@ -207,16 +212,20 @@ public sealed class ButtonsPage : PageBase
         _applyButton.Click += (_, _) => Apply();
         Grid.SetColumn(_applyButton, 2);
         footer.Children.Add(_applyButton);
-        content.Children.Add(footer);
+        var footerArea = new StackPanel { Spacing = 6, Margin = new Thickness(0, 10, 0, 0) };
+        footerArea.Children.Add(footer);
 
         var hintRow = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Spacing = 6, Margin = new Thickness(0, 2, 0, 0) };
         hintRow.Children.Add(Ui.KeyCaps("Ctrl+Enter"));
         hintRow.Children.Add(Ui.Caption(L.T("mapping.apply")));
-        content.Children.Add(hintRow);
+        footerArea.Children.Add(hintRow);
 
         scroll.Content = content;
+        scroll.Padding = new Thickness(0, 0, 8, 0);
         Grid.SetRow(scroll, 1);
         _editorRoot.Children.Add(scroll);
+        Grid.SetRow(footerArea, 2);
+        _editorRoot.Children.Add(footerArea);
         editorCard.Child = _editorRoot;
         Grid.SetColumn(editorCard, 1);
         layout.Children.Add(editorCard);

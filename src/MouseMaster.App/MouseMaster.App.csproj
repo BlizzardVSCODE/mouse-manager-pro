@@ -31,7 +31,7 @@
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
     <DefaultLanguage>en-US</DefaultLanguage>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
-    <ApplicationIcon>assets\mousemaster.ico</ApplicationIcon>
+    <ApplicationIcon>Assets\mousemaster.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <DefineConstants>$(DefineConstants);DISABLE_XAML_GENERATED_MAIN</DefineConstants>
 
@@ -44,7 +44,5 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\MouseMaster.Core\MouseMaster.Core.csproj" />
-    <Content Include="assets\mousemaster.ico" CopyToOutputDirectory="PreserveNewest" Link="Assets\mousemaster.ico" />
-    <Content Include="assets\appicon.png" CopyToOutputDirectory="PreserveNewest" Link="Assets\appicon.png" />
   </ItemGroup>
 </Project>

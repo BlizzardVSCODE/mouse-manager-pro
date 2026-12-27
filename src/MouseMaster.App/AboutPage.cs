@@ -18,18 +18,18 @@ public sealed class AboutPage : PageBase
         Body.MaxWidth = 900;
         Body.HorizontalAlignment = HorizontalAlignment.Stretch;
 
-        var card = Ui.CardBorder(28);
-        var root = new StackPanel { Spacing = 18 };
+        var card = Ui.CardBorder(20);
+        var root = new StackPanel { Spacing = 10 };
 
         // Brand block.
-        var brand = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 16 };
+        var brand = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 14 };
         var iconFile = Path.Combine(AppContext.BaseDirectory, "Assets", "appicon.png");
         FrameworkElement mark;
-        if (File.Exists(iconFile)) mark = new Image { Source = new BitmapImage(new Uri(iconFile)), Width = 56, Height = 56, VerticalAlignment = VerticalAlignment.Center };
-        else mark = new Border { Width = 56, Height = 56, CornerRadius = new CornerRadius(12), Background = Ui.AccentBrush, Child = Ui.Icon("\uE962", 26, Ui.AccentTextBrush) };
+        if (File.Exists(iconFile)) mark = new Image { Source = new BitmapImage(new Uri(iconFile)), Width = 48, Height = 48, VerticalAlignment = VerticalAlignment.Center };
+        else mark = new Border { Width = 48, Height = 48, CornerRadius = new CornerRadius(10), Background = Ui.AccentBrush, Child = Ui.Icon("\uE962", 24, Ui.AccentTextBrush) };
         brand.Children.Add(mark);
         var brandText = new StackPanel { Spacing = 2, VerticalAlignment = VerticalAlignment.Center };
-        brandText.Children.Add(Ui.TextBlock(L.T("app.name"), 24, true));
+        brandText.Children.Add(Ui.TextBlock(L.T("app.name"), 22, true));
         brandText.Children.Add(Ui.Caption(L.T("about.tagline")));
         var version = "v" + (typeof(AboutPage).Assembly.GetName().Version?.ToString(3) ?? "2.0.0");
         var versionRow = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, Margin = new Thickness(0, 4, 0, 0) };
@@ -40,12 +40,12 @@ public sealed class AboutPage : PageBase
         root.Children.Add(brand);
 
         root.Children.Add(new Border { Height = 1, Background = Ui.Divider });
-        root.Children.Add(new TextBlock { Text = L.T("about.description"), FontSize = 14, Foreground = Ui.Text2, TextWrapping = TextWrapping.Wrap, MaxWidth = 720, HorizontalAlignment = HorizontalAlignment.Left, LineHeight = 21 });
+        root.Children.Add(new TextBlock { Text = L.T("about.description"), FontSize = 13, Foreground = Ui.Text2, TextWrapping = TextWrapping.Wrap, MaxWidth = 720, HorizontalAlignment = HorizontalAlignment.Left, LineHeight = 19 });
 
         // Features: two columns.
-        var features = new StackPanel { Spacing = 10 };
+        var features = new StackPanel { Spacing = 6 };
         features.Children.Add(new TextBlock { Text = L.T("about.features"), FontSize = 14, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold, Foreground = Ui.Text });
-        var grid = new Grid { ColumnSpacing = 28, RowSpacing = 10 };
+        var grid = new Grid { ColumnSpacing = 28, RowSpacing = 6 };
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         var items = new[] { "about.f1", "about.f2", "about.f3", "about.f4", "about.f5", "about.f6", "about.f7", "about.f8" };
@@ -69,7 +69,6 @@ public sealed class AboutPage : PageBase
         // Facts.
         root.Children.Add(new Border { Height = 1, Background = Ui.Divider });
         var facts = new StackPanel { Spacing = 0 };
-        facts.Children.Add(FactRow(L.T("about.version"), version, mono: true));
         facts.Children.Add(FactRow(L.T("about.engine"), L.T("about.engineValue"), mono: true));
         facts.Children.Add(FactRow(L.T("about.platform"), L.T("about.platformValue"), mono: false));
         facts.Children.Add(FactRow(L.T("about.license"), L.T("about.licenseValue"), mono: false));
@@ -94,7 +93,7 @@ public sealed class AboutPage : PageBase
 
     private static Grid FactRow(string label, string value, bool mono)
     {
-        var g = new Grid { ColumnSpacing = 16, Padding = new Thickness(0, 9, 0, 9) };
+        var g = new Grid { ColumnSpacing = 16, Padding = new Thickness(0, 6, 0, 6) };
         g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(140) });
         g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         g.Children.Add(new TextBlock { Text = label, FontSize = 13, Foreground = Ui.Text2, VerticalAlignment = VerticalAlignment.Center });

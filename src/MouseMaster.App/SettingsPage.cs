@@ -43,12 +43,13 @@ public sealed class SettingsPage : PageBase
         _notifySwitch.Toggled += (_, _) => { if (!_updating && _notifySwitch.IsOn != C.Config.ShowNotifications) C.SetNotifications(_notifySwitch.IsOn); };
         _repeatSwitch.Toggled += (_, _) => { if (!_updating && _repeatSwitch.IsOn != C.Config.RepeatWhileHeld) C.SetRepeatWhileHeld(_repeatSwitch.IsOn); };
 
+        Body.Spacing = 8;
         Body.Children.Add(new TextBlock { Text = L.T("settings.appearance"), FontSize = 15, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold, Foreground = Ui.Text, Margin = new Thickness(2, 0, 0, 0) });
         Body.Children.Add(Group(
             Row(L.T("settings.theme"), null, _themeBox),
             Row(L.T("settings.language"), null, _langBox)));
 
-        Body.Children.Add(new TextBlock { Text = L.T("settings.behavior"), FontSize = 15, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold, Foreground = Ui.Text, Margin = new Thickness(2, 8, 0, 0) });
+        Body.Children.Add(new TextBlock { Text = L.T("settings.behavior"), FontSize = 15, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold, Foreground = Ui.Text, Margin = new Thickness(2, 6, 0, 0) });
         var hotkeyRow = BuildHotkeyRow();
         Body.Children.Add(Group(
             Row(L.T("settings.startWithWindows"), L.T("settings.startWithWindowsHint"), _startSwitch),
@@ -56,7 +57,7 @@ public sealed class SettingsPage : PageBase
             Row(L.T("settings.repeat"), L.T("settings.repeatHint"), _repeatSwitch),
             hotkeyRow));
 
-        Body.Children.Add(new TextBlock { Text = L.T("settings.data"), FontSize = 15, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold, Foreground = Ui.Text, Margin = new Thickness(2, 8, 0, 0) });
+        Body.Children.Add(new TextBlock { Text = L.T("settings.data"), FontSize = 15, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold, Foreground = Ui.Text, Margin = new Thickness(2, 6, 0, 0) });
         var openFolder = Ui.StdButton(L.T("settings.openFolder"), "\uE8B7");
         openFolder.Click += (_, _) =>
         {
@@ -76,7 +77,7 @@ public sealed class SettingsPage : PageBase
             await Dialogs.InfoAsync(XamlRoot, L.T("settings.resetTitle"), L.T("settings.resetDone"));
             Reload();
         };
-        var dataRow = new Grid { ColumnSpacing = 12, Padding = new Thickness(16, 12, 16, 12) };
+        var dataRow = new Grid { ColumnSpacing = 12, Padding = new Thickness(16, 10, 16, 10) };
         dataRow.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         dataRow.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         var pathPanel = new StackPanel { Spacing = 2 };
@@ -109,10 +110,10 @@ public sealed class SettingsPage : PageBase
 
     private static Grid Row(string title, string? subtitle, FrameworkElement control)
     {
-        var g = new Grid { ColumnSpacing = 16, Padding = new Thickness(16, 12, 16, 12) };
+        var g = new Grid { ColumnSpacing = 16, Padding = new Thickness(16, 9, 16, 9) };
         g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         g.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-        var texts = new StackPanel { Spacing = 2, VerticalAlignment = VerticalAlignment.Center };
+        var texts = new StackPanel { Spacing = 1, VerticalAlignment = VerticalAlignment.Center };
         texts.Children.Add(new TextBlock { Text = title, FontSize = 14, Foreground = Ui.Text, TextWrapping = TextWrapping.Wrap });
         if (!string.IsNullOrEmpty(subtitle)) texts.Children.Add(Ui.Caption(subtitle));
         g.Children.Add(texts);
@@ -124,10 +125,10 @@ public sealed class SettingsPage : PageBase
 
     private FrameworkElement BuildHotkeyRow()
     {
-        var g = new Grid { ColumnSpacing = 12, Padding = new Thickness(16, 12, 16, 12) };
+        var g = new Grid { ColumnSpacing = 12, Padding = new Thickness(16, 9, 16, 9) };
         g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         g.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-        var texts = new StackPanel { Spacing = 2, VerticalAlignment = VerticalAlignment.Center };
+        var texts = new StackPanel { Spacing = 1, VerticalAlignment = VerticalAlignment.Center };
         texts.Children.Add(new TextBlock { Text = L.T("settings.hotkey"), FontSize = 14, Foreground = Ui.Text });
         var hotkeyCaps = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Margin = new Thickness(0, 4, 0, 0) };
         hotkeyCaps.Children.Add(_hotkeyCaps);

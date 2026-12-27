@@ -29,14 +29,14 @@ public static class Ui
     public static Brush Text => IsDark ? B("#FFFFFF") : B("#E4000000");
     public static Brush Text2 => IsDark ? B("#C5FFFFFF") : B("#9E000000");
     public static Brush Text3 => IsDark ? B("#87FFFFFF") : B("#72000000");
-    public static Brush Card => IsDark ? B("#14FFFFFF") : B("#CCFFFFFF");
-    public static Brush CardStroke => IsDark ? B("#14FFFFFF") : B("#0F000000");
+    public static Brush Card => IsDark ? B("#14FFFFFF") : B("#E6FFFFFF");
+    public static Brush CardStroke => IsDark ? B("#17FFFFFF") : B("#1A000000");
     public static Brush Layer => IsDark ? B("#0FFFFFFF") : B("#80FFFFFF");
     public static Brush Subtle => IsDark ? B("#0FFFFFFF") : B("#0A000000");
     public static Brush SubtleStrong => IsDark ? B("#17FFFFFF") : B("#12000000");
     public static Brush Control => IsDark ? B("#14FFFFFF") : B("#B3FFFFFF");
     public static Brush ControlBorder => IsDark ? B("#1FFFFFFF") : B("#14000000");
-    public static Brush Divider => IsDark ? B("#14FFFFFF") : B("#0F000000");
+    public static Brush Divider => IsDark ? B("#17FFFFFF") : B("#14000000");
     public static Brush AccentBrush => B(Accent);
     public static Brush AccentSoft => IsDark ? B("#33" + Hex(Accent)) : B("#1F" + Hex(Accent));
     public static Brush Success => IsDark ? B("#6CCB5F") : B("#0F7B0F");

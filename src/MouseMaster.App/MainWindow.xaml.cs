@@ -312,6 +312,8 @@ public sealed partial class MainWindow : Window
         PageHost.Children.Add(page);
         page.Reload();
         if (save) SaveLastPage(id);
+        // Move keyboard focus off the navigation item, so no heavy focus box sits on the pane toggle at rest.
+        _ = DispatcherQueue.TryEnqueue(() => { try { PageHost.Focus(FocusState.Programmatic); } catch { } });
     }
 
     private void StepPage(int delta)
@@ -489,7 +491,7 @@ public sealed partial class MainWindow : Window
                     if (dialog != null)
                     {
                         await Task.Delay(700);
-                        CaptureWindow(Path.Combine(shotDir, prefix + "palette.png"));
+                                CaptureWindow(Path.Combine(shotDir, prefix + "palette.png"));
                         dialog.Hide();
                         await Task.Delay(200);
                     }
@@ -506,6 +508,17 @@ public sealed partial class MainWindow : Window
         }
     }
 
+    private static bool IsMostlyBlack(System.Drawing.Bitmap bmp)
+    {
+        var w = bmp.Width; var h = bmp.Height;
+        for (var i = 0; i < 9; i++)
+        {
+            var px = bmp.GetPixel(w * (1 + i % 3) / 4, h * (1 + i / 3) / 4);
+            if (px.R + px.G + px.B > 30) return false;
+        }
+        return true;
+    }
+
     private void CaptureWindow(string path)
     {
         try
@@ -515,12 +528,21 @@ public sealed partial class MainWindow : Window
             DwmGetWindowAttribute(hwnd, 9 /* DWMWA_EXTENDED_FRAME_BOUNDS */, out rect, Marshal.SizeOf<RECT>());
             var x = rect.Left; var y = rect.Top;
             var w = Math.Max(1, rect.Right - rect.Left); var h = Math.Max(1, rect.Bottom - rect.Top);
-            using var bmp = new System.Drawing.Bitmap(w, h);
-            using (var g = System.Drawing.Graphics.FromImage(bmp))
+            // PrintWindow renders the window itself off-screen, so other windows cannot cover the shot and
+            // nothing has to be brought to the front or touched on the desktop.
+            for (var attempt = 0; attempt < 8; attempt++)
             {
-                g.CopyFromScreen(x, y, 0, 0, new System.Drawing.Size(w, h), System.Drawing.CopyPixelOperation.SourceCopy);
+                using var bmp = new System.Drawing.Bitmap(w, h);
+                using (var g = System.Drawing.Graphics.FromImage(bmp))
+                {
+                    var hdc = g.GetHdc();
+                    PrintWindow(hwnd, hdc, 2 /* PW_RENDERFULLCONTENT */);
+                    g.ReleaseHdc(hdc);
+                }
+                if (IsMostlyBlack(bmp)) { Thread.Sleep(350); continue; }
+                bmp.Save(path, System.Drawing.Imaging.ImageFormat.Png);
+                return;
             }
-            bmp.Save(path, System.Drawing.Imaging.ImageFormat.Png);
         }
         catch (Exception ex)
         {
@@ -541,4 +563,7 @@ public sealed partial class MainWindow : Window
 
     [DllImport("user32.dll")]
     private static extern bool SetForegroundWindow(IntPtr hWnd);
+
+    [DllImport("user32.dll")]
+    private static extern bool PrintWindow(IntPtr hwnd, IntPtr hdcBlt, uint nFlags);
 }
