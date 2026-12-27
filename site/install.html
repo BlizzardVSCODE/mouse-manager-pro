@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#EFEDE8">
+<title>Install — Mouse Manager Pro</title>
+<meta name="description" content="How to install Mouse Manager Pro on Windows 11 in five steps, with notes on each screen, uninstalling, the config file and common fixes.">
+<meta property="og:title" content="Install — Mouse Manager Pro">
+<meta property="og:description" content="Five steps, about two minutes. No coding, no admin rights.">
+<meta property="og:url" content="https://mouse-manager-pro-dashboard.vercel.app/install">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7.7' fill='%2390542B'/%3E%3Crect x='13.4' y='5.1' width='10.9' height='21.8' rx='5.4' fill='%23FAF8F3'/%3E%3Crect x='18.1' y='8.2' width='1.6' height='5.2' rx='0.8' fill='%2390542B'/%3E%3Crect x='7' y='8.6' width='4.2' height='3.7' rx='1.4' fill='%23FAF8F3'/%3E%3Crect x='7' y='16' width='4.2' height='3.7' rx='1.4' fill='%23FAF8F3'/%3E%3C/svg%3E">
+<script>try{var t=localStorage.getItem("mmp-site-theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t);}catch(e){}</script>
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="index.html" aria-label="Mouse Manager Pro, home">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7.7" fill="var(--primary)"/><rect x="13.4" y="5.1" width="10.9" height="21.8" rx="5.4" fill="var(--on-primary)"/><rect x="18.1" y="8.2" width="1.6" height="5.2" rx="0.8" fill="var(--primary)"/><rect x="7" y="8.6" width="4.2" height="3.7" rx="1.4" fill="var(--on-primary)"/><rect x="7" y="16" width="4.2" height="3.7" rx="1.4" fill="var(--on-primary)"/></svg>
+      <span>Mouse Manager Pro</span>
+    </a>
+    <nav class="site-nav" aria-label="Main">
+      <a href="index.html#screens">Screens</a>
+      <a href="index.html#features">Features</a>
+      <a href="install.html" aria-current="page">Install</a>
+      <a href="https://github.com/BlizzardVSCODE/mouse-manager-pro">GitHub</a>
+    </nav>
+    <div class="theme-switch" role="group" aria-label="Colour theme">
+      <button type="button" data-theme-set="light" aria-pressed="true">Light</button>
+      <button type="button" data-theme-set="dark" aria-pressed="false">Dark</button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+
+  <section class="page-hero" aria-labelledby="install-title">
+    <div class="wrap">
+      <h1 id="install-title">Install on <span class="nowrap">Windows 11.</span></h1>
+      <p class="lede">Five steps, about two minutes. It is one file, not an installer. No coding, no admin rights, no extra downloads.</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="https://github.com/BlizzardVSCODE/mouse-manager-pro/releases">Download for Windows</a>
+        <a class="btn btn-secondary" href="index.html">Back to the overview</a>
+      </div>
+      <p class="hero-foot">Windows 11, 64-bit. The file is about 69 MB.</p>
+    </div>
+  </section>
+
+  <div class="wrap doc">
+    <div class="doc-main">
+
+      <!-- Steps -->
+      <section id="steps" aria-labelledby="steps-title">
+        <h2 id="steps-title" tabindex="-1">Five steps</h2>
+
+        <ol class="steps">
+          <li class="step">
+            <div>
+              <h3>Download the file</h3>
+              <p>Click Download for Windows and save <code>Mouse Manager Pro.exe</code> to your Downloads folder. The file is about 69 MB. It works on Windows 11, 64-bit, and needs nothing else.</p>
+            </div>
+          </li>
+
+          <li class="step">
+            <div>
+              <h3>Open the downloaded file</h3>
+              <p>Double-click <code>Mouse Manager Pro.exe</code>. The app opens on the Buttons page. It is on by default, and closing the window keeps it running in the tray.</p>
+
+              <div class="callout">
+                <p class="callout-title">If Windows shows a blue box that says “Windows protected your PC”</p>
+                <p>Click <strong>More info</strong>, then <strong>Run anyway</strong>. The app starts as normal.</p>
+                <p class="small">Why does this happen? The app has no paid code-signing certificate yet, so Windows does not recognise the publisher. That certificate costs money every year. The source code is <a href="https://github.com/BlizzardVSCODE/mouse-manager-pro">public on GitHub</a> if you want to check it first.</p>
+              </div>
+            </div>
+          </li>
+
+          <li class="step">
+            <div>
+              <h3>Pick a side button and choose an action</h3>
+              <p>In the left list, pick a mouse button. Start with <strong>Back button (X1)</strong> or <strong>Forward button (X2)</strong>. On the right, choose <strong>Shortcut</strong>, click <strong>Record shortcut</strong> and press the keys you want, for example <strong>Ctrl+Shift+T</strong>. Pick <strong>Hold while pressed</strong> or <strong>Tap once</strong>, then click <strong>Apply</strong>.</p>
+              <p class="small">Sequence types keys one after another, with pauses. Macro can repeat and can be recorded from your keyboard. Disable makes the button do nothing. Pass through keeps the normal Windows function.</p>
+            </div>
+          </li>
+
+          <li class="step">
+            <div>
+              <h3>Test it</h3>
+              <p>Open <strong>Test</strong> and press the button. You will see the button name, the result (Swallowed or Passed through) and the keys sent. On a fresh install, Back (X1) sends PageUp and Forward (X2) sends PageDown until you change them.</p>
+              <figure class="step-figure frame">
+                <div class="mat theme-img">
+                  <img class="only-light" src="img/light-test.png" width="1220" height="800" loading="lazy" alt="The Test page in the light theme, ready and waiting for a mouse button press.">
+                  <img class="only-dark" src="img/dark-test.png" width="1220" height="800" loading="lazy" alt="The Test page in the dark theme, ready and waiting for a mouse button press.">
+                </div>
+                <figcaption>The Test page before the first press.</figcaption>
+              </figure>
+            </div>
+          </li>
+
+          <li class="step">
+            <div>
+              <h3>Start with Windows (optional)</h3>
+              <p>Open <strong>Settings</strong> and turn on <strong>Start with Windows</strong>. After you sign in, the app starts in the tray. No admin rights are needed.</p>
+              <p class="small">To stop the app, right-click the tray icon and choose <strong>Exit</strong>. Press <strong>Ctrl+Alt+M</strong> anywhere to pause and resume.</p>
+            </div>
+          </li>
+        </ol>
+      </section>
+
+      <!-- What each screen is for -->
+      <section id="screens" aria-labelledby="screens-title">
+        <h2 id="screens-title" tabindex="-1">What each screen is for</h2>
+        <dl class="rows">
+          <div>
+            <dt>Buttons</dt>
+            <dd>Pick a mouse button, then set what it does in the active profile. This is where mappings are made. Press Apply to save one.</dd>
+          </div>
+          <div>
+            <dt>Profiles</dt>
+            <dd>A full set of mappings. Add, rename, duplicate, delete, import or export profiles. Link one to an app and turn on Switch profiles by app to switch automatically.</dd>
+          </div>
+          <div>
+            <dt>Test</dt>
+            <dd>Press mouse buttons to see what Mouse Manager Pro detects and which keys it sends. Detection works while paused too.</dd>
+          </div>
+          <div>
+            <dt>Settings</dt>
+            <dd>Theme, language, Start with Windows, tray notifications, Repeat held shortcuts, the master hotkey and the config folder.</dd>
+          </div>
+          <div>
+            <dt>About</dt>
+            <dd>The version, the licence, the engine and the platform.</dd>
+          </div>
+        </dl>
+      </section>
+
+      <!-- Uninstall -->
+      <section id="uninstall" aria-labelledby="uninstall-title">
+        <h2 id="uninstall-title" tabindex="-1">Uninstall</h2>
+        <p>There is no uninstaller because there is no installer. Three small steps:</p>
+        <ol class="plain-list">
+          <li>Right-click the tray icon and choose <strong>Exit</strong>. Closing the window alone leaves the app running.</li>
+          <li>Open <strong>Settings</strong>. Turn off <strong>Start with Windows</strong> if it is on. Click <strong>Reset all settings</strong> if you also want the default mappings back.</li>
+          <li>Delete <code>Mouse Manager Pro.exe</code> where you saved it. That removes the app.</li>
+        </ol>
+        <p>To remove your profiles and preferences too, delete the folder <code>C:\Users\&lt;name&gt;\AppData\Roaming\Mouse Manager Pro</code> after you exit the app.</p>
+      </section>
+
+      <!-- Config -->
+      <section id="config" aria-labelledby="config-title">
+        <h2 id="config-title" tabindex="-1">Where the settings live</h2>
+        <code class="path-block">C:\Users\&lt;name&gt;\AppData\Roaming\Mouse Manager Pro\config.json</code>
+        <p>On your own PC, <code>&lt;name&gt;</code> is your Windows user name. The same file is written as <code>%APPDATA%\Mouse Manager Pro\config.json</code>. The <strong>Open folder</strong> button on the Settings page takes you straight there.</p>
+        <p>Profiles, linked apps and preferences are saved in this one file as plain JSON. If something goes wrong in the app, <code>error.log</code> sits next to it.</p>
+      </section>
+
+      <!-- Troubleshooting -->
+      <section id="fixes" aria-labelledby="fixes-title">
+        <h2 id="fixes-title" tabindex="-1">If something does not work</h2>
+        <dl class="rows">
+          <div>
+            <dt>A button does nothing</dt>
+            <dd>Open <strong>Test</strong> and press that button. If an event appears, check the mapping on the Buttons page and click Apply. If no event appears, check the button number. Buttons 3, 4 and 5 are handled; extra buttons from 6 up are shown but cannot be swallowed. Also check the status at the bottom of the sidebar: it must say Active, not Paused. Ctrl+Alt+M switches it.</dd>
+          </div>
+          <div>
+            <dt>The mouse’s own software takes the buttons</dt>
+            <dd>Logitech Options, Razer Synapse and similar tools can assign the side buttons themselves. Clear the assignment for that button in that tool, or set it back to its default, so Mouse Manager Pro receives the press.</dd>
+          </div>
+          <div>
+            <dt>The app is not in the tray</dt>
+            <dd>Open <strong>Settings</strong> and check that <strong>Start with Windows</strong> is on. If it is already on, start Mouse Manager Pro.exe once by hand. On Windows 11, new tray icons can sit under the small arrow next to the clock.</dd>
+          </div>
+          <div>
+            <dt>The master hotkey does nothing</dt>
+            <dd>Another app may already use Ctrl+Alt+M. Open <strong>Settings</strong>, click <strong>Change</strong> next to Master hotkey and press a different combo, or click <strong>Clear</strong> to turn the hotkey off.</dd>
+          </div>
+          <div>
+            <dt>A shortcut does nothing in one app</dt>
+            <dd>Windows blocks a normal app from sending keys to a window that runs as administrator. Start that app without administrator rights and try again.</dd>
+          </div>
+        </dl>
+
+        <div class="doc-end">
+          <a class="btn btn-primary" href="https://github.com/BlizzardVSCODE/mouse-manager-pro/releases">Download for Windows</a>
+          <p>Version 1.0.0. Windows 11, 64-bit. Free and open source under the MIT licence.</p>
+        </div>
+      </section>
+
+    </div>
+
+    <aside class="doc-toc" aria-label="On this page">
+      <p>On this page</p>
+      <ul>
+        <li><a href="#steps">Five steps</a></li>
+        <li><a href="#screens">What each screen is for</a></li>
+        <li><a href="#uninstall">Uninstall</a></li>
+        <li><a href="#config">Where the settings live</a></li>
+        <li><a href="#fixes">If something does not work</a></li>
+      </ul>
+    </aside>
+  </div>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <div>
+      <div class="footer-brand">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7.7" fill="var(--primary)"/><rect x="13.4" y="5.1" width="10.9" height="21.8" rx="5.4" fill="var(--on-primary)"/><rect x="18.1" y="8.2" width="1.6" height="5.2" rx="0.8" fill="var(--primary)"/><rect x="7" y="8.6" width="4.2" height="3.7" rx="1.4" fill="var(--on-primary)"/><rect x="7" y="16" width="4.2" height="3.7" rx="1.4" fill="var(--on-primary)"/></svg>
+        <span>Mouse Manager Pro</span>
+      </div>
+      <p class="footer-meta">Version 1.0.0. MIT licence. © 2026 Mouse Manager Pro.</p>
+    </div>
+    <ul class="footer-links">
+      <li><a href="https://github.com/BlizzardVSCODE/mouse-manager-pro">GitHub</a></li>
+      <li><a href="https://github.com/BlizzardVSCODE/mouse-manager-pro/blob/main/README.md">README</a></li>
+      <li><a href="dashboard.html">Project dashboard</a></li>
+      <li><a href="index.html">Overview</a></li>
+      <li><a href="https://github.com/BlizzardVSCODE/mouse-manager-pro/blob/main/LICENSE">MIT licence</a></li>
+    </ul>
+  </div>
+</footer>
+
+<script src="js/site.js"></script>
+</body>
+</html>
