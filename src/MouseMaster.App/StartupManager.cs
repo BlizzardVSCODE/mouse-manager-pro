@@ -29,7 +29,7 @@ public static class StartupManager
             if (key == null) return IsEnabled();
             if (enabled)
             {
-                var exe = Environment.ProcessPath ?? Application.ExecutablePath;
+                var exe = Environment.ProcessPath ?? System.Windows.Forms.Application.ExecutablePath;
                 key.SetValue(ValueName, $"\"{exe}\" --minimized");
             }
             else

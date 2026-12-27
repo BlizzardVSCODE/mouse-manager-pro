@@ -77,6 +77,7 @@ public static class L
         ["mapping.title"] = "Buttons",
         ["mapping.subtitle"] = "Pick a mouse button, then set what it does in the active profile.",
         ["mapping.sectionSide"] = "Side buttons",
+        ["mapping.listTitle"] = "Mouse buttons",
         ["mapping.sectionWheel"] = "Scroll and tilt",
         ["mapping.sectionExtra"] = "Extra buttons (Raw Input)",
         ["tile.x1"] = "Back X1",
@@ -167,6 +168,7 @@ public static class L
         ["profiles.source.override"] = "Manual override",
         ["profiles.source.disabled"] = "Mouse Manager Pro is off",
         ["profiles.mappedCount"] = "{0} mapped",
+        ["profiles.mappings"] = "Mappings",
 
         ["test.title"] = "Test",
         ["test.subtitle"] = "Press mouse buttons to see what Mouse Manager Pro detects and which keys it sends. Detection works while paused too.",
@@ -244,6 +246,8 @@ public static class L
         ["about.f7"] = "Macro recorder, master hotkey and test page",
         ["about.f8"] = "English and German, dark and light themes",
         ["about.madeWith"] = "Built with .NET 8 and WinUI 3 (Windows App SDK).",
+        ["about.source"] = "Source code",
+        ["about.issues"] = "Report an issue",
 
         ["tray.open"] = "Open Mouse Manager Pro",
         ["tray.enabled"] = "Enabled",
@@ -473,6 +477,7 @@ public static class L
         ["mapping.title"] = "Tasten",
         ["mapping.subtitle"] = "Wähle eine Maustaste und lege fest, was sie im aktiven Profil tut.",
         ["mapping.sectionSide"] = "Seitentasten",
+        ["mapping.listTitle"] = "Maustasten",
         ["mapping.sectionWheel"] = "Scrollen und Kippen",
         ["mapping.sectionExtra"] = "Zusatztasten (Raw Input)",
         ["tile.x1"] = "Zurück X1",
@@ -563,6 +568,7 @@ public static class L
         ["profiles.source.override"] = "Manuelle Auswahl",
         ["profiles.source.disabled"] = "Mouse Manager Pro ist aus",
         ["profiles.mappedCount"] = "{0} belegt",
+        ["profiles.mappings"] = "Belegungen",
 
         ["test.title"] = "Test",
         ["test.subtitle"] = "Drücke Maustasten und sieh, was Mouse Manager Pro erkennt und welche Tasten es sendet. Die Erkennung läuft auch bei Pause.",
@@ -639,7 +645,9 @@ public static class L
         ["about.f6"] = "Mausrad, Rad-Kippen und Zusatztasten von Gaming-Mäusen",
         ["about.f7"] = "Makro-Aufnahme, Master-Hotkey und Testseite",
         ["about.f8"] = "Deutsch und Englisch, dunkles und helles Design",
-        ["about.madeWith"] = "Gebaut mit .NET 8 und WinForms, selbst gezeichnet.",
+        ["about.madeWith"] = "Gebaut mit .NET 8 und WinUI 3 (Windows App SDK).",
+        ["about.source"] = "Quellcode",
+        ["about.issues"] = "Problem melden",
 
         ["tray.open"] = "Mouse Manager Pro öffnen",
         ["tray.enabled"] = "Aktiviert",
