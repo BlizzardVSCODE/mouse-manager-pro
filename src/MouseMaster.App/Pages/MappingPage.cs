@@ -20,7 +20,8 @@ public sealed class MappingPage : PageBase
     private const int ContentY = 100;
     private const int ComboBlockH = 140;
     private const int StepsBlockExtra = 78;
-    private const int ActionBarH = 57;
+    private const int ActionHintRowH = 20;
+    private const int ActionBarH = 82;
 
     private static readonly (string TitleKey, int[] Buttons)[] Sections =
     {
@@ -55,7 +56,7 @@ public sealed class MappingPage : PageBase
     private readonly Label _errorLabel;
     private readonly Label _noProfileLabel;
     private readonly EditorHeader _editorHeader;
-    private readonly ActionHint _hintChip;
+    private readonly ActionBarHint _hintRow;
     private bool _emptyState;
     private RectangleF _emptyRect;
     private int _listScroll;
@@ -159,8 +160,8 @@ public sealed class MappingPage : PageBase
 
         _editorHeader = new EditorHeader { BackColor = Color.Transparent };
         _editor.Controls.Add(_editorHeader);
-        _hintChip = new ActionHint { BackColor = Color.Transparent };
-        _editor.Controls.Add(_hintChip);
+        _hintRow = new ActionBarHint { BackColor = Color.Transparent };
+        _editor.Controls.Add(_hintRow);
 
         Controller.StatusChanged += OnStatusChanged;
         BuildRows();
@@ -282,7 +283,7 @@ public sealed class MappingPage : PageBase
         _editorHeader.Title = ButtonTitle(_selected);
         _editorHeader.IdText = ButtonIdText(_selected);
         _editorHeader.Invalidate();
-        _hintChip.Invalidate();
+        _hintRow.Invalidate();
         RefreshColors();
         LayoutAll();
         Invalidate();
@@ -310,7 +311,7 @@ public sealed class MappingPage : PageBase
         _shortcutPanel.BackColor = pal.Surface;
         _stepsPanel.BackColor = pal.Surface;
         _editorHeader.Invalidate();
-        _hintChip.Invalidate();
+        _hintRow.Invalidate();
         _comboHint.ForeColor = pal.Muted;
         _stepsHint.ForeColor = pal.Muted;
         _errorLabel.ForeColor = pal.Danger;
@@ -583,14 +584,18 @@ public sealed class MappingPage : PageBase
         _repeatPlus.SetBounds(72, row2, 26, 26);
         _stepsHint.SetBounds(108, row2 - 2, Math.Max(80, innerW - 108), 30);
 
-        // Sticky action bar at the bottom of the panel: Reset left, key hint and Apply right.
-        var buttonsY = panelH - 12 - 32;
+        // Sticky action bar at the bottom of the panel: Reset left and Apply right on the button row,
+        // and the quiet Ctrl+Enter keycap hint right-aligned on its own row under Apply.
+        // The button widths follow their labels so German (Übernehmen) never truncates.
+        var hintY = panelH - 12 - ActionHintRowH;
+        var buttonsY = hintY - 6 - 32;
         var hairY = buttonsY - 12;
-        _resetBtn.SetBounds(EdPad, buttonsY, 170, 32);
-        _applyBtn.SetBounds(editorW - EdPad - 104, buttonsY, 104, 32);
-        var hintW = Ui.KeyCapsWidth("Ctrl+Enter") + 6 + Ui.Measure(L.T("mapping.apply"), Ui.Small).Width;
-        _hintChip.SetBounds(_applyBtn.Left - 16 - hintW, buttonsY + 1, hintW, 30);
-        _hintChip.Visible = true;
+        var resetW = Math.Max(170, Ui.Measure(L.T("mapping.clear"), Ui.SmallSemi).Width + 28);
+        var applyW = Math.Max(104, Ui.Measure(L.T("mapping.apply"), Ui.SmallSemi).Width + 14 + 6 + 28);
+        applyW = Math.Min(applyW, Math.Max(104, innerW - resetW - 24));
+        _resetBtn.SetBounds(EdPad, buttonsY, resetW, 32);
+        _applyBtn.SetBounds(editorW - EdPad - applyW, buttonsY, applyW, 32);
+        _hintRow.SetBounds(EdPad, hintY, innerW, ActionHintRowH);
 
         // Error line sits just above the hairline.
         _errorLabel.SetBounds(EdPad, hairY - 26, innerW - 16, 22);
@@ -940,12 +945,19 @@ public sealed class MappingPage : PageBase
         }
     }
 
-    /// <summary>Keycap chip with the Apply label, shown left of the Apply button.</summary>
-    private sealed class ActionHint : Control
+    /// <summary>
+    /// Right-aligned Ctrl+Enter keycap hint on its own footer row under the Apply button.
+    /// The row spans the inner panel width, so the hint can never paint over the buttons or clip:
+    /// it is drawn fully inside its own row or hidden when the row is too narrow.
+    /// </summary>
+    private sealed class ActionBarHint : Control
     {
-        public ActionHint()
+        public const string Shortcut = "Ctrl+Enter";
+
+        public ActionBarHint()
         {
             SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw | ControlStyles.SupportsTransparentBackColor, true);
+            AccessibleName = Shortcut;
         }
 
         protected override void OnPaintBackground(PaintEventArgs e)
@@ -958,9 +970,11 @@ public sealed class MappingPage : PageBase
             var g = e.Graphics;
             Ui.Prepare(g);
             var pal = Theme.Current;
-            var keysW = Ui.KeyCapsWidth("Ctrl+Enter");
-            Ui.DrawKeyCaps(g, "Ctrl+Enter", 0, 5, pal.Muted);
-            Ui.Text(g, L.T("mapping.apply"), Ui.Small, pal.Muted, new Rectangle(keysW + 6, 0, Math.Max(10, Width - keysW - 6), Height), TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
+            var chipWidths = Ui.SplitKeys(Shortcut).Select(Ui.KeyCapWidth).ToArray();
+            var hintW = KeyHintLayout.TotalWidth(chipWidths);
+            var left = KeyHintLayout.RightAlignedLeft(0, Width, hintW);
+            if (left == null) return;
+            Ui.DrawKeyCaps(g, Shortcut, left.Value, (Height - 20) / 2, pal.Muted);
         }
     }
 
