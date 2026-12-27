@@ -257,7 +257,7 @@ public sealed class TestPage : PageBase
         Ui.FillRound(g, pal.Border, new RectangleF(strip.X + w1 + w2 + w3, strip.Y + 1, 1, strip.Height - 2), 0);
         Ui.Text(g, L.T("test.col.sent"), Ui.Caption, pal.Muted, new Rectangle((int)cx + 16, (int)midY - 4, (int)w4 - 24, 16));
         var keysValue = lastKeys.Length > 0 ? lastKeys : L.T("test.nothingSent");
-        Ui.Text(g, keysValue, Ui.MonoSemi, lastKeys.Length > 0 ? pal.Primary : pal.Muted, new Rectangle((int)cx + 16, (int)midY + 12, (int)w4 - 24, 20), TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding | TextFormatFlags.EndEllipsis);
+        Ui.Text(g, keysValue, Ui.MonoSemi, lastKeys.Length > 0 ? pal.Text : pal.Muted, new Rectangle((int)cx + 16, (int)midY + 12, (int)w4 - 24, 20), TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding | TextFormatFlags.EndEllipsis);
 
         // separators
         Ui.FillRound(g, pal.Border, new RectangleF(strip.X + w1, strip.Y + 1, 1, strip.Height - 2), 0);
@@ -270,7 +270,7 @@ public sealed class TestPage : PageBase
         {
             var pr = new RectangleF(x0, y, cw, 32);
             Ui.FillRound(g, pal.Surface, pr, Space.Radius);
-            Ui.StrokeRound(g, Theme.Alpha(pal.Warn, 120), 1f, pr, Space.Radius);
+            Ui.StrokeRound(g, Theme.Alpha(pal.Warn, 200), 1f, pr, Space.Radius);
             IconPainter.Draw(g, IconKind.Warning, new RectangleF(pr.X + 12, pr.Y + 8, 16, 16), pal.Warn, 1.6f);
             Ui.Text(g, L.T("test.pausedBanner"), Ui.Small, pal.Text, new Rectangle((int)pr.X + 36, (int)pr.Y, (int)pr.Width - 48, (int)pr.Height), TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding | TextFormatFlags.EndEllipsis);
             y += 44;
@@ -334,7 +334,7 @@ public sealed class TestPage : PageBase
         if (string.IsNullOrWhiteSpace(lastKeys))
         {
             Ui.Text(g, L.T("test.nothingSent"), Ui.Body, pal.Muted, new Rectangle((int)keysRect.X + 16, ky, maxW, 22));
-            Ui.Text(g, L.T("test.waiting"), Ui.Small, Theme.Alpha(pal.Muted, 190), new Rectangle((int)keysRect.X + 16, ky + 26, maxW, 34), TextFormatFlags.Left | TextFormatFlags.Top | TextFormatFlags.WordBreak | TextFormatFlags.NoPadding);
+            Ui.Text(g, L.T("test.waiting"), Ui.Small, pal.Muted, new Rectangle((int)keysRect.X + 16, ky + 26, maxW, 34), TextFormatFlags.Left | TextFormatFlags.Top | TextFormatFlags.WordBreak | TextFormatFlags.NoPadding);
         }
         else
         {
@@ -389,7 +389,7 @@ public sealed class TestPage : PageBase
         if (rows.Count == 0)
         {
             var emptyY = rowsTop + Math.Max(8, (int)((eventsRect.Bottom - rowsTop) / 2) - 28);
-            IconPainter.Draw(g, IconKind.Mouse, new RectangleF(eventsRect.X + 16, emptyY, 16, 16), Theme.Alpha(pal.Muted, 180), 1.6f);
+            IconPainter.Draw(g, IconKind.Mouse, new RectangleF(eventsRect.X + 16, emptyY, 16, 16), pal.Muted, 1.6f);
             Ui.Text(g, L.T("test.noEvents"), Ui.Small, pal.Muted, new Rectangle((int)eventsRect.X + 40, emptyY - 3, (int)eventsRect.Width - 56, 40), TextFormatFlags.Left | TextFormatFlags.Top | TextFormatFlags.WordBreak | TextFormatFlags.NoPadding);
         }
         else
@@ -398,12 +398,12 @@ public sealed class TestPage : PageBase
             {
                 var row = rows[i];
                 var ry = rowsTop + i * rowH;
-                if (i > 0) Ui.FillRound(g, Theme.Alpha(pal.Border, 170), new RectangleF(eventsRect.X + 12, ry, eventsRect.Width - 24, 1), 0);
+                if (i > 0) Ui.FillRound(g, pal.Border, new RectangleF(eventsRect.X + 12, ry, eventsRect.Width - 24, 1), 0);
                 Ui.Text(g, row.Time.ToString("HH:mm:ss"), Ui.Font(11, FontStyle.Regular, mono: true), pal.Muted, new Rectangle((int)eventsRect.X + 16, ry, 62, rowH), TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
                 Ui.Text(g, row.Detected, Ui.Small, pal.Text, new Rectangle(detX, ry, Math.Max(60, resX - detX - 8), rowH), TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding | TextFormatFlags.EndEllipsis);
                 var rowColor = row.Handled ? pal.Accent : pal.Muted;
                 Ui.Text(g, row.Result, Ui.Small, rowColor, new Rectangle(resX, ry, resColW - 8, rowH), TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding | TextFormatFlags.EndEllipsis);
-                Ui.Text(g, row.Keys, Ui.Mono, row.Keys.Length > 0 ? pal.Text : Theme.Alpha(pal.Muted, 150), new Rectangle(keysX, ry, keysColW, rowH), TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding | TextFormatFlags.EndEllipsis);
+                Ui.Text(g, row.Keys, Ui.Mono, row.Keys.Length > 0 ? pal.Text : pal.Muted, new Rectangle(keysX, ry, keysColW, rowH), TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding | TextFormatFlags.EndEllipsis);
             }
         }
     }
@@ -419,17 +419,17 @@ public sealed class TestPage : PageBase
             Ui.FillRound(g, pal.Primary, new RectangleF(cell.X + 8, cell.Bottom - 2, cell.Width - 16, 2), 1);
         }
 
-        DrawButtonGlyph(g, button, new RectangleF(cell.X + 12, cell.Y + 9, 14, 14), active ? pal.Primary : pal.Muted);
+        DrawButtonGlyph(g, button, new RectangleF(cell.X + 12, cell.Y + 9, 14, 14), active ? pal.Text : pal.Muted);
 
         var label = TileLabel(button);
-        Ui.Text(g, label, Ui.Small, active ? pal.Text : Theme.Blend(pal.Muted, pal.Text, 0.55f), new Rectangle((int)cell.X + 32, (int)cell.Y + 7, (int)cell.Width - 38, 18), TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding | TextFormatFlags.EndEllipsis);
+        Ui.Text(g, label, Ui.Small, active ? pal.Text : pal.Muted, new Rectangle((int)cell.X + 32, (int)cell.Y + 7, (int)cell.Width - 38, 18), TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding | TextFormatFlags.EndEllipsis);
 
         var status = tile.Presses == 0 ? L.T("status.none") : active ? L.T("test.down") + " · " + tile.Presses : L.F("test.pressCount", tile.Presses);
         Ui.Text(g, status, Ui.Caption, active ? pal.Accent : pal.Muted, new Rectangle((int)cell.X + 12, (int)cell.Y + 34, (int)cell.Width - 20, 16), TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding | TextFormatFlags.EndEllipsis);
 
         if (tile.LastSent.Length > 0 && !active)
         {
-            Ui.Text(g, tile.LastSent, Ui.Font(10.5f, FontStyle.Regular, mono: true), Theme.Alpha(pal.Muted, 180), new Rectangle((int)cell.X + 12, (int)cell.Y + 50, (int)cell.Width - 20, 14), TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding | TextFormatFlags.EndEllipsis);
+            Ui.Text(g, tile.LastSent, Ui.Font(10.5f, FontStyle.Regular, mono: true), pal.Muted, new Rectangle((int)cell.X + 12, (int)cell.Y + 50, (int)cell.Width - 20, 14), TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding | TextFormatFlags.EndEllipsis);
         }
     }
 
