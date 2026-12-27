@@ -144,7 +144,8 @@ internal static class Program
         await _keyHook.SettleAsync(120);
         var downs = _keyHook.Events.ToList();
         SendMouse(NativeMethods.MOUSEEVENTF_XUP, NativeMethods.XBUTTON1);
-        await _keyHook.SettleAsync(200);
+        await _keyHook.WaitForAsync(6, 1500);
+        await _keyHook.SettleAsync(120);
         var all = _keyHook.Events.ToList();
         var downKeys = downs.Where(e => e.IsDown).Select(e => Normalize(e.Vk)).ToArray();
         var upKeys = all.Where(e => !e.IsDown).Select(e => Normalize(e.Vk)).ToArray();
