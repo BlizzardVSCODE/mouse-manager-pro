@@ -299,6 +299,17 @@ public sealed class AppController : IDisposable
         RaiseConfigChanged();
     }
 
+    /// <summary>Screenshot hook: apply a theme or language for the shots without writing the config file.</summary>
+    public void ApplyShotOverrides(string? theme, string? language)
+    {
+        var changed = false;
+        if (theme is "dark" or "light") { Config.Theme = theme; changed = true; }
+        if (language is "en" or "de") { Config.Language = language; L.SetLanguage(language); changed = true; }
+        if (!changed) return;
+        Theme.Apply(Config.Theme);
+        RaiseConfigChanged();
+    }
+
     public void SetLanguage(string language)
     {
         Config.Language = language;

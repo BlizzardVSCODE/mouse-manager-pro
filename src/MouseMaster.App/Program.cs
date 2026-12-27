@@ -41,14 +41,16 @@ internal static class Program
 
         var shotDir = Environment.GetEnvironmentVariable("MM_SHOT_DIR");
         var shotTheme = Environment.GetEnvironmentVariable("MM_SHOT_THEME");
-        if (!string.IsNullOrEmpty(shotDir) && (shotTheme == "dark" || shotTheme == "light"))
-        {
-            controller.Config.Theme = shotTheme;
-        }
+        var shotLang = Environment.GetEnvironmentVariable("MM_SHOT_LANG");
         if (!string.IsNullOrEmpty(shotDir))
         {
             form.Shown += async (_, _) =>
             {
+                // Apply the shot theme and language after the config load, without saving.
+                controller.ApplyShotOverrides(shotTheme, shotLang);
+                Application.DoEvents();
+                await Task.Delay(200);
+                Application.DoEvents();
                 Directory.CreateDirectory(shotDir);
                 var prefix = string.IsNullOrEmpty(shotTheme) ? "" : shotTheme + "-";
                 foreach (var page in Enum.GetValues<PageId>())
