@@ -342,7 +342,7 @@ public sealed class MainForm : Form
         base.OnKeyDown(e);
     }
 
-    /// <summary>Ctrl+1 to Ctrl+5 switch pages from anywhere in the window.</summary>
+    /// <summary>Ctrl+1 to Ctrl+5 switch pages. Ctrl+K opens the action palette on the Buttons page.</summary>
     protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
     {
         if (keyData is >= (Keys.Control | Keys.D1) and <= (Keys.Control | Keys.D5))
@@ -351,8 +351,17 @@ public sealed class MainForm : Form
             Navigate((PageId)index);
             return true;
         }
+        if (keyData == (Keys.Control | Keys.K) && _current == PageId.Buttons && _activePage is MappingPage mapping)
+        {
+            mapping.OpenPalette();
+            return true;
+        }
         return base.ProcessCmdKey(ref msg, keyData);
     }
+
+    /// <summary>Screenshot hook: opens the action palette on the Buttons page without blocking.</summary>
+    public ActionPaletteDialog? ShowPaletteForScreenshot(string query)
+        => _activePage is MappingPage mapping ? mapping.OpenPalette(query, modal: false) : null;
 
     protected override void OnPaint(PaintEventArgs e)
     {
