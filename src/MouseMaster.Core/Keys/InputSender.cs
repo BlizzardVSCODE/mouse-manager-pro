@@ -80,6 +80,29 @@ public sealed class SendInputKeySender : IInputSender
         };
         NativeMethods.SendInput(1, ref input, System.Runtime.InteropServices.Marshal.SizeOf<NativeMethods.INPUT>());
     }
+
+    /// <summary>Low level single character event that does not depend on the keyboard layout.</summary>
+    public static void SendUnicodeChar(char c, bool up)
+    {
+        var flags = NativeMethods.KEYEVENTF_UNICODE;
+        if (up) flags |= NativeMethods.KEYEVENTF_KEYUP;
+        var input = new NativeMethods.INPUT
+        {
+            type = NativeMethods.INPUT_KEYBOARD,
+            U = new NativeMethods.InputUnion
+            {
+                ki = new NativeMethods.KEYBDINPUT
+                {
+                    wVk = 0,
+                    wScan = c,
+                    dwFlags = flags,
+                    time = 0,
+                    dwExtraInfo = ExtraInfoSignature,
+                },
+            },
+        };
+        NativeMethods.SendInput(1, ref input, System.Runtime.InteropServices.Marshal.SizeOf<NativeMethods.INPUT>());
+    }
 }
 
 /// <summary>Records sent keys. Used by unit tests and the test page preview.</summary>

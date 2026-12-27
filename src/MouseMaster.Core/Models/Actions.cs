@@ -14,6 +14,16 @@ public enum ActionKind
     Sequence = 3,
     /// <summary>Keys, combos and delays, with repeat.</summary>
     Macro = 4,
+    /// <summary>Types a line of text into the active app.</summary>
+    TypeText = 5,
+    /// <summary>Starts a program or file by its path.</summary>
+    OpenProgram = 6,
+    /// <summary>Opens a folder in File Explorer.</summary>
+    OpenFolder = 7,
+    /// <summary>Opens a web address in the default browser.</summary>
+    OpenUrl = 8,
+    /// <summary>Locks Windows and shows the sign-in screen.</summary>
+    LockPc = 9,
 }
 
 public static class MacroStepKinds
@@ -54,6 +64,12 @@ public sealed class ButtonAction
     /// <summary>For <see cref="ActionKind.Combo"/>: hold the keys while the mouse button is held.</summary>
     public bool Hold { get; set; } = true;
 
+    /// <summary>Text for <see cref="ActionKind.TypeText"/>, path for OpenProgram and OpenFolder, address for OpenUrl.</summary>
+    public string Target { get; set; } = "";
+
+    /// <summary>Optional command line arguments for <see cref="ActionKind.OpenProgram"/>.</summary>
+    public string Arguments { get; set; } = "";
+
     public bool IsPassThrough => Kind == ActionKind.None;
 
     public static ButtonAction None() => new() { Kind = ActionKind.None };
@@ -82,6 +98,33 @@ public sealed class ButtonAction
         Repeat = Math.Clamp(repeat, 1, 100),
     };
 
+    public static ButtonAction TypeText(string text) => new()
+    {
+        Kind = ActionKind.TypeText,
+        Target = text ?? "",
+    };
+
+    public static ButtonAction OpenProgram(string path, string arguments = "") => new()
+    {
+        Kind = ActionKind.OpenProgram,
+        Target = (path ?? "").Trim(),
+        Arguments = (arguments ?? "").Trim(),
+    };
+
+    public static ButtonAction OpenFolder(string path) => new()
+    {
+        Kind = ActionKind.OpenFolder,
+        Target = (path ?? "").Trim(),
+    };
+
+    public static ButtonAction OpenUrl(string url) => new()
+    {
+        Kind = ActionKind.OpenUrl,
+        Target = (url ?? "").Trim(),
+    };
+
+    public static ButtonAction LockPc() => new() { Kind = ActionKind.LockPc };
+
     public ButtonAction Clone() => new()
     {
         Kind = Kind,
@@ -89,6 +132,8 @@ public sealed class ButtonAction
         Steps = Steps.Select(s => s.Clone()).ToList(),
         Repeat = Repeat,
         Hold = Hold,
+        Target = Target,
+        Arguments = Arguments,
     };
 
     /// <summary>
@@ -126,6 +171,11 @@ public sealed class ButtonAction
             case ActionKind.Macro:
                 var macro = string.Join(" ", Steps.Select(s => s.IsDelay ? $"wait {s.DelayMs}ms" : s.Keys));
                 return Repeat > 1 ? $"Macro [{macro}] \u00d7 {Repeat}" : $"Macro [{macro}]";
+            case ActionKind.TypeText: return $"Type: {Target}";
+            case ActionKind.OpenProgram: return Arguments.Length > 0 ? $"Open: {Target} {Arguments}" : $"Open: {Target}";
+            case ActionKind.OpenFolder: return $"Folder: {Target}";
+            case ActionKind.OpenUrl: return $"URL: {Target}";
+            case ActionKind.LockPc: return "Lock PC";
             default: return "";
         }
     }
@@ -136,6 +186,8 @@ public static class ActionValidator
     public const int MinRepeat = 1;
     public const int MaxRepeat = 100;
     public const int MaxDelayMs = 600_000;
+    public const int MaxTextLength = 2000;
+    public const int MaxTargetLength = 1000;
 
     /// <summary>Returns a list of human readable problems. Empty means the action is valid.</summary>
     public static List<string> Validate(ButtonAction? action)
@@ -147,7 +199,28 @@ public static class ActionValidator
         {
             case ActionKind.None:
             case ActionKind.Disabled:
+            case ActionKind.LockPc:
                 return errors;
+
+            case ActionKind.TypeText:
+                if (string.IsNullOrEmpty(action.Target)) errors.Add("Enter the text to type.");
+                else if (action.Target.Length > MaxTextLength) errors.Add($"Keep the text under {MaxTextLength} characters.");
+                break;
+
+            case ActionKind.OpenProgram:
+                if (string.IsNullOrWhiteSpace(action.Target)) errors.Add("Enter a program or file path.");
+                else if (action.Target.Length > MaxTargetLength) errors.Add($"Keep the path under {MaxTargetLength} characters.");
+                break;
+
+            case ActionKind.OpenFolder:
+                if (string.IsNullOrWhiteSpace(action.Target)) errors.Add("Enter a folder path.");
+                else if (action.Target.Length > MaxTargetLength) errors.Add($"Keep the path under {MaxTargetLength} characters.");
+                break;
+
+            case ActionKind.OpenUrl:
+                if (string.IsNullOrWhiteSpace(action.Target)) errors.Add("Enter a web address.");
+                else if (!IsWebAddress(action.Target)) errors.Add("Enter a web address that starts with http:// or https://.");
+                break;
 
             case ActionKind.Combo:
                 if (!KeyCombo.TryParse(action.Keys, out _, out var comboError))
@@ -194,4 +267,10 @@ public static class ActionValidator
     }
 
     public static bool IsValid(ButtonAction? action) => Validate(action).Count == 0;
+
+    /// <summary>True for an absolute http or https web address.</summary>
+    public static bool IsWebAddress(string? text)
+        => Uri.TryCreate((text ?? "").Trim(), UriKind.Absolute, out var uri)
+           && (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps)
+           && !string.IsNullOrWhiteSpace(uri.Host);
 }
