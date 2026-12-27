@@ -37,6 +37,31 @@ internal static class Program
         var controller = new AppController();
         using var form = new MainForm(controller, minimized);
 
+        var shotDir = Environment.GetEnvironmentVariable("MM_SHOT_DIR");
+        var shotTheme = Environment.GetEnvironmentVariable("MM_SHOT_THEME");
+        if (!string.IsNullOrEmpty(shotDir) && (shotTheme == "dark" || shotTheme == "light"))
+        {
+            controller.Config.Theme = shotTheme;
+        }
+        if (!string.IsNullOrEmpty(shotDir))
+        {
+            form.Shown += async (_, _) =>
+            {
+                Directory.CreateDirectory(shotDir);
+                foreach (var page in Enum.GetValues<PageId>())
+                {
+                    form.Navigate(page, animate: false);
+                    Application.DoEvents();
+                    await Task.Delay(400);
+                    Application.DoEvents();
+                    using var bmp = new Bitmap(form.Width, form.Height);
+                    form.DrawToBitmap(bmp, new Rectangle(0, 0, form.Width, form.Height));
+                    bmp.Save(Path.Combine(shotDir, (string.IsNullOrEmpty(shotTheme) ? "" : shotTheme + "-") + page.ToString().ToLowerInvariant() + ".png"));
+                }
+                Environment.Exit(0);
+            };
+        }
+
         var showThread = new Thread(() =>
         {
             while (true)

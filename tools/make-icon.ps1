@@ -1,4 +1,4 @@
-# Draws the MouseMaster app icon (gradient tile + mouse glyph) and writes a multi-size .ico.
+# Draws the Mouse Manager Pro app icon (amber tile, mouse body, two side keys) and writes a multi-size .ico.
 # Usage: powershell.exe -NoProfile -ExecutionPolicy Bypass -File tools/make-icon.ps1
 Add-Type -AssemblyName System.Drawing
 
@@ -20,20 +20,26 @@ function New-IconPng([int]$size) {
     $g.PixelOffsetMode = [System.Drawing.Drawing2D.PixelOffsetMode]::HighQuality
     $g.Clear([System.Drawing.Color]::Transparent)
 
-    $tile = New-RoundRect 0 0 $size $size ($size * 0.24)
-    $grad = New-Object System.Drawing.Drawing2D.LinearGradientBrush((New-Object System.Drawing.RectangleF(0, 0, $size, $size)), [System.Drawing.Color]::FromArgb(0x4C, 0x8D, 0xFF), [System.Drawing.Color]::FromArgb(0x3D, 0xDC, 0x97), 50)
-    $g.FillPath($grad, $tile)
+    $tileColor = [System.Drawing.Color]::FromArgb(0xF0, 0xA0, 0x30)
+    $glyphColor = [System.Drawing.Color]::FromArgb(0x1A, 0x12, 0x06)
+    $tileBrush = New-Object System.Drawing.SolidBrush($tileColor)
+    $glyphBrush = New-Object System.Drawing.SolidBrush($glyphColor)
 
-    $bodyColor = [System.Drawing.Color]::FromArgb(0x06, 0x12, 0x2B)
-    $bodyBrush = New-Object System.Drawing.SolidBrush($bodyColor)
-    $bw = $size * 0.40; $bh = $size * 0.66; $bx = ($size - $bw) / 2; $by = $size * 0.17
-    $body = New-RoundRect $bx $by $bw $bh ($bw / 2)
-    $g.FillPath($bodyBrush, $body)
+    $g.FillPath($tileBrush, (New-RoundRect 0 0 $size $size ($size * 0.24)))
 
-    $wheelBrush = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(0x3D, 0xDC, 0x97))
-    $ww = $size * 0.10; $wh = $size * 0.21; $wx = ($size - $ww) / 2; $wy = $size * 0.26
-    $wheel = New-RoundRect $wx $wy $ww $wh ($ww / 2)
-    $g.FillPath($wheelBrush, $wheel)
+    # mouse body: capsule on the right of the tile
+    $bw = $size * 0.34; $bh = $size * 0.68
+    $bx = $size * 0.42; $by = ($size - $bh) / 2
+    $g.FillPath($glyphBrush, (New-RoundRect $bx $by $bw $bh ($bw / 2)))
+
+    # wheel slit in the tile colour
+    $sw = [Math]::Max(1, $size * 0.05); $sh = $bh * 0.24
+    $g.FillPath($tileBrush, (New-RoundRect ($bx + $bw / 2 - $sw / 2) ($by + $bh * 0.14) $sw $sh ($sw / 2)))
+
+    # two side keys on the left edge
+    $kw = $size * 0.13; $kh = $size * 0.17
+    $g.FillPath($glyphBrush, (New-RoundRect ($size * 0.22) ($by + $bh * 0.16) $kw $kh ($kw * 0.35)))
+    $g.FillPath($glyphBrush, (New-RoundRect ($size * 0.22) ($by + $bh * 0.50) $kw $kh ($kw * 0.35)))
 
     $g.Dispose()
     $ms = New-Object System.IO.MemoryStream
@@ -52,18 +58,18 @@ New-Item -ItemType Directory -Force -Path (Split-Path $out -Parent) | Out-Null
 
 $fs = [System.IO.File]::Create($out)
 $bw = New-Object System.IO.BinaryWriter($fs)
-$bw.Write([UInt16]0)            # reserved
-$bw.Write([UInt16]1)            # type: icon
-$bw.Write([UInt16]$sizes.Count) # image count
+$bw.Write([UInt16]0)
+$bw.Write([UInt16]1)
+$bw.Write([UInt16]$sizes.Count)
 $offset = 6 + 16 * $sizes.Count
 for ($i = 0; $i -lt $sizes.Count; $i++) {
     $s = $sizes[$i]
     $bw.Write([byte]($(if ($s -ge 256) { 0 } else { $s })))
     $bw.Write([byte]($(if ($s -ge 256) { 0 } else { $s })))
-    $bw.Write([byte]0)          # palette
-    $bw.Write([byte]0)          # reserved
-    $bw.Write([UInt16]1)        # planes
-    $bw.Write([UInt16]32)       # bit count
+    $bw.Write([byte]0)
+    $bw.Write([byte]0)
+    $bw.Write([UInt16]1)
+    $bw.Write([UInt16]32)
     $bw.Write([UInt32]$images[$i].Length)
     $bw.Write([UInt32]$offset)
     $offset += $images[$i].Length
