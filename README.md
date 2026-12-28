@@ -47,15 +47,26 @@ The app looks like an official Microsoft Store Windows 11 app: real Mica materia
 
 Screenshots of the app (WinUI 3 Mica UI):
 
-| Page | Screenshot |
-| --- | --- |
-| Buttons | [docs/design/after/dark-buttons.png](docs/design/after/dark-buttons.png) |
-| Profiles | [docs/design/after/dark-profiles.png](docs/design/after/dark-profiles.png) |
-| Test | [docs/design/after/dark-test.png](docs/design/after/dark-test.png) |
-| Settings | [docs/design/after/dark-settings.png](docs/design/after/dark-settings.png) |
-| About | [docs/design/after/dark-about.png](docs/design/after/dark-about.png) |
-| Action palette | [docs/design/after/dark-palette.png](docs/design/after/dark-palette.png) |
-| Tray menu | [docs/design/after/tray-menu.png](docs/design/after/tray-menu.png) |
+### Buttons
+![Buttons](docs/design/after/dark-buttons.png)
+
+### Profiles
+![Profiles](docs/design/after/dark-profiles.png)
+
+### Test
+![Test](docs/design/after/dark-test.png)
+
+### Settings
+![Settings](docs/design/after/dark-settings.png)
+
+### About
+![About](docs/design/after/dark-about.png)
+
+### Action palette
+![Action palette](docs/design/after/dark-palette.png)
+
+### Tray menu
+![Tray menu](docs/design/after/tray-menu.png)
 
 All screenshots were taken from the running app on 28 Dec 2026, in the dark theme with the sage green accent. The old WinForms screens are in `docs/design/before/` for comparison.
 
