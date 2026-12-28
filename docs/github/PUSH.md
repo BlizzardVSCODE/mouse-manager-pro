@@ -1,4 +1,4 @@
-# Push Mouse Manager Pro to GitHub — steps for non-coders
+# Push Mouse Manager Pro to GitHub - steps for non-coders
 
 Repository (already exists, empty): https://github.com/BlizzardVSCODE/mouse-manager-pro
 Remote `origin` is already set in this folder to `https://github.com/BlizzardVSCODE/mouse-manager-pro.git`.
@@ -21,7 +21,7 @@ The Freebuff Desktop GitHub connection (account `BlizzardVSCODE`) can call GitHu
 - Design branches (not merged, ready for pull requests): `design-system`, `buttons-page`, `profiles-page`, `test-page`, `settings-about`, `tray-and-dialogs`, `brand-and-icons`, `readme-docs`, `dashboard`, `accessibility`
 - `dist\MouseManagerPro.exe` is not in git (it is a build output). Attach it to a release (step 8).
 
-## Option A — Git Bash and sign in through the browser (about 5 minutes)
+## Option A - Git Bash and sign in through the browser (about 5 minutes)
 
 1. Open File Explorer and go to this folder:
    `C:\Users\blizz\.config\freebuff-desktop\local-projects\e9fc270c-08b4-42e1-ad9f-c24fae17cb38`
@@ -36,7 +36,7 @@ The Freebuff Desktop GitHub connection (account `BlizzardVSCODE`) can call GitHu
 7. Optional, for issues: install GitHub CLI from https://cli.github.com, then in Git Bash type `gh auth login`, choose **GitHub.com** → **HTTPS** → **Login with a web browser**, press Enter, copy the code into the browser and approve.
 8. Optional, for the download: on the repo page click **Releases → Draft a new release**, tag `v1.0.0`, title `Mouse Manager Pro 1.0.0`, and attach `dist\MouseManagerPro.exe`. Click **Publish release**.
 
-## Option B — GitHub Desktop (no commands)
+## Option B - GitHub Desktop (no commands)
 
 1. Install **GitHub Desktop** from https://desktop.github.com and sign in as **BlizzardVSCODE**.
 2. Click **File → Add local repository… → Choose…**, pick the folder

@@ -1,6 +1,6 @@
-# Accessibility audit — Mouse Manager Pro (Bench redesign)
+# Accessibility audit - Mouse Manager Pro (Bench redesign)
 
-Scope: the custom-painted WinForms UI after the Bench redesign: `Theme.cs`, `Controls.cs`, `MainForm.cs`, `Pages/*.cs`, `Dialogs.cs` and `TrayService.cs` as they are on the design branches. Checked by reading the code and by computing WCAG contrast from the colour tokens. Not checked: a real screen reader (Narrator / NVDA), high-contrast Windows themes, 200 % display scaling, and live tab traversal — see "Not verified".
+Scope: the custom-painted WinForms UI after the Bench redesign: `Theme.cs`, `Controls.cs`, `MainForm.cs`, `Pages/*.cs`, `Dialogs.cs` and `TrayService.cs` as they are on the design branches. Checked by reading the code and by computing WCAG contrast from the colour tokens. Not checked: a real screen reader (Narrator / NVDA), high-contrast Windows themes, 200 % display scaling, and live tab traversal - see "Not verified".
 
 ## Contrast (WCAG 2.1, AA: 4.5:1 for normal text, 3:1 for large or bold text and UI edges)
 
@@ -49,7 +49,7 @@ Gaps by impact:
 4. **Toggle state is not exposed (medium).** `ToggleSwitch` has `AccessibleRole.CheckButton` and now has a name on most instances (Settings page, Profiles page, sidebar, but check any toggle created without `AccessibleName`). It does not expose checked state to screen readers. Fix: override `CreateAccessibilityInstance` and return an object whose `State` includes `AccessibleStates.Checked` when `Checked`.
 5. **Segment option is not exposed (medium).** `SegmentedControl` has `AccessibleRole.Grouping` but no name, and the selected option is only painted. Fix: set `AccessibleName` from the label above it and expose the selected option text in the value (`AccessibleObject.Value`).
 6. **Tab order does not follow the visual order (low).** Controls are added in creation order. In `MainForm` the sidebar nav buttons come first, then the title-strip window buttons, then the page. That puts window buttons between the nav and the page content. Fix: set explicit `TabIndex` values per container (nav 0..4, page 0, title strip last).
-7. **Focus after page switch (low).** `Navigate` does not move focus. After `Ctrl+1..5` or a mouse click on a nav item, focus stays on the clicked `NavButton` (good for Ctrl keys, confusing after a click on a list row that disappears). Fix: on `Ctrl+1..5` keep focus on the nav button and announce the page via `AccessibleName` on the page (already set from the class name — replace with the localized page title).
+7. **Focus after page switch (low).** `Navigate` does not move focus. After `Ctrl+1..5` or a mouse click on a nav item, focus stays on the clicked `NavButton` (good for Ctrl keys, confusing after a click on a list row that disappears). Fix: on `Ctrl+1..5` keep focus on the nav button and announce the page via `AccessibleName` on the page (already set from the class name - replace with the localized page title).
 8. **Tray menu and balloons (low).** The tray uses the stock `ContextMenuStrip` with palette colours; items have text so they are named. The double-click action and the balloon tip text are plain and readable. Check the German strings for length in the balloon.
 
 ## Screen reader labels present
@@ -57,11 +57,11 @@ Gaps by impact:
 | Item | Role | Name |
 | --- | --- | --- |
 | `MMButton` | PushButton | from `Text` (auto) |
-| `IconButton` | PushButton | none — gap |
+| `IconButton` | PushButton | none - gap |
 | `NavButton` | PageTab | from `Text` (auto) |
 | `ToggleSwitch` | CheckButton | from `Text` when set (sidebar, Settings, Profiles) |
-| `SegmentedControl` | Grouping | none — gap |
-| `MMTextBox` inner box | Edit | none — gap |
+| `SegmentedControl` | Grouping | none - gap |
+| `MMTextBox` inner box | Edit | none - gap |
 | `PageBase` | pane | class name without "Page" (English only) |
 | `ThemedDialog` | dialog | heading text |
 | Tray menu items | MenuItem | item text |
@@ -76,7 +76,7 @@ Gaps by impact:
 
 ## Not verified
 
-- Real screen reader output (Narrator, NVDA): custom-painted controls need a live check after gaps 2–5 are fixed.
+- Real screen reader output (Narrator, NVDA): custom-painted controls need a live check after gaps 2-5 are fixed.
 - Windows High Contrast themes: the palette is fixed, so high contrast mode will not override it. Acceptable for a personal tool; note it in known limits.
 - 200 % scaling and small laptop screens (1366 x 768): the window minimum is 1080 x 700, which fits 1366 x 768 at 100 % only.
 - Keyboard traversal of dialogs (ComboCaptureDialog, MacroRecordDialog) while recording, because they capture keys on purpose.

@@ -4,14 +4,14 @@
 
 ---
 
-## Issue 1 — Map mouse side buttons to any keyboard shortcut
+## Issue 1 - Map mouse side buttons to any keyboard shortcut
 
 **Labels:** `feature`, `engine`, `ui`, `priority: high`
 
 **Body**
 The core feature: pressing a mouse button should send a keyboard shortcut instead of the original button action.
 
-- Buttons: 3 (wheel click), 4 (X1), 5 (X2), 6–20 (Raw Input), 30/31 (wheel up/down), 32/33 (tilt left/right).
+- Buttons: 3 (wheel click), 4 (X1), 5 (X2), 6-20 (Raw Input), 30/31 (wheel up/down), 32/33 (tilt left/right).
 - Shortcut: one key, a combo such as `Ctrl+Shift+T`, or a media key (play/pause, next, previous, volume, mute).
 - Modes: **Hold** (keys down while the button is held) or **Tap** (one tap per press).
 - The original press is swallowed by the low-level hook and the mapping is sent with `SendInput`.
@@ -26,7 +26,7 @@ The core feature: pressing a mouse button should send a keyboard shortcut instea
 
 ---
 
-## Issue 2 — Disable a mouse button
+## Issue 2 - Disable a mouse button
 
 **Labels:** `feature`, `engine`
 
@@ -40,28 +40,28 @@ A button set to **Disable** must do nothing at all: the press is swallowed and n
 
 ---
 
-## Issue 3 — Sequences and macros with delays and repeat
+## Issue 3 - Sequences and macros with delays and repeat
 
 **Labels:** `feature`, `engine`, `ui`
 
 **Body**
 Beyond a single shortcut: buttons can type a list of keys in order (**Sequence**) or play a repeatable macro (**Macro**).
 
-- Steps: keys/combos and pauses (0–600 000 ms).
+- Steps: keys/combos and pauses (0-600 000 ms).
 - Reorder steps with up/down, delete, double-click to edit.
-- Repeat 1–100 for macros and sequences.
+- Repeat 1-100 for macros and sequences.
 - **Record from keyboard**: held keys become one combo step; gaps longer than the threshold become pause steps.
 
 **Acceptance criteria**
 - [ ] Sequence plays steps in order with delays.
 - [ ] Macro repeats the full step list N times.
 - [ ] Recorder turns held keys into one combo step and gaps into delays.
-- [ ] Validation: at least one step, delays in range, repeat 1–100.
+- [ ] Validation: at least one step, delays in range, repeat 1-100.
 - [ ] Unit tests for recorder, validator and engine playback; integration test for sequence playback.
 
 ---
 
-## Issue 4 — Profiles with JSON import and export
+## Issue 4 - Profiles with JSON import and export
 
 **Labels:** `feature`, `storage`, `ui`
 
@@ -77,7 +77,7 @@ A profile is a full set of button mappings. Users need to create, rename, duplic
 
 ---
 
-## Issue 5 — Per-app profiles with automatic switching and manual override
+## Issue 5 - Per-app profiles with automatic switching and manual override
 
 **Labels:** `feature`, `app-matching`, `ui`
 
@@ -96,7 +96,7 @@ Link a profile to an app (for example `chrome.exe`) and let the active profile f
 
 ---
 
-## Issue 6 — Tray icon, Start with Windows and enable toggle
+## Issue 6 - Tray icon, Start with Windows and enable toggle
 
 **Labels:** `feature`, `tray`, `ui`
 
@@ -112,7 +112,7 @@ The app runs silently in the tray with a right-click menu, can start with Window
 
 ---
 
-## Issue 7 — Master hotkey and pause
+## Issue 7 - Master hotkey and pause
 
 **Labels:** `feature`, `engine`, `ui`
 
@@ -128,7 +128,7 @@ A global hotkey (default `Ctrl+Alt+M`) pauses and resumes remapping from anywher
 
 ---
 
-## Issue 8 — Scroll wheel and wheel tilt actions
+## Issue 8 - Scroll wheel and wheel tilt actions
 
 **Labels:** `feature`, `engine`
 
@@ -146,7 +146,7 @@ These are extra buttons that the originals do not map: the scroll wheel and tilt
 
 ---
 
-## Issue 9 — Gaming-mouse buttons 6+ via Raw Input
+## Issue 9 - Gaming-mouse buttons 6+ via Raw Input
 
 **Labels:** `feature`, `engine`, `hardware`
 
@@ -155,7 +155,7 @@ Many gaming mice report extra buttons only through HID reports. Mouse Manager Pr
 
 **Acceptance criteria**
 - [ ] Raw Input registered on a message-only window (`RIDEV_INPUTSINK`, mouse usage page 1 / usage 2).
-- [ ] HID button usages mapped to buttons 6–20 via `HidP_GetUsages`.
+- [ ] HID button usages mapped to buttons 6-20 via `HidP_GetUsages`.
 - [ ] Raw buttons are observed and passed through (not swallowed).
 - [ ] Test page shows a tile for raw buttons when they are pressed.
 - [ ] Integration runner reports Raw Input registration and HID device count.
@@ -163,7 +163,7 @@ Many gaming mice report extra buttons only through HID reports. Mouse Manager Pr
 
 ---
 
-## Issue 10 — Robust hook engine (WH_MOUSE_LL + SendInput)
+## Issue 10 - Robust hook engine (WH_MOUSE_LL + SendInput)
 
 **Labels:** `engine`, `safety`
 
@@ -179,7 +179,7 @@ The engine must never leave keys stuck, never react to its own injected input, a
 
 ---
 
-## Issue 11 — Test page with live button and key events
+## Issue 11 - Test page with live button and key events
 
 **Labels:** `feature`, `ui`, `testing`
 
@@ -196,7 +196,7 @@ A page that shows what Mouse Manager Pro detects and sends, so users can debug m
 
 ---
 
-## Issue 12 — English and German UI, settings page and about page
+## Issue 12 - English and German UI, settings page and about page
 
 **Labels:** `feature`, `l10n`, `ui`
 
@@ -212,7 +212,7 @@ Full translation, appearance and behaviour settings, and an about page.
 
 ---
 
-## Issue 13 — Dark and light custom-drawn UI (design to implementation)
+## Issue 13 - Dark and light custom-drawn UI (design to implementation)
 
 **Labels:** `ui`, `design`
 
@@ -228,7 +228,7 @@ The UI must not look like default WinForms. All screens follow the Bench design 
 
 ---
 
-## Issue 14 — Build a single self-contained exe, no admin
+## Issue 14 - Build a single self-contained exe, no admin
 
 **Labels:** `build`, `packaging`
 
@@ -243,7 +243,7 @@ Ship one exe that runs on Windows 11 x64 without installing .NET and without adm
 
 ---
 
-## Issue 15 — Unit tests and integration runner
+## Issue 15 - Unit tests and integration runner
 
 **Labels:** `testing`
 
@@ -252,13 +252,13 @@ Unit tests cover pure logic. The integration runner covers the real hook and sen
 
 **Acceptance criteria**
 - [x] 100 unit tests cover key parsing, actions/validation, profiles, app matching, storage/import-export, macro recorder, localization parity and engine behaviour.
-- [ ] Integration runner installs a real `WH_MOUSE_LL` hook, uses injected input with `processInjected: true` and F13–F16 keys, and writes `docs/test-results/integration-results.json`.
+- [ ] Integration runner installs a real `WH_MOUSE_LL` hook, uses injected input with `processInjected: true` and F13-F16 keys, and writes `docs/test-results/integration-results.json`.
 - [ ] 9/9 integration checks pass (hook install, held combo, disable, sequence, ReleaseAll, engine off, wheel, Raw Input status, stop/restart).
 - [ ] Unit tests run in under 1 second and need no desktop session.
 
 ---
 
-## Issue 16 — Documentation, dashboard and GitHub texts
+## Issue 16 - Documentation, dashboard and GitHub texts
 
 **Labels:** `docs`
 

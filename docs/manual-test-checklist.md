@@ -9,11 +9,11 @@ Use this list on a Windows 11 PC with a mouse that has side buttons, and if poss
 - On the **Test** page, the live tiles show each press and the recent events list shows whether it was handled and which keys were sent.
 - Config is stored in `%APPDATA%\Mouse Manager Pro\config.json`. Unexpected errors are written to `%APPDATA%\Mouse Manager Pro\error.log`.
 - To start from a clean state: tray icon → **Exit**, then delete or rename `config.json`.
-- To check a hotkey or a macro without side effects, use keys that are safe in Notepad (for example `F13`–`F16` if your keyboard has them, or plain letters).
+- To check a hotkey or a macro without side effects, use keys that are safe in Notepad (for example `F13`-`F16` if your keyboard has them, or plain letters).
 
 Tick each box only when the "Expected" result happens.
 
-## 1. Basic mapping — side buttons
+## 1. Basic mapping - side buttons
 
 - [ ] **1.1 Map button 4 to a shortcut.** Buttons page → **Back button (X1)** → **Shortcut** → **Record shortcut** → press `Ctrl+Shift+T` → **Hold** → **Apply**. Click into Notepad and press the physical back/X1 button.
   - **Expected:** Notepad receives `Ctrl+Shift+T`; the X1 "Back" action does not happen in Explorer (try it in File Explorer too).
@@ -22,7 +22,7 @@ Tick each box only when the "Expected" result happens.
 - [ ] **1.3 Hold vs tap.** Map button 4 to `A` in **Hold** mode, press and keep holding the mouse button for ~2 seconds, then release.
   - **Expected:** `A` key-down arrives on press and key-up on release; no repeated `A`s unless **Repeat held shortcuts** is on. With **Tap** mode, one `A` per press.
 - [ ] **1.4 Disable a button.** Set button 4 to **Disable** → **Apply**. Press it in File Explorer.
-  - **Expected:** nothing happens — no navigation, no keys.
+  - **Expected:** nothing happens - no navigation, no keys.
 - [ ] **1.5 Pass through.** Click **Reset to pass through** (or **Durchlassen**) → **Apply**. Press the button in File Explorer.
   - **Expected:** the normal Back/Forward function works again.
 
@@ -40,9 +40,9 @@ Tick each box only when the "Expected" result happens.
 ## 3. Extra buttons on a gaming mouse (Raw Input)
 
 - [ ] **3.1** On the **Test** page, press an extra button (button 6 or higher, e.g. a side "sniper" or "DPI" button that Windows normally ignores).
-  - **Expected:** a tile for that raw button appears with a press count. Note: raw buttons are observed, not swallowed — the mouse's own software still sees them.
+  - **Expected:** a tile for that raw button appears with a press count. Note: raw buttons are observed, not swallowed - the mouse's own software still sees them.
 - [ ] **3.2 Map it.** Find the button under **Extra buttons (Raw Input)** on the Buttons page (for example button 6), map it to a key (Tap) → **Apply**, press it in Notepad.
-  - **Expected:** the key arrives. If no extra button appears in the list, the mouse does not report it over HID (many mice handle extra buttons inside their vendor software) — note the model here: ____________.
+  - **Expected:** the key arrives. If no extra button appears in the list, the mouse does not report it over HID (many mice handle extra buttons inside their vendor software) - note the model here: ____________.
 
 ## 4. Sequences and macros
 

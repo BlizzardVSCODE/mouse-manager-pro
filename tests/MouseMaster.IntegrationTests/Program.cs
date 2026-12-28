@@ -69,7 +69,7 @@ internal static class Program
         var passed = Results.Count(r => r.Passed);
         Console.WriteLine();
         Console.WriteLine($"Integration result: {passed}/{Results.Count} passed");
-        foreach (var r in Results) Console.WriteLine($"  [{(r.Passed ? "PASS" : "FAIL")}] {r.Name} — {r.Detail}");
+        foreach (var r in Results) Console.WriteLine($"  [{(r.Passed ? "PASS" : "FAIL")}] {r.Name} - {r.Detail}");
 
         if (!string.IsNullOrWhiteSpace(jsonPath))
         {

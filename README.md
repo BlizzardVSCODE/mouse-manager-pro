@@ -6,7 +6,7 @@
   <a href="#build-from-source"><img src="https://img.shields.io/badge/.NET-8-2b2b2e?style=flat-square" alt=".NET 8"></a>
   <img src="https://img.shields.io/badge/Windows-11-a84b09?style=flat-square" alt="Windows 11">
   <a href="#license"><img src="https://img.shields.io/badge/license-MIT-2b2b2e?style=flat-square" alt="MIT license"></a>
-  <img src="https://img.shields.io/badge/unit%20tests-100%20passed-2e7d4f?style=flat-square" alt="100 unit tests passed">
+  <img src="https://img.shields.io/badge/unit%20tests-129%20passed-2e7d4f?style=flat-square" alt="129 unit tests passed">
   <img src="https://img.shields.io/badge/integration%20tests-9%2F9%20passed-2e7d4f?style=flat-square" alt="9 of 9 integration tests passed">
   <img src="https://img.shields.io/badge/exe-single%20file-2b2b2e?style=flat-square" alt="Single self-contained exe">
   <img src="https://img.shields.io/badge/UI-English%20%7C%20Deutsch-2b2b2e?style=flat-square" alt="English and German UI">
@@ -14,15 +14,15 @@
 </p>
 
 <p align="center">
-  <a href="#what-it-does">What it does</a> —
-  <a href="#interface">Interface</a> —
-  <a href="#features">Features</a> —
-  <a href="#architecture">Architecture</a> —
-  <a href="#download-and-run">Download</a> —
-  <a href="#quick-start">Quick start</a> —
-  <a href="#build-from-source">Build</a> —
-  <a href="#test-status">Test status</a> —
-  <a href="#documentation">Docs</a> —
+  <a href="#what-it-does">What it does</a> -
+  <a href="#interface">Interface</a> -
+  <a href="#features">Features</a> -
+  <a href="#architecture">Architecture</a> -
+  <a href="#download-and-run">Download</a> -
+  <a href="#quick-start">Quick start</a> -
+  <a href="#build-from-source">Build</a> -
+  <a href="#test-status">Test status</a> -
+  <a href="#documentation">Docs</a> -
   <a href="https://mouse-manager-pro-dashboard.vercel.app">Dashboard</a>
 </p>
 
@@ -36,14 +36,14 @@ It is an independent reimplementation inspired by [Mouse Manager](https://github
 
 - **Engine:** low-level mouse hook (`WH_MOUSE_LL`) for buttons 3 to 5, wheel and tilt; Raw Input for buttons 6 and up; keys sent with `SendInput`.
 - **Safety:** injected input is ignored, mapped presses are swallowed, and held keys are released on pause, disable and exit.
-- **Interface:** WinUI 3 (Windows App SDK) in the official Windows 11 Fluent design: real Mica backdrop, NavigationView with Segoe Fluent Icons, Fluent controls and ContentDialogs, Segoe UI Variable, Windows accent colour, light and dark themes, English and German, switched without a restart. See `DESIGN.md`.
+- **Interface:** WinUI 3 (Windows App SDK) in the Windows 11 Fluent design: real Mica backdrop, NavigationView with Segoe Fluent Icons, Fluent controls and ContentDialogs, Segoe UI Variable, a muted sage green accent, light and dark themes, English and German, switched without a restart. See `DESIGN.md`.
 - **Storage:** `%APPDATA%\Mouse Manager Pro\config.json`.
 
 The mapping engine and the app are tested as listed in [Test status](#test-status). Physical side buttons and gaming-mouse buttons still need a check on your own mouse: see the [manual test checklist](docs/manual-test-checklist.md).
 
 ## Interface
 
-The app looks like an official Microsoft Store Windows 11 app: real Mica material behind translucent cards, a standard title bar with caption buttons, a NavigationView left pane (Buttons, Profiles, Test, Settings, About, with Ctrl+1–5 and Alt+Left/Right), Fluent icons, one accent from Windows, keycap chips for shortcuts, and ContentDialogs for prompts. Settings and About stay centred in tall windows. See `DESIGN.md` for the design record.
+The app uses WinUI 3 with the Windows 11 Fluent controls: Mica material behind translucent cards, a standard title bar with caption buttons, a NavigationView left pane (Buttons, Profiles, Test, Settings, About, with Ctrl+1-5 and Alt+Left/Right), Fluent icons, a muted sage green accent, keycap chips for shortcuts, and ContentDialogs for prompts. Settings and About stay centred in tall windows. See `DESIGN.md` for the design record.
 
 Screenshots of the app (WinUI 3 Mica UI):
 
@@ -64,7 +64,7 @@ Light versions (`light-*.png`), German versions (`de-light-*.png`, `de-dark-*.pn
 
 | # | Feature | Details |
 | --- | --- | --- |
-| 1 | **Button mapping** | Map button 3 (wheel click), 4 (X1), 5 (X2) and 6–20 (Raw Input) to one key, a combo (`Ctrl+Shift+T`), or a media key (play/pause, next, previous, volume, mute). **Hold** keeps the keys down while the button is held; **Tap** sends one tap per press. |
+| 1 | **Button mapping** | Map button 3 (wheel click), 4 (X1), 5 (X2) and 6-20 (Raw Input) to one key, a combo (`Ctrl+Shift+T`), or a media key (play/pause, next, previous, volume, mute). **Hold** keeps the keys down while the button is held; **Tap** sends one tap per press. |
 | 2 | **Disable a button** | The press is swallowed and nothing is sent. |
 | 3 | **Profiles and JSON** | Add, rename, duplicate and delete profiles. One profile is the default. Switch from the tray menu. Export and import profiles as JSON (bundles, single profiles and full configs are accepted on import). |
 | 4 | **Per-app profiles** | Link a profile to one or more apps (for example `chrome.exe`). With auto mode on, the linked profile becomes active when that app is in front. Choosing a profile in the tray sets a temporary manual override until the app in front changes. |
@@ -76,7 +76,7 @@ Light versions (`light-*.png`), German versions (`de-light-*.png`, `de-dark-*.pn
 | 10 | **Engine** | `WH_MOUSE_LL` and Raw Input on a dedicated STA thread. Mapped buttons are swallowed and the action is sent with `SendInput`. Injected input is ignored. Held state is tracked and `ReleaseAll()` releases keys and cancels tasks. |
 | 11 | **Test page** | Live view of each mouse button pressed, whether it was handled or passed through, and the keys that were sent. It also works while paused. |
 | 12 | **Build** | .NET 8 C# with WinUI 3 (Windows App SDK), one self-contained `win-x64` single-file exe at `dist\MouseManagerPro.exe` (v2.0.0), no admin. |
-| 13 | **Fluent interface** | Real Mica backdrop, standard Windows 11 title bar, NavigationView with Fluent icons, accent colour from Windows, light/dark/system theme, ContentDialog prompts, keycap hints. |
+| 13 | **Fluent interface** | Real Mica backdrop, standard Windows 11 title bar, NavigationView with Fluent icons, sage green accent, light/dark/system theme, ContentDialog prompts, keycap hints. |
 
 What Mouse Manager Pro adds over the originals: per-app profiles with manual override, macros and a recorder, scroll-wheel and tilt actions, Raw Input buttons 6 and up, dark and light custom UI, English and German, a live test page, JSON import and export, single-instance handling, and an error log.
 
@@ -87,7 +87,7 @@ What Mouse Manager Pro adds over the originals: per-app profiles with manual ove
 | `3` | Wheel click (middle button) | `WH_MOUSE_LL` |
 | `4` | Back button (X1) | `WH_MOUSE_LL` |
 | `5` | Forward button (X2) | `WH_MOUSE_LL` |
-| `6`–`20` | Extra gaming-mouse buttons | Raw Input and HID usages (cannot be swallowed, passed through) |
+| `6`-`20` | Extra gaming-mouse buttons | Raw Input and HID usages (cannot be swallowed, passed through) |
 | `30` / `31` | Scroll wheel up / down | `WH_MOUSE_LL` |
 | `32` / `33` | Wheel tilt left / right | `WH_MOUSE_LL` |
 
@@ -157,7 +157,7 @@ Requirements: Windows 11 and the .NET SDK (target framework `net8.0-windows10.0.
 # 1. Build the app (WinUI 3 needs Platform=x64)
 dotnet build src/MouseMaster.App/MouseMaster.App.csproj -p:Platform=x64
 
-# 2. Unit tests (127 tests)
+# 2. Unit tests (129 tests)
 dotnet test tests/MouseMaster.Tests/MouseMaster.Tests.csproj
 
 # 3. Integration runner: real WH_MOUSE_LL hook and SendInput path (9 checks, injected input, F13-F16 keys)
@@ -175,7 +175,7 @@ The integration runner needs an interactive desktop session because it installs 
 
 | Check | Result | How |
 | --- | --- | --- |
-| Unit tests: keys, actions, profiles, app matching, storage, import/export, macro recorder, localization parity, engine | **127 / 127 pass** | `dotnet test tests/MouseMaster.Tests` (20 runs in a row after the #11 engine test fix) |
+| Unit tests: keys, actions, profiles, app matching, storage, import/export, macro recorder, localization parity, engine | **129 / 129 pass** | `dotnet test tests/MouseMaster.Tests` (20 runs in a row after the #11 engine test fix) |
 | Integration runner (real hook and send path) | **9 / 9 pass** | `tests/MouseMaster.IntegrationTests`, results in [`docs/test-results/integration-results.json`](docs/test-results/integration-results.json) |
 | Hook installs, Raw Input registers, hook stops and restarts | pass | integration runner |
 | Held combo: keys down on press, up on release | pass | integration runner (injected, `processInjected`) |
@@ -240,7 +240,7 @@ Mouse Manager Pro/
 │     ├─ Program.cs                # Single instance and WinUI start
 │     └─ Assets/mousemaster.ico, Assets/appicon.png
 ├─ tests/
-│  ├─ MouseMaster.Tests/           # 100 unit tests
+│  ├─ MouseMaster.Tests/           # 129 unit tests
 │  └─ MouseMaster.IntegrationTests/# Real hook and SendInput runner
 ├─ tools/make-icon.ps1             # Generates the multi-size app icon
 ├─ docs/                           # Architecture, parity, manual checklist, GitHub texts, loops, test results, design
@@ -266,21 +266,10 @@ Mouse Manager Pro/
 - [docs/test-results/integration-results.json](docs/test-results/integration-results.json): machine-readable integration run
 - [Dashboard](https://mouse-manager-pro-dashboard.vercel.app): live project dashboard with commits, features, tests and loop rounds. Source in [dashboard/](dashboard/).
 
-## Skills used
-
-Skills cloned into `.agents/skills/` (gitignored) and followed while building:
-
-- **grill-me**: one short round of questions at the start; the rest decided and recorded.
-- **reverse-engineer-anything** (with self-learning loop): studied the original Mouse Manager source and the public notes on the paid app; wrote new code, copied nothing from the paid app.
-- **ralph-wiggum-loop** (the `ralph-loop` skill from opencue/skills): same goal prompt round after round, reading files and git history from the last round, until `DONE`.
-- **gauntlet-loop**: a builder makes the artifact; a fresh critic compares it with the bar and names the single biggest gap; the builder fixes it.
-- **impeccable**, **frontend-design**, **canvas-design**, **theme-factory**, **design-an-interface**: redesign of the app, brand and dashboard (Bench identity).
-- **Freebuff design style packs**: the data-dense pack as a starting point for the screens.
-
 ## Credits
 
 - Inspired by [Mouse Manager](https://github.com/RealityRipple/Mouse-Manager) by Andrew Sachen (public domain / Unlicense) and its paid sibling **Advanced Mouse Manager**. Mouse Manager Pro is an independent reimplementation with a new engine and new code; no code from the paid app was used.
-- Design: Freebuff design artifact *Mouse Manager Pro — Bench identity*.
+- Interface: Mouse Manager Pro contributors.
 
 ## License
 

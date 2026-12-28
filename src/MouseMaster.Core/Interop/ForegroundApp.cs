@@ -29,6 +29,7 @@ public static class ForegroundApp
 public sealed class ForegroundWatcher : IDisposable
 {
     private readonly System.Threading.Timer _timer;
+    private readonly int _intervalMs;
     private string? _last;
     private int _busy;
 
@@ -38,13 +39,14 @@ public sealed class ForegroundWatcher : IDisposable
 
     public ForegroundWatcher(int intervalMs = 250)
     {
-        _timer = new System.Threading.Timer(_ => Poll(), null, Timeout.Infinite, intervalMs);
+        _intervalMs = Math.Max(50, intervalMs);
+        _timer = new System.Threading.Timer(_ => Poll(), null, Timeout.Infinite, _intervalMs);
     }
 
     public void Start()
     {
         _last = ForegroundApp.GetProcessName();
-        _timer.Change(0, 250);
+        _timer.Change(0, _intervalMs);
     }
 
     private void Poll()

@@ -55,7 +55,7 @@ public sealed class TestPage : PageBase
     private readonly StackPanel _eventsPanel = new() { Spacing = 0 };
     private readonly Grid _lowerGrid = new() { ColumnSpacing = 16 };
 
-    public TestPage(AppController controller) : base(controller, L.T("test.title"), L.T("test.subtitle"))
+            public TestPage(AppController controller) : base(controller, L.T("test.title"), "")
     {
         foreach (var b in TileButtons) _tiles[b] = new ButtonTile { Button = b };
         _timer = DispatcherQueue.CreateTimer();
@@ -204,7 +204,7 @@ public sealed class TestPage : PageBase
                 var expected = C.EffectiveProfile?.ActionFor(info.Button) ?? ButtonAction.None();
                 handled = expected.Kind != ActionKind.None;
                 keys = "";
-                result = handled ? L.T("test.handled.yes") + ", " + L.T("status.paused") : L.T("test.handled.no");
+                result = handled ? L.T("test.handled.yes") + ", " + L.T(C.Config.Enabled ? "status.paused" : "status.off") : L.T("test.handled.no");
             }
             else
             {
@@ -267,7 +267,7 @@ public sealed class TestPage : PageBase
             first = _rows.Count > 0 ? _rows[0] : null;
             rows = _rows.Take(40).ToList();
             tiles = TileButtons.Select(b => (b, _tiles[b])).ToList();
-            extras = _tiles.Values.Where(t => t.Button > ButtonCatalog.LastRaw && !TileButtons.Contains(t.Button)).Select(t => (t.Button, t)).OrderBy(t => t.Button).Take(7).ToList();
+            extras = _tiles.Values.Where(t => t.Button >= ButtonCatalog.FirstRaw && t.Button <= ButtonCatalog.LastRaw && !TileButtons.Contains(t.Button)).Select(t => (t.Button, t)).OrderBy(t => t.Button).Take(7).ToList();
         }
 
         _cellDetected.Text = lastButton.Length > 0 ? lastButton : L.T("status.none");
@@ -279,7 +279,7 @@ public sealed class TestPage : PageBase
 
         _pausedBar.IsOpen = !live;
         _pausedBar.Title = "";
-        _pausedBar.Message = L.T("test.pausedBanner");
+        _pausedBar.Message = L.T(C.Config.Enabled ? "test.pausedBanner" : "test.offBanner");
 
         // Tiles.
         _tilesGrid.Children.Clear();
@@ -322,7 +322,7 @@ public sealed class TestPage : PageBase
             {
                 var cap = new Border
                 {
-                    Background = Ui.Subtle, BorderBrush = Ui.ControlBorder, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(5),
+                    Background = Ui.Subtle, BorderBrush = Ui.ControlBorder, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(4),
                     Padding = new Thickness(10, 4, 10, 5), Margin = new Thickness(0, 0, 6, 6),
                     Child = new TextBlock { Text = part.Trim(), FontFamily = new FontFamily("Cascadia Mono, Consolas"), FontSize = 13, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold, Foreground = Ui.Text },
                 };
@@ -380,7 +380,7 @@ public sealed class TestPage : PageBase
         return new Border
         {
             Background = active ? Ui.AccentSoft : new SolidColorBrush(Microsoft.UI.Colors.Transparent),
-            CornerRadius = new CornerRadius(6),
+            CornerRadius = new CornerRadius(4),
             BorderBrush = Ui.Divider,
             Child = sp,
         };

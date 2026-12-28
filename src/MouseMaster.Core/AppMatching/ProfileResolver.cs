@@ -56,7 +56,7 @@ public static class ProfileResolver
         var profile = config.FindProfile(profileId) ?? throw new ArgumentException("Profile not found: " + profileId, nameof(profileId));
         if (config.AutoMode)
         {
-            config.ActiveProfileId = profile.Id;
+            // A manual pick in auto mode is temporary. Keep the default profile unchanged.
             config.ManualOverrideProfileId = profile.Id;
         }
         else

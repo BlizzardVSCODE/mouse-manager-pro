@@ -44,7 +44,7 @@ public sealed class ButtonsPage : PageBase
     private readonly StackPanel _shortcutPanel = new() { Spacing = 10 };
     private readonly StackPanel _headerControls = new() { Orientation = Orientation.Horizontal, Spacing = 10 };
 
-    public ButtonsPage(AppController controller, MainWindow window) : base(controller, L.T("mapping.title"), L.T("mapping.subtitle"))
+    public ButtonsPage(AppController controller, MainWindow window) : base(controller, L.T("mapping.title"), "")
     {
         _window = window;
 
@@ -53,13 +53,13 @@ public sealed class ButtonsPage : PageBase
         _profileBox.SelectionChanged += (_, _) => { if (!_updating) OnProfilePicked(); };
         ToolTipService.SetToolTip(_profileBox, L.T("mapping.chooseProfileHint"));
 
-        var layout = new Grid { ColumnSpacing = 20 };
+        var layout = new Grid { ColumnSpacing = 16 };
         layout.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(320) });
         layout.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         layout.MinHeight = 460;
 
         // Left: grouped button list in a card.
-        var listCard = Ui.CardBorder(8);
+        var listCard = Ui.CardBorder(8, 6);
         var listPanel = new Grid();
         listPanel.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         listPanel.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
@@ -86,8 +86,8 @@ public sealed class ButtonsPage : PageBase
         layout.Children.Add(listCard);
 
         // Right: editor card.
-        var editorCard = Ui.CardBorder(0);
-        _editorRoot.Padding = new Thickness(20);
+        var editorCard = Ui.CardBorder(0, 6);
+        _editorRoot.Padding = new Thickness(18);
         _editorRoot.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         _editorRoot.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
         _editorRoot.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
@@ -108,7 +108,7 @@ public sealed class ButtonsPage : PageBase
         _editorRoot.Children.Add(head);
 
         var scroll = new ScrollViewer { VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled };
-        var content = new StackPanel { Spacing = 14 };
+        var content = new StackPanel { Spacing = 12 };
         content.Children.Add(new TextBlock { Text = L.T("mapping.action"), FontSize = 13, Foreground = Ui.Text2 });
         content.Children.Add(_modeBox);
         _modeBox.SelectionChanged += (_, _) => { if (!_updating) OnModeChanged(); };
@@ -376,7 +376,7 @@ public sealed class ButtonsPage : PageBase
         var idx = _profileBox.SelectedIndex;
         if (idx < 0 || idx >= profiles.Count) return;
         var chosen = profiles[idx];
-        _editProfileId = chosen.Id == C.EffectiveProfile?.Id ? null : chosen.Id;
+        _editProfileId = chosen.Id;
         LoadDraft();
         RefreshEditor();
     }
@@ -465,7 +465,7 @@ public sealed class ButtonsPage : PageBase
             {
                 var index = i;
                 var step = _draft.Steps[i];
-                var row = new Border { Background = Ui.Subtle, CornerRadius = new CornerRadius(6), Padding = new Thickness(10, 6, 6, 6) };
+                var row = new Border { Background = Ui.Subtle, CornerRadius = new CornerRadius(4), Padding = new Thickness(10, 6, 6, 6) };
                 var g = new Grid { ColumnSpacing = 6 };
                 g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
                 g.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
@@ -587,7 +587,7 @@ public sealed class ButtonsPage : PageBase
         if (profile == null) return;
         if (_draft.Kind == ActionKind.Combo && string.IsNullOrWhiteSpace(_draft.Keys))
         {
-            _error = L.T("mapping.recordingHint");
+            _error = L.T("mapping.invalid");
             RefreshEditor();
             return;
         }
