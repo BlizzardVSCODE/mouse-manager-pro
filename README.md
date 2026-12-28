@@ -36,14 +36,14 @@ It is an independent reimplementation inspired by [Mouse Manager](https://github
 
 - **Engine:** low-level mouse hook (`WH_MOUSE_LL`) for buttons 3 to 5, wheel and tilt; Raw Input for buttons 6 and up; keys sent with `SendInput`.
 - **Safety:** injected input is ignored, mapped presses are swallowed, and held keys are released on pause, disable and exit.
-- **Interface:** WinUI 3 (Windows App SDK) in the Windows 11 Fluent design: real Mica backdrop, NavigationView with Segoe Fluent Icons, Fluent controls and ContentDialogs, Segoe UI Variable, a muted sage green accent, light and dark themes, English and German, switched without a restart. See `DESIGN.md`.
+- **Interface:** WinUI 3 (Windows App SDK) in the official Windows 11 Fluent design: real Mica backdrop, NavigationView with Segoe Fluent Icons, Fluent controls and ContentDialogs, Segoe UI Variable, a muted sage green accent, light and dark themes, English and German, switched without a restart. See `DESIGN.md`.
 - **Storage:** `%APPDATA%\Mouse Manager Pro\config.json`.
 
 The mapping engine and the app are tested as listed in [Test status](#test-status). Physical side buttons and gaming-mouse buttons still need a check on your own mouse: see the [manual test checklist](docs/manual-test-checklist.md).
 
 ## Interface
 
-The app uses WinUI 3 with the Windows 11 Fluent controls: Mica material behind translucent cards, a standard title bar with caption buttons, a NavigationView left pane (Buttons, Profiles, Test, Settings, About, with Ctrl+1-5 and Alt+Left/Right), Fluent icons, a muted sage green accent, keycap chips for shortcuts, and ContentDialogs for prompts. Settings and About stay centred in tall windows. See `DESIGN.md` for the design record.
+The app looks like an official Microsoft Store Windows 11 app: real Mica material behind translucent cards, a standard title bar with caption buttons, a NavigationView left pane (Buttons, Profiles, Test, Settings, About, with Ctrl+1-5 and Alt+Left/Right), Fluent icons, one muted sage green accent, keycap chips for shortcuts, and ContentDialogs for prompts. Settings and About stay centred in tall windows. See `DESIGN.md` for the design record.
 
 Screenshots of the app (WinUI 3 Mica UI):
 
@@ -54,9 +54,10 @@ Screenshots of the app (WinUI 3 Mica UI):
 | Test | [docs/design/after/dark-test.png](docs/design/after/dark-test.png) |
 | Settings | [docs/design/after/dark-settings.png](docs/design/after/dark-settings.png) |
 | About | [docs/design/after/dark-about.png](docs/design/after/dark-about.png) |
-| Action palette | [docs/design/after/light-palette.png](docs/design/after/light-palette.png) |
+| Action palette | [docs/design/after/dark-palette.png](docs/design/after/dark-palette.png) |
+| Tray menu | [docs/design/after/tray-menu.png](docs/design/after/tray-menu.png) |
 
-Light versions (`light-*.png`), German versions (`de-light-*.png`, `de-dark-*.png`), tall-window shots (`tall-*.png`) and narrow-window shots (`narrow-*.png`) are in `docs/design/after/`. The old WinForms screens are in `docs/design/before/` for comparison.
+All screenshots were taken from the running app on 28 Dec 2026, in the dark theme with the sage green accent. The old WinForms screens are in `docs/design/before/` for comparison.
 
 ## Features
 
@@ -66,15 +67,15 @@ Light versions (`light-*.png`), German versions (`de-light-*.png`, `de-dark-*.pn
 | --- | --- | --- |
 | 1 | **Button mapping** | Map button 3 (wheel click), 4 (X1), 5 (X2) and 6-20 (Raw Input) to one key, a combo (`Ctrl+Shift+T`), or a media key (play/pause, next, previous, volume, mute). **Hold** keeps the keys down while the button is held; **Tap** sends one tap per press. |
 | 2 | **Disable a button** | The press is swallowed and nothing is sent. |
-| 3 | **Profiles and JSON** | Add, rename, duplicate and delete profiles. One profile is the default. Switch from the tray menu. Export and import profiles as JSON (bundles, single profiles and full configs are accepted on import). |
+| 3 | **Profiles and JSON** | Add, rename, duplicate and delete profiles. One profile is the default. The profile list marks the default profile and the profile in use now. The default profile and the last profile cannot be deleted. Switch from the tray menu. Export and import profiles as JSON (bundles, single profiles and full configs are accepted on import). |
 | 4 | **Per-app profiles** | Link a profile to one or more apps (for example `chrome.exe`). With auto mode on, the linked profile becomes active when that app is in front. Choosing a profile in the tray sets a temporary manual override until the app in front changes. |
 | 5 | **Tray, startup, enable** | Runs in the tray with a right-click menu. **Start with Windows** uses the current user's `Run` key (no admin). The enable switch sits in the sidebar. |
-| 6 | **Master hotkey and pause** | Global hotkey (default `Ctrl+Alt+M`) pauses and resumes. When the app is disabled, the hotkey enables it again. Pausing releases held keys. |
+| 6 | **Master hotkey and pause** | The Pause button in the sidebar pauses and resumes. It is disabled when the app is off, and the tray menu Pause item is disabled too. Global hotkey (default `Ctrl+Alt+M`) pauses and resumes. When the app is disabled, the hotkey enables it again. Pausing releases held keys. |
 | 7 | **Macro editor and recorder** | Steps of keys, combos and pauses; move up or down, delete, repeat 1 to 100 times, record from the keyboard. |
 | 8 | **Scroll wheel and tilt** | Wheel up, wheel down, tilt left and tilt right are buttons 30 to 33 and can be mapped like any other button. |
 | 9 | **English and German, settings, about** | English and German UI with instant switch, a settings page, and an about page with version and engine info. |
 | 10 | **Engine** | `WH_MOUSE_LL` and Raw Input on a dedicated STA thread. Mapped buttons are swallowed and the action is sent with `SendInput`. Injected input is ignored. Held state is tracked and `ReleaseAll()` releases keys and cancels tasks. |
-| 11 | **Test page** | Live view of each mouse button pressed, whether it was handled or passed through, and the keys that were sent. It also works while paused. |
+| 11 | **Test page** | Live view of each mouse button pressed, whether it was handled or passed through, and the keys that were sent. It also works while paused or off and shows a banner. |
 | 12 | **Build** | .NET 8 C# with WinUI 3 (Windows App SDK), one self-contained `win-x64` single-file exe at `dist\MouseManagerPro.exe` (v2.0.0), no admin. |
 | 13 | **Fluent interface** | Real Mica backdrop, standard Windows 11 title bar, NavigationView with Fluent icons, sage green accent, light/dark/system theme, ContentDialog prompts, keycap hints. |
 
@@ -184,13 +185,13 @@ The integration runner needs an interactive desktop session because it installs 
 | `ReleaseAll` releases held keys (no stuck keys) | pass | integration runner |
 | Engine off: passes through, sends nothing | pass | integration runner |
 | Wheel notch triggers a mapped sequence | pass | integration runner |
-| App window, all 5 pages render | pass | screenshots in `docs/design/after/`, 26 Dec 2026 |
+| App window, all 5 pages open and render | pass | by hand in the running app and screenshots in `docs/design/after/`, 28 Dec 2026 |
 | Light theme switch | pass | by hand (live switch in Settings) |
 | Language switch English to German | pass | by hand (whole UI switched live) |
 | Settings saved to `%APPDATA%\Mouse Manager Pro\config.json` | pass | by hand (file inspected) |
 | Test page live events | pass | real wheel-up and wheel-down events shown as "Passed through" while unmapped |
 | Single self-contained exe built and launched | pass | `dist\MouseManagerPro.exe` (about 100 MB, WinUI 3 self-contained) |
-| Tray icon created | seen | by hand (menu not clicked in testing) |
+| Tray menu and Exit | pass | opened from the running app, screenshot in `docs/design/after/tray-menu.png` |
 
 Integration results note: Raw Input registered with 1 HID device. **0 raw button events** were observed, because the test runner only injects standard mouse input (wheel and buttons 4/5 paths), not HID raw reports.
 
@@ -200,7 +201,7 @@ Integration results note: Raw Input registered with 1 HID device. **0 raw button
 - Physical **extra buttons 6+** on a gaming mouse through Raw Input.
 - **Tilt wheel** left and right.
 - **Macro recorder dialog** with a real keyboard (the recorder logic is unit tested; the dialog was checked in the UI only).
-- **Tray menu** clicks (switch profile, pause/resume, exit).
+- **Tray menu profile switch and pause/resume** (the menu and Exit were checked).
 - **Start with Windows** toggle effect after sign-in.
 - **Master hotkey** `Ctrl+Alt+M` pause/resume in another app.
 - **Single-instance re-show** (second launch brings the window back).
@@ -266,10 +267,21 @@ Mouse Manager Pro/
 - [docs/test-results/integration-results.json](docs/test-results/integration-results.json): machine-readable integration run
 - [Dashboard](https://mouse-manager-pro-dashboard.vercel.app): live project dashboard with commits, features, tests and loop rounds. Source in [dashboard/](dashboard/).
 
+## Skills used
+
+Skills cloned into `.agents/skills/` (gitignored) and followed while building:
+
+- **grill-me**: one short round of questions at the start; the rest decided and recorded.
+- **reverse-engineer-anything** (with self-learning loop): studied the original Mouse Manager source and the public notes on the paid app; wrote new code, copied nothing from the paid app.
+- **ralph-wiggum-loop** (the `ralph-loop` skill from opencue/skills): same goal prompt round after round, reading files and git history from the last round, until `DONE`.
+- **gauntlet-loop**: a builder makes the artifact; a fresh critic compares it with the bar and names the single biggest gap; the builder fixes it.
+- **impeccable**, **frontend-design**, **canvas-design**, **theme-factory**, **design-an-interface**: redesign of the app, brand and dashboard (Bench identity).
+- **Freebuff design style packs**: the data-dense pack as a starting point for the screens.
+
 ## Credits
 
 - Inspired by [Mouse Manager](https://github.com/RealityRipple/Mouse-Manager) by Andrew Sachen (public domain / Unlicense) and its paid sibling **Advanced Mouse Manager**. Mouse Manager Pro is an independent reimplementation with a new engine and new code; no code from the paid app was used.
-- Interface: Mouse Manager Pro contributors.
+- Design: Freebuff design artifact *Mouse Manager Pro - Bench identity*.
 
 ## License
 
