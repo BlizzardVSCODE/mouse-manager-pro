@@ -9,6 +9,7 @@ using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Media.Imaging;
 using MouseMaster.Core.AppMatching;
 using MouseMaster.Core.Localization;
+using MouseMaster.Core.Storage;
 using Windows.Foundation;
 using Windows.Graphics;
 using Windows.Graphics.Imaging;
@@ -450,8 +451,8 @@ public sealed partial class MainWindow : Window
             Directory.CreateDirectory(shotDir);
             var theme = Environment.GetEnvironmentVariable("MM_SHOT_THEME");
             var lang = Environment.GetEnvironmentVariable("MM_SHOT_LANG");
-            var prefix = Environment.GetEnvironmentVariable("MM_SHOT_PREFIX");
-            if (string.IsNullOrEmpty(prefix)) prefix = string.IsNullOrEmpty(theme) ? "" : theme + "-";
+            var prefix = PathSafety.SafeFileStem(Environment.GetEnvironmentVariable("MM_SHOT_PREFIX"));
+            if (prefix.Length == 0) prefix = string.IsNullOrEmpty(theme) ? "" : PathSafety.SafeFileStem(theme + "-");
             var query = Environment.GetEnvironmentVariable("MM_SHOT_QUERY") ?? "";
             var size = Environment.GetEnvironmentVariable("MM_SHOT_SIZE");
             if (!string.IsNullOrEmpty(size) && size.Contains('x'))
