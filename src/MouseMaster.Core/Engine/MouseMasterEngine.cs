@@ -138,6 +138,12 @@ public sealed class MouseMasterEngine : IMouseEventSink, IDisposable
 
                     case ActionKind.Sequence:
                     case ActionKind.Macro:
+                        // Validate before running so an imported or edited config cannot start a runaway macro.
+                        if (ActionValidator.Validate(action).Count > 0)
+                        {
+                            events.Add(new ButtonEventInfo(button, true, source, false, action.Summarize(), "", now, "invalid action"));
+                            break;
+                        }
                         handled = true;
                         _swallowed.Add(button);
                         StartSteps(button, action, source);
@@ -245,7 +251,7 @@ public sealed class MouseMasterEngine : IMouseEventSink, IDisposable
             _running[button] = cts;
         }
 
-        var steps = action.Steps.Select(s => s.Clone()).ToList();
+        var steps = (action.Steps ?? new List<MacroStep>()).Where(s => s != null).Select(s => s.Clone()).ToList();
         var repeat = Math.Clamp(action.Repeat, 1, 100);
         var token = cts.Token;
 
@@ -258,6 +264,7 @@ public sealed class MouseMasterEngine : IMouseEventSink, IDisposable
                     foreach (var step in steps)
                     {
                         if (token.IsCancellationRequested) return;
+                        if (step == null) continue;
                         if (step.IsDelay)
                         {
                             if (step.DelayMs > 0) await Task.Delay(step.DelayMs, token).ConfigureAwait(false);
