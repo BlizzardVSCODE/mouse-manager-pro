@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using MouseMaster.Core.Interop;
 using MouseMaster.Core.Keys;
+using MouseMaster.Core.Models;
 
 namespace MouseMaster.Core.Engine;
 
@@ -42,15 +43,22 @@ public sealed class SystemActionLauncher : IActionLauncher
     public void OpenProgram(string path, string arguments)
     {
         if (string.IsNullOrWhiteSpace(path)) return;
-        var info = new ProcessStartInfo(path) { UseShellExecute = true };
-        if (!string.IsNullOrWhiteSpace(arguments)) info.Arguments = arguments;
+        // Second line of defence behind the validator: never hand quotes, line breaks or protocol addresses to the shell.
+        var target = path.Trim();
+        if (target.Contains('"') || target.Contains("://", StringComparison.Ordinal)) return;
+        if (ActionValidator.HasControlChars(target) || ActionValidator.HasControlChars(arguments)) return;
+        var info = new ProcessStartInfo(target) { UseShellExecute = true };
+        if (!string.IsNullOrWhiteSpace(arguments)) info.Arguments = arguments.Trim();
         Process.Start(info);
     }
 
     public void OpenFolder(string path)
     {
         if (string.IsNullOrWhiteSpace(path)) return;
-        Process.Start(new ProcessStartInfo("explorer.exe", "\"" + path.Trim() + "\"") { UseShellExecute = true });
+        var folder = path.Trim();
+        // explorer.exe takes a raw command line, so a quote or line break could add extra arguments.
+        if (folder.Contains('"') || ActionValidator.HasControlChars(folder)) return;
+        Process.Start(new ProcessStartInfo("explorer.exe", "\"" + folder + "\"") { UseShellExecute = true });
     }
 
     public void OpenUrl(string url)

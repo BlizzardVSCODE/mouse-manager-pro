@@ -129,7 +129,7 @@ public sealed class ButtonAction
     {
         Kind = Kind,
         Keys = Keys,
-        Steps = Steps.Select(s => s.Clone()).ToList(),
+        Steps = (Steps ?? new List<MacroStep>()).Where(s => s != null).Select(s => s.Clone()).ToList(),
         Repeat = Repeat,
         Hold = Hold,
         Target = Target,
@@ -166,10 +166,10 @@ public sealed class ButtonAction
             case ActionKind.Combo:
                 return Hold ? Keys : Keys + " (tap)";
             case ActionKind.Sequence:
-                var text = string.Join(" \u2192 ", Steps.Select(s => s.Describe()));
+                var text = string.Join(" \u2192 ", (Steps ?? new List<MacroStep>()).Where(s => s != null).Select(s => s.Describe()));
                 return Repeat > 1 ? $"{text} \u00d7 {Repeat}" : text;
             case ActionKind.Macro:
-                var macro = string.Join(" ", Steps.Select(s => s.IsDelay ? $"wait {s.DelayMs}ms" : s.Keys));
+                var macro = string.Join(" ", (Steps ?? new List<MacroStep>()).Where(s => s != null).Select(s => s.IsDelay ? $"wait {s.DelayMs}ms" : s.Keys));
                 return Repeat > 1 ? $"Macro [{macro}] \u00d7 {Repeat}" : $"Macro [{macro}]";
             case ActionKind.TypeText: return $"Type: {Target}";
             case ActionKind.OpenProgram: return Arguments.Length > 0 ? $"Open: {Target} {Arguments}" : $"Open: {Target}";
@@ -188,6 +188,7 @@ public static class ActionValidator
     public const int MaxDelayMs = 600_000;
     public const int MaxTextLength = 2000;
     public const int MaxTargetLength = 1000;
+    public const int MaxSteps = 500;
 
     /// <summary>Returns a list of human readable problems. Empty means the action is valid.</summary>
     public static List<string> Validate(ButtonAction? action)
@@ -210,11 +211,16 @@ public static class ActionValidator
             case ActionKind.OpenProgram:
                 if (string.IsNullOrWhiteSpace(action.Target)) errors.Add("Enter a program or file path.");
                 else if (action.Target.Length > MaxTargetLength) errors.Add($"Keep the path under {MaxTargetLength} characters.");
+                else if (HasControlChars(action.Target) || HasControlChars(action.Arguments)) errors.Add("The path and arguments must not contain line breaks or control characters.");
+                else if (action.Target.Contains('"')) errors.Add("The path must not contain quote characters.");
+                else if (action.Target.Contains("://", StringComparison.Ordinal)) errors.Add("Enter a program or file path, not a web or protocol address. Use the URL action for web addresses.");
                 break;
 
             case ActionKind.OpenFolder:
                 if (string.IsNullOrWhiteSpace(action.Target)) errors.Add("Enter a folder path.");
                 else if (action.Target.Length > MaxTargetLength) errors.Add($"Keep the path under {MaxTargetLength} characters.");
+                else if (HasControlChars(action.Target)) errors.Add("The folder path must not contain line breaks or control characters.");
+                else if (action.Target.Contains('"')) errors.Add("The folder path must not contain quote characters.");
                 break;
 
             case ActionKind.OpenUrl:
@@ -228,26 +234,15 @@ public static class ActionValidator
                 break;
 
             case ActionKind.Sequence:
-                if (action.Steps.Count == 0) errors.Add("Add at least one key.");
-                for (var i = 0; i < action.Steps.Count; i++)
-                {
-                    var step = action.Steps[i];
-                    if (step.IsDelay)
-                    {
-                        if (step.DelayMs < 0 || step.DelayMs > MaxDelayMs) errors.Add($"Step {i + 1}: the delay must be 0 to {MaxDelayMs} ms.");
-                    }
-                    else if (!KeyCombo.TryParse(step.Keys, out _, out var e))
-                    {
-                        errors.Add($"Step {i + 1}: {e}");
-                    }
-                }
-                break;
-
             case ActionKind.Macro:
-                if (action.Steps.Count == 0) errors.Add("Add at least one step.");
-                for (var i = 0; i < action.Steps.Count; i++)
+            {
+                var steps = action.Steps ?? new List<MacroStep>();
+                if (steps.Count == 0) errors.Add(action.Kind == ActionKind.Sequence ? "Add at least one key." : "Add at least one step.");
+                else if (steps.Count > MaxSteps) errors.Add($"Keep the action under {MaxSteps} steps.");
+                for (var i = 0; i < steps.Count; i++)
                 {
-                    var step = action.Steps[i];
+                    var step = steps[i];
+                    if (step == null) { errors.Add($"Step {i + 1} is empty."); continue; }
                     if (step.IsDelay)
                     {
                         if (step.DelayMs < 0 || step.DelayMs > MaxDelayMs) errors.Add($"Step {i + 1}: the delay must be 0 to {MaxDelayMs} ms.");
@@ -258,6 +253,7 @@ public static class ActionValidator
                     }
                 }
                 break;
+            }
         }
 
         if ((action.Kind == ActionKind.Sequence || action.Kind == ActionKind.Macro) && (action.Repeat < MinRepeat || action.Repeat > MaxRepeat))
@@ -273,4 +269,15 @@ public static class ActionValidator
         => Uri.TryCreate((text ?? "").Trim(), UriKind.Absolute, out var uri)
            && (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps)
            && !string.IsNullOrWhiteSpace(uri.Host);
+
+    /// <summary>True when the text has a line break or another control character that can split a shell command line.</summary>
+    public static bool HasControlChars(string? text)
+    {
+        if (string.IsNullOrEmpty(text)) return false;
+        foreach (var c in text)
+        {
+            if (c < 0x20 || c == 0x7F) return true;
+        }
+        return false;
+    }
 }
